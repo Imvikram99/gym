@@ -1,8 +1,30 @@
 # Push / Pull Workout
 
-**Product requirements · v1.0 · MVP scope · 28 December 2026**
+This personal workout tracker starts from [openGym 1.4.7](https://github.com/DuarteSantos8/openGym/tree/1160bc003c7f568482331a089dcba18e6a472036) by Duarte Santos and contributors. The imported app already supports guest workouts, routines, set logging, rest timers, exercise demonstrations and history. The custom two-day plan and three YouTube Shorts per exercise are planned work.
 
-Open a Push or Pull routine, see what you lifted last time, check technique in a short video, and record each set without leaving the exercise. The first release is a mobile-first web app built with Expo, React Native and TypeScript. The same project will support Android and iOS builds in a later release.
+## Run the web app
+
+For a local guest session, use Node.js 26 and npm from the repository root.
+
+```sh
+cd frontend
+npm ci --ignore-scripts
+npm run dev -- --host 127.0.0.1
+```
+
+Open the printed local URL and select **Continue without account**. Guest workouts stay in this browser. Account and sync features need the API. See [self-hosting](docs/SELF_HOSTING.md) for the full setup and build from this checkout with `docker compose up --build`.
+
+## Starting point and license
+
+The web app uses React and Vite with a Node.js API. This replaces the initial Expo proposal. The existing [Capacitor projects](docs/MOBILE.md) provide a path to testing on Android and iOS. Keep the browser guest flow as the first release target.
+
+This noncommercial fork retains the [AGPL license](LICENSE) and [third-party notices](NOTICE.md). The 28 December 2026 import keeps our requirements, omits upstream repository automation, and points the app's source and update links to this repository. Offer users the corresponding source for any modified network deployment.
+
+The [Gym visual media](catalogue/media/NOTICE.md) is retained unchanged under the noncommercial fork terms. Replace or separately license it before commercial use. Upstream's app-store exception applies only to its original publisher. Resolve distribution rights and use independent app identifiers before store release.
+
+## Product requirements · v1.1 · 28 December 2026
+
+Open a Push or Pull routine, see what you lifted last time, check technique in a short video, and record each set without leaving the exercise. The following requirements describe the target experience for this fork.
 
 ## What a workout feels like
 
