@@ -1,6 +1,6 @@
-# Push / Pull Workout
+# openGym · Training plans
 
-This personal workout tracker starts from [openGym 1.4.7](https://github.com/DuarteSantos8/openGym/tree/1160bc003c7f568482331a089dcba18e6a472036) by Duarte Santos and contributors. The imported app already supports guest workouts, routines, set logging, rest timers, exercise demonstrations and history. The custom two-day plan and three YouTube Shorts per exercise are planned work.
+This personal workout tracker starts from [openGym 1.4.7](https://github.com/DuarteSantos8/openGym/tree/1160bc003c7f568482331a089dcba18e6a472036) by Duarte Santos and contributors. The imported app already supports guest workouts, routines, set logging, rest timers, exercise demonstrations and history. Choose a training plan on Home to change the dashboard and schedule. The three YouTube Shorts per exercise are planned work.
 
 ## Run the web app
 
@@ -22,13 +22,13 @@ This noncommercial fork retains the [AGPL license](LICENSE) and [third-party not
 
 The [Gym visual media](catalogue/media/NOTICE.md) is retained unchanged under the noncommercial fork terms. Replace or separately license it before commercial use. Upstream's app-store exception applies only to its original publisher. Resolve distribution rights and use independent app identifiers before store release.
 
-## Product requirements · v1.1 · 28 December 2026
+## Product requirements · v1.2 · 28 December 2026
 
-Open a Push or Pull routine, see what you lifted last time, check technique in a short video, and record each set without leaving the exercise. The following requirements describe the target experience for this fork.
+Choose a plan and open a routine, see what you lifted last time, check technique in a short video, and record each set without leaving the exercise. The following requirements describe the target experience for this fork.
 
 ## What a workout feels like
 
-A lifter starts Push Day and opens Barbell Bench Press. Last time they logged 40 kg × 10 and 40 kg × 8. They tap **How to do it**, watch the setup, and record 40 kg × 10. Their rest timer starts. They check **Common mistakes**, then switch to **In Hindi** for a coach's explanation. Their first set stays checked, the timer keeps counting down, and the next row is ready. On their next Push Day, today's completed sets appear in the Previous column.
+A lifter starts Push A and opens Barbell Bench Press. Last time they logged 40 kg × 10 and 40 kg × 8. They tap **How to do it**, watch the setup, and record 40 kg × 10. Their rest timer starts. They check **Common mistakes**, then switch to **In Hindi** for a coach's explanation. Their first set stays checked, the timer keeps counting down, and the next row is ready. On their next Push A, today's completed sets appear in the Previous column.
 
 The numbers illustrate logging behavior. The app leaves weight and rep choices to the lifter.
 
@@ -36,32 +36,34 @@ The numbers illustrate logging behavior. The app leaves weight and rep choices t
 
 | Decision | v1 scope |
 | --- | --- |
-| Audience | Lifters who follow a repeatable push/pull routine and occasionally need technique help between sets. |
+| Audience | Lifters who follow a repeatable training plan and occasionally need technique help between sets. |
 | Access | Start immediately as a guest. All MVP features are free. |
 | Workout data | Store routines, preferences, active workout and history on this device in this browser. Explain that clearing site data removes this history. |
 | Coaching | Three distinct, manually selected YouTube Shorts per exercise. Start with English and Hindi. Hindi is the initial local-language assumption. |
 | Priorities | Logging works independently of video loading, availability and playback. Opening a clip is optional. |
 
-## Starter library
+## Choose a training plan
 
-Ship two editable routines. These are starting exercise lists. Each lifter chooses their own set count, reps and load.
+Use the radio buttons on Home. Each plan shows its benefit and trade-off. Selecting a preset loads it immediately. Tap a routine to edit it, use its play button to start it, or change the weekly schedule in Plan. Changes stay with that selection. Finish or discard an active workout before switching.
 
-| Push Day | Pull Day |
-| --- | --- |
-| Barbell bench press | Lat pulldown |
-| Incline dumbbell press | Seated cable row |
-| Seated dumbbell shoulder press | One-arm dumbbell row |
-| Dumbbell lateral raise | Cable face pull |
-| Rope triceps pushdown | Dumbbell biceps curl |
+| Option | Starting schedule | Benefit | Trade-off |
+| --- | --- | --- | --- |
+| Original openGym | Your existing week or rotation | Restores your routines, overrides and dashboard | You choose how to divide the week |
+| Arnold split | Chest and back, shoulders and arms, legs and calves, repeated Monday through Saturday | Each pairing appears twice | One full day off |
+| Ronnie Coleman | Back and biceps Monday and Friday, chest and triceps Tuesday and Saturday, legs Wednesday, shoulders Thursday | Dedicated shoulder session and repeated upper body work | One dedicated leg session across six training days |
+| Modern Push/Pull | Push A Monday, Pull A Tuesday, Push B Thursday, Pull B Friday | Upper and lower body work in four sessions | Each session mixes upper and lower body lifts |
+| Custom plan | Empty until you add routines or load a starter | Choose every exercise and training day | Requires setup |
 
-Each row represents two independent exercises. Each exercise needs a stable ID, name, equipment, Push/Pull category, weight convention, and three reviewed video entries. Record dumbbell weight per hand, barbell weight including the bar, and cable weight as displayed on the stack. Label unilateral reps per side.
+The athlete-inspired examples use our own exercise choices, sets and reps. The groupings draw on [Arnold's training split](https://schwarzenegger.com.au/knowledge-centre/bodybuilding/arnold-schwarzenegger-workout-routine/) and [Coleman's six-day schedule](https://generationiron.com/ronnie-coleman-favorite-6-day-workout-split/). All presets are editable.
+
+The Original openGym option collapses the selector. Use **Change training plan** to reopen it. Workout history and body measurements are shared across plans. Each plan keeps its own routines, weekday assignments, date overrides, rotation and programmes.
 
 ## Functional requirements
 
 | ID | Required behavior |
 | --- | --- |
-| R01 · Home | Show Push Day, Pull Day, the last completed session date for each, and History. Give an unfinished workout a prominent Resume action. Starting a second workout requires finishing or explicitly discarding the first. |
-| R02 · Routines | Let the lifter reorder, remove, and add exercises from the starter library. Offer a reset to defaults with confirmation. Snapshot the routine at session start so edits cannot rewrite past sessions. |
+| R01 · Home | Show the selected plan, its benefits and trade-offs, current week and today’s session. Offer Original openGym as a reversible choice. Give an unfinished workout a prominent Resume action. Starting a second workout requires finishing or explicitly discarding the first. |
+| R02 · Routines | Let the lifter reorder, remove, and add exercises from the openGym exercise library. Offer a reset to defaults with confirmation. Snapshot the routine at session start so edits cannot rewrite past sessions. |
 | R03 · Exercise | Show the current exercise, its position in the workout, the three coaching choices, and a set table with Set, Previous, Weight, Reps and Done. Keep the log available without starting a video. Allow moving between exercises in any order. |
 | R04 · Sets | Start with one editable row. Add, edit, undo completion or remove a set. Weight accepts nonnegative decimals and reps require a positive integer. Blank values stay drafts. Show validation beside the affected field. Default to kg and support lb, converting displayed loads when units change. |
 | R05 · Previous | Match by exercise ID and set number in the latest finished workout containing that exercise. Show a dash when absent. Allow copying the previous values in one tap. Require a separate tap to mark the set done. |
@@ -80,7 +82,7 @@ Each row represents two independent exercises. Each exercise needs a stable ID, 
 | Common mistakes | A separate English clip showing a frequent error and its correction for that variation. |
 | In Hindi | A coach explaining the same exercise in spoken Hindi. A translated title alone is insufficient. |
 
-The launch library needs **30 reviewed Shorts across 10 exercises**. Store the exercise ID, clip type, spoken language, YouTube video ID, creator, review date and availability. Review the actual movement, language and clarity before publishing. A seated dumbbell press clip cannot stand in for a standing barbell press. Keep the mapping editable independently of workout history.
+Start with **30 reviewed Shorts across 10 exercises** shared by the plans. Let every exercise work without videos while coverage grows. Store the exercise ID, clip type, spoken language, YouTube video ID, creator, review date and availability. Review the actual movement, language and clarity before publishing. A seated dumbbell press clip cannot stand in for a standing barbell press. Keep the mapping editable independently of workout history.
 
 - Use the official YouTube embedded player. Keep attribution, controls and ads visible. Place the clip selector, timer and set log outside the player. Play one clip at a time, only after a tap.
 - Before embedding, check availability, embedding permission and Made for Kids status through the YouTube Data API. Keep API credentials server-side. Select general-audience clips for this library. If a check fails or the status is unknown, keep the log usable and withhold the embed.
@@ -91,10 +93,11 @@ The launch library needs **30 reviewed Shorts across 10 exercises**. Store the e
 
 | Test | Pass condition |
 | --- | --- |
-| First workout | A new user starts Push Day, enters a weight and reps, and completes a set without signing in or playing a clip. |
+| First workout | A new user selects Modern Push/Pull and starts Push A, enters a weight and reps, and completes a set without signing in or playing a clip. |
 | Between sets | With one completed set and a partially entered second set, switch among all three clips, close guidance, and return to the log. Both rows survive and elapsed rest time is correct. |
 | Recovery | Reload mid-workout, resume, then disconnect the network. Log another set and finish. Reopen history after reconnecting and find one complete session. |
-| Repeat workout | Finish Push, then Pull, then start Push again. Each Push exercise shows its own previous completed sets, even after reordering. A new third set with no prior match shows a dash. |
+| Switch plans | Edit a routine, switch plans, reload and return. Confirm the edit survives, history stays shared and Original openGym restores the previous schedule. |
+| Repeat workout | Finish Push A, then Pull A, then start Push A again. Each Push exercise shows its own previous completed sets, even after reordering. A new third set with no prior match shows a dash. |
 | Invalid input and units | Reject negative weight and fractional reps. Switch 10 kg to lb and back. The stored load remains 10 kg. |
 | Unavailable video | Simulate a disabled embed and a missing Hindi clip. The affected choice shows a clear status. Other available clips, the timer and logging still work. |
 | Finish and discard | Double-tapping Finish creates one entry. Discarding a later draft leaves that entry and its previous-set values intact. |
@@ -103,7 +106,7 @@ The launch library needs **30 reviewed Shorts across 10 exercises**. Store the e
 
 ## Later releases
 
-After the first gym trials, evaluate additional languages, more exercises, Push A/B and Pull A/B templates, cross-device sync, native Android and iOS builds, and watch support. Potential paid features include progression suggestions, advanced analysis and structured coaching plans. Keep embedded YouTube playback free.
+After the first gym trials, evaluate additional languages, more coaching clips, cross-device sync, native Android and iOS builds, and watch support. Potential paid features include progression suggestions, advanced analysis and structured coaching plans. Keep embedded YouTube playback free.
 
 For the first trials, observe whether a lifter can log a familiar set quickly, which clip they choose when uncertain, and whether they can resume logging without re-entering anything. Use that feedback to decide whether both technique topics need separate local-language versions.
 

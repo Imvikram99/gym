@@ -1,0 +1,91 @@
+import { uid } from './format.ts'
+import { starterEntry } from './starter.js'
+import { convertStateUnit } from './units.js'
+
+// Editable examples inspired by the athletes' splits. Each row contains the
+// routine name, icon, weekdays (Sunday = 0), and catalogue IDs with sets/reps.
+export const trainingPlans = [
+  {
+    id: 'original', name: 'Original openGym',
+    benefit: 'Keep your own schedule, rotations and starter plans.',
+    tradeoff: 'You choose how to divide the week.',
+    rows: [],
+  },
+  {
+    id: 'arnold', name: 'Arnold split',
+    benefit: 'Pair chest with back and train each group twice a week.',
+    tradeoff: 'Six training days leave just one full day off.',
+    rows: [
+      ['Chest & back', 'barbell', [1, 4], [['0025', 3, 8], ['2330', 3, 10], ['0314', 3, 10], ['0861', 3, 10]]],
+      ['Shoulders & arms', 'dumbbell', [2, 5], [['0405', 3, 10], ['0334', 3, 12], ['0031', 3, 10], ['0200', 3, 12]]],
+      ['Legs & calves', 'legs', [3, 6], [['0043', 3, 8], ['0085', 3, 10], ['0586', 3, 12], ['0605', 3, 15]]],
+    ],
+  },
+  {
+    id: 'ronnie', name: 'Ronnie Coleman',
+    benefit: 'Give shoulders a dedicated day and repeat chest and back work.',
+    tradeoff: 'Six gym days, with just one dedicated leg session.',
+    rows: [
+      ['Back & biceps', 'pullup', [1, 5], [['0027', 3, 8], ['2330', 3, 10], ['0861', 3, 10], ['0031', 3, 10], ['0313', 2, 12]]],
+      ['Chest & triceps', 'barbell', [2, 6], [['0025', 3, 8], ['0314', 3, 10], ['0308', 2, 12], ['0200', 3, 12]]],
+      ['Legs', 'legs', [3], [['0043', 3, 8], ['0739', 3, 10], ['0085', 3, 10], ['0586', 3, 12], ['0605', 3, 15]]],
+      ['Shoulders', 'dumbbell', [4], [['0405', 3, 10], ['0334', 3, 12], ['0383', 3, 12], ['5656', 2, 12]]],
+    ],
+  },
+  {
+    id: 'modern', name: 'Modern Push/Pull',
+    benefit: 'Fit upper and lower body work into four days with three days off.',
+    tradeoff: 'Leg work shares each session with upper body lifts.',
+    rows: [
+      ['Push A', 'barbell', [1], [['0043', 3, 8], ['0025', 3, 8], ['0405', 3, 10], ['0200', 2, 12]]],
+      ['Pull A', 'pullup', [2], [['0085', 3, 8], ['2330', 3, 10], ['0861', 3, 10], ['0294', 2, 12]]],
+      ['Push B', 'dumbbell', [4], [['0739', 3, 10], ['0314', 3, 10], ['0334', 3, 12], ['0241', 2, 12]]],
+      ['Pull B', 'pullup', [5], [['0586', 3, 12], ['0027', 3, 8], ['5656', 3, 12], ['0313', 2, 12]]],
+    ],
+  },
+  {
+    id: 'custom', name: 'Custom plan',
+    benefit: 'Choose your own exercises, training days and rotation.',
+    tradeoff: 'Start with an empty week and build your routines in Plan.',
+    rows: [],
+  },
+]
+
+export const currentPlan = s => trainingPlans.find(p => p.id === s.trainingPlan) || trainingPlans[0]
+
+function newSchedule(plan) {
+  const week = {}
+  const routines = plan.rows.map(([name, emoji, days, exercises]) => {
+    const id = uid()
+    for (const day of days) week[day] = [id]
+    return { id, name, emoji, ex: exercises.map(starterEntry) }
+  })
+  return { routines, week, dayPlan: {}, scheduleMode: 'week', rotation: null, queue: null, programmes: {}, programme: null }
+}
+
+// Keep only scheduling data in each slot. History, exercise notes, preferences
+// and personal records remain on the profile across all plans.
+const fields = ['routines', 'week', 'weekApart', 'dayPlan', 'dayPlanIds', 'scheduleMode',
+  'rotation', 'queue', 'programmes', 'programme']
+
+export function switchTrainingPlan(s, id) {
+  const current = currentPlan(s)
+  const target = trainingPlans.find(p => p.id === id)
+  if (!target || id === current.id || s.active) return
+
+  const saved = s.savedTrainingPlans || {}
+  const next = saved[id] || newSchedule(target)
+  const slot = { unit: s.unit || 'kg' }
+  for (const key of fields) {
+    if (key in s) slot[key] = s[key]
+  }
+  saved[current.id] = slot
+  delete saved[id]
+  const restored = convertStateUnit({ ...next, exUnit: s.exUnit }, s.unit || 'kg')
+  for (const key of fields) {
+    if (key in restored) s[key] = restored[key]
+    else delete s[key]
+  }
+  s.savedTrainingPlans = saved
+  s.trainingPlan = id
+}
