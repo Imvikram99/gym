@@ -2889,6 +2889,22 @@ describe('exercise chips at the top of the workout (#323)', () => {
     expect(container.textContent).not.toContain('Exercise 3 / 3')
   })
 
+  it.each(['full', 'mini'])('keeps numbered exercises and sets independent of %s video controls', async gifSize => {
+    await mount([exercise('0027', [true, false]), exercise('0025', [false])], 0, { gifSize })
+    const sets = structuredClone(mocks.S.active.entries[0].sets)
+    await click(container.querySelector('[aria-label="Next video"]'))
+    await click(container.querySelector('[aria-label="Next video"]'))
+    expect(container.querySelector('.clip-position').textContent).toContain('Common mistakes')
+    expect(chip(1).getAttribute('aria-current')).toBe('step')
+    expect(mocks.S.active.cur).toBe(0)
+    expect(mocks.S.active.entries[0].sets).toEqual(sets)
+    await click(chip(2))
+    await rerender()
+    expect(mocks.S.active.cur).toBe(1)
+    expect(container.querySelector('.clip-position').textContent).toContain('Demo')
+    expect(container.querySelector('.clip-nav').getAttribute('aria-label')).toContain('bench press')
+  })
+
   it('jumps to the tapped exercise in Cards, and only on a tap', async () => {
     await mount(session(), 3)
     await click(chip(2))

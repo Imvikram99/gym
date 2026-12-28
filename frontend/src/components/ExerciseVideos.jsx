@@ -1,0 +1,97 @@
+import { useState } from 'react'
+import { useStore } from '../store/useStore.js'
+import { useUI } from '../store/useUI.js'
+import { exerciseVideos, removeExerciseVideo, saveExerciseVideo } from '../lib/exercise-videos.js'
+import { exerciseNameFor, t } from '../lib/i18n.js'
+import { youtubeId } from '../lib/youtube.js'
+import { offlineBuild } from '../lib/build-caps.js'
+import { mediaOf, cleanUrl } from '../lib/media-refs.js'
+import { mediaSourceOf } from '../lib/exercises.ts'
+import Media from './Media.jsx'
+import YouTubeVideo from './YouTubeVideo.jsx'
+import Icon from './Icon.jsx'
+import { Button } from './ui.jsx'
+import './ExerciseVideos.css'
+
+function AddVideo({ ex, notes, onAdded, close }) {
+  const [url, setUrl] = useState('')
+  const [label, setLabel] = useState('')
+  const [error, setError] = useState('')
+  const submit = event => {
+    event.preventDefault()
+    const id = youtubeId(url.trim())
+    if (!id) return setError('Paste a YouTube video or Shorts link.')
+    const store = useStore.getState()
+    const videos = exerciseVideos(ex, store.S.exerciseVideos?.[ex.id], notes)
+    if (id === youtubeId(ex.url) || videos.some(clip => clip.id === id)) {
+      return setError('This exercise already has that video.')
+    }
+    store.update(s => saveExerciseVideo(s, ex, id, label))
+    onAdded(id)
+    close()
+  }
+  return <form className="add-exercise-video" onSubmit={submit}>
+    <h3>Add video</h3>
+    <strong>{exerciseNameFor(ex)}</strong>
+    <label>YouTube link
+      <input className="input" inputMode="url" autoCapitalize="none" autoCorrect="off" autoFocus
+        placeholder="https://youtube.com/shorts/…" maxLength={2048} value={url}
+        onChange={e => { setUrl(e.target.value); setError('') }} />
+    </label>
+    {error && <span role="alert">{error}</span>}
+    <label>Video label (optional)
+      <input className="input" placeholder="Common mistakes, Hindi, setup…" maxLength={60}
+        value={label} onChange={e => setLabel(e.target.value)} />
+    </label>
+    <Button type="submit" variant="primary" disabled={!url.trim()}>Save video</Button>
+    <Button type="button" variant="ghost" onClick={close}>{t('Cancel')}</Button>
+  </form>
+}
+
+// Keyed by exercise at both call sites. Only the selected player is mounted,
+// and the exercise index and set inputs always belong to the parent workout.
+export default function ExerciseVideos({ ex, notes, thumbnail, ...props }) {
+  const [selected, setSelected] = useState(null)
+  const size = useStore(s => s.S.gifSize)
+  const saved = useStore(s => s.S.exerciseVideos?.[ex.id])
+  if (offlineBuild() || ex.missing || (props.minimizable && size === 'off')) {
+    return thumbnail ? null : <Media ex={ex} notes={notes} {...props} />
+  }
+  const hasDemo = !!(ex.gif || mediaOf(ex) || cleanUrl(ex.url) || mediaSourceOf(ex))
+  const videos = exerciseVideos(ex, saved, notes)
+  // null is openGym's own demo, including a personal photo or custom exercise.
+  if (hasDemo) videos.unshift({ id: null, label: 'Demo' })
+  const index = Math.max(0, videos.findIndex(clip => clip.id === selected))
+  const clip = videos[index]
+  const add = () => useUI.getState().openSheet(close =>
+    <AddVideo ex={ex} notes={notes} close={close} onAdded={setSelected} />)
+  const remove = () => {
+    useStore.getState().update(s => removeExerciseVideo(s, ex, clip.id))
+    setSelected(videos[index - 1]?.id || null)
+    useUI.getState().toast('Video removed', {
+      action: t('Undo'),
+      onAction: () => useStore.getState().update(s => saveExerciseVideo(s, ex, clip.id, clip.label)),
+    })
+  }
+  return <div className="exercise-videos">
+    {clip?.id
+      ? <YouTubeVideo key={clip.id} videoId={clip.id} compact={props.compact || thumbnail}
+          label={clip.label} creator={clip.creator} />
+      : !thumbnail && <Media ex={ex} {...props} />}
+    <div data-swipe-ignore={videos.length > 1 || undefined} className="clip-nav" role="group" aria-label={exerciseNameFor(ex) + ' videos'}>
+      {videos.length > 1 && <>
+        <button type="button" aria-label="Previous video" disabled={index === 0}
+          onClick={() => setSelected(videos[index - 1].id)}><Icon name="chevronLeft" />Back</button>
+        <span className="clip-position" aria-live="polite">
+          <strong>{clip.label}</strong>{index + 1} / {videos.length}
+        </span>
+        <button type="button" aria-label="Next video" disabled={index === videos.length - 1}
+          onClick={() => setSelected(videos[index + 1].id)}>Next<Icon name="chevronRight" /></button>
+      </>}
+      <button type="button" className="clip-add" aria-label="Add video" title="Add video" onClick={add}>
+        <Icon name="plus" />{videos.length <= 1 && 'Add video'}
+      </button>
+      {clip?.personal && <button type="button" aria-label="Remove video" title="Remove video" onClick={remove}><Icon name="trash" /></button>}
+    </div>
+  </div>
+}

@@ -1,6 +1,14 @@
 # openGym · Training plans
 
-This personal workout tracker starts from [openGym 1.4.7](https://github.com/DuarteSantos8/openGym/tree/1160bc003c7f568482331a089dcba18e6a472036) by Duarte Santos and contributors. The imported app already supports guest workouts, routines, set logging, rest timers, exercise demonstrations and history. Choose a training plan on Home to change the dashboard and schedule. The three YouTube Shorts per exercise are planned work.
+This personal workout tracker starts from [openGym 1.4.7](https://github.com/DuarteSantos8/openGym/tree/1160bc003c7f568482331a089dcba18e6a472036) by Duarte Santos and contributors. The imported app already supports guest workouts, routines, set logging, rest timers, exercise demonstrations and history. Choose a training plan on Home to change the dashboard and schedule.
+
+## Exercise videos
+
+In a workout, use the numbered buttons to change exercises. **Back** and **Next** below the demo or thumbnail switch videos for the same exercise. Tap a video to load it from YouTube. Use **+** to save a YouTube or Shorts link with an optional label. Personal links follow the exercise across plans. Guest links stay in this browser.
+
+The three preset plans cover 20 exercises. Each has a YouTube form guide alongside the original demo. Barbell Bent Over Row also has a common mistakes video and Hindi instruction. These are a mix of video formats. Check playback and coaching content before release.
+
+To add shared videos, edit the exercise’s JSON file in [the video catalogue](frontend/src/exercise-videos). For a new exercise, follow [barbell-bent-over-row.json](frontend/src/exercise-videos/barbell-bent-over-row.json). Match the catalogue name and stable exercise ID, including leading zeros. Array order determines playback order. The app discovers these files automatically, so every plan uses the same list.
 
 ## Run the web app
 

@@ -1,0 +1,78 @@
+.exercise-videos { --demo-height: 320px; }
+@media (min-width: 1000px) {
+  .exercise-videos { --demo-height: 380px; }
+}
+.exercise-videos .youtube-video { margin: 0 0 6px; }
+.exercise-videos .youtube-video .exlink-card {
+  margin: 0;
+  min-height: var(--demo-height);
+  background: var(--surface-2);
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.exercise-videos .youtube-video.compact .exlink-card { min-height: 120px; gap: 6px; }
+.exercise-videos .youtube-video .exlink-meta { flex: none; max-width: 100%; }
+.exercise-videos .youtube-video .exlink-arr { display: none; }
+.exercise-videos .youtube-video .exlink-icon {
+  background: var(--acc);
+  color: var(--on-acc);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+}
+.exercise-videos .youtube-video .exlink-title {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.exercise-videos .youtube-video .exlink-sub { margin-top: 3px; text-align: center; white-space: normal; }
+.exercise-videos .youtube-video iframe { height: calc(var(--demo-height) - 52px); }
+.exercise-videos .exmedia { margin-bottom: 6px; }
+.clip-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 4px 0 12px;
+  border-radius: var(--r);
+  background: var(--surface-2);
+}
+.clip-nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  gap: 3px;
+  font-weight: 600;
+  font-size: var(--fs-footnote);
+  color: var(--acc-ink);
+  border-radius: var(--r-sm);
+}
+.clip-nav button:disabled { color: var(--label-3); cursor: default; }
+.clip-nav button:active:not(:disabled) { background: var(--acc-soft); }
+.clip-nav button.clip-add { font-size: var(--fs-body); }
+.clip-nav .clip-add:not(:first-child) { border-inline-start: 1px solid var(--sep); border-radius: 0; }
+.clip-position {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  color: var(--label-2);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+.clip-position strong {
+  display: block;
+  font-size: var(--fs-footnote);
+  font-weight: 550;
+  color: var(--label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.add-exercise-video { display: grid; gap: 12px; }
+.add-exercise-video label { display: grid; gap: 6px; font-size: var(--fs-subhead); }
+.add-exercise-video [role=alert] { color: var(--red); font-size: var(--fs-footnote); }
