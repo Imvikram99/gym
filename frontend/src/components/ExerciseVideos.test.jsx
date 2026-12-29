@@ -40,7 +40,7 @@ it('covers every preset lift with one matching named file and distinct YouTube I
     expect(bundle.videos.length).toBeGreaterThan(0)
     expect(exerciseVideos(ex)).toHaveLength(bundle.videos.length)
   }
-  for (const plan of ['arnold', 'ronnie', 'modern']) {
+  for (const plan of ['arnold', 'ronnie', 'modern', 'ppl']) {
     const s = { routines: [], week: {} }
     switchTrainingPlan(s, plan)
     for (const routine of s.routines) {

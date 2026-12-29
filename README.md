@@ -6,7 +6,7 @@ This personal workout tracker starts from [openGym 1.4.7](https://github.com/Dua
 
 In a workout, use the numbered buttons to change exercises. **Back** and **Next** below the demo or thumbnail switch videos for the same exercise. Tap a video to load it from YouTube. Use **+** to save a YouTube or Shorts link with an optional label. Personal links follow the exercise across plans. Guest links stay in this browser.
 
-The three preset plans cover 20 exercises. Each has a YouTube form guide alongside the original demo. Barbell Bent Over Row also has a common mistakes video and Hindi instruction. These are a mix of video formats. Check playback and coaching content before release.
+The four preset plans cover 36 exercises. Each has a YouTube form guide alongside the original demo. Barbell Bent Over Row also has a common mistakes video and Hindi instruction. These are a mix of video formats. Check playback and coaching content before release.
 
 To add shared videos, edit the exercise’s JSON file in [the video catalogue](frontend/src/exercise-videos). For a new exercise, follow [barbell-bent-over-row.json](frontend/src/exercise-videos/barbell-bent-over-row.json). Match the catalogue name and stable exercise ID, including leading zeros. Array order determines playback order. The app discovers these files automatically, so every plan uses the same list.
 
@@ -30,7 +30,7 @@ This noncommercial fork retains the [AGPL license](LICENSE) and [third-party not
 
 The [Gym visual media](catalogue/media/NOTICE.md) is retained unchanged under the noncommercial fork terms. Replace or separately license it before commercial use. Upstream's app-store exception applies only to its original publisher. Resolve distribution rights and use independent app identifiers before store release.
 
-## Product requirements · v1.2 · 28 December 2026
+## Product requirements · v1.3 · 29 December 2026
 
 Choose a plan and open a routine, see what you lifted last time, check technique in a short video, and record each set without leaving the exercise. The following requirements describe the target experience for this fork.
 
@@ -59,6 +59,7 @@ Use the radio buttons on Home. Each plan shows its benefit and trade-off. Select
 | Original openGym | Your existing week or rotation | Restores your routines, overrides and dashboard | You choose how to divide the week |
 | Arnold split | Chest and back, shoulders and arms, legs and calves, repeated Monday through Saturday | Each pairing appears twice | One full day off |
 | Ronnie Coleman | Back and biceps Monday and Friday, chest and triceps Tuesday and Saturday, legs Wednesday, shoulders Thursday | Dedicated shoulder session and repeated upper body work | One dedicated leg session across six training days |
+| [Push / Pull / Legs](docs/PUSH_PULL_LEGS.md) | Push, Pull and Legs twice from Monday to Saturday | Two different sessions per movement group with muscle coverage, rest timers and progression | Six gym days require a good recovery base |
 | Modern Push/Pull | Push A Monday, Pull A Tuesday, Push B Thursday, Pull B Friday | Upper and lower body work in four sessions | Each session mixes upper and lower body lifts |
 | Custom plan | Empty until you add routines or load a starter | Choose every exercise and training day | Requires setup |
 
@@ -75,12 +76,13 @@ The Original openGym option collapses the selector. Use **Change training plan**
 | R03 · Exercise | Show the current exercise, its position in the workout, the three coaching choices, and a set table with Set, Previous, Weight, Reps and Done. Keep the log available without starting a video. Allow moving between exercises in any order. |
 | R04 · Sets | Start with one editable row. Add, edit, undo completion or remove a set. Weight accepts nonnegative decimals and reps require a positive integer. Blank values stay drafts. Show validation beside the affected field. Default to kg and support lb, converting displayed loads when units change. |
 | R05 · Previous | Match by exercise ID and set number in the latest finished workout containing that exercise. Show a dash when absent. Allow copying the previous values in one tap. Require a separate tap to mark the set done. |
-| R06 · Rest | Start a 90-second timer when a set is marked done. Let the lifter change the default, add 30 seconds, skip, or disable it. Use an end time so switching clips, locking the phone or reloading preserves the correct countdown. Editing a finished set leaves the timer alone. |
+| R06 · Rest | After a working set, use the exercise’s rest timer or the 90-second default. Let the lifter change the default, add 30 seconds, skip, or disable it. Use an end time so switching clips, locking the phone or reloading preserves the correct countdown. Editing a finished set leaves the timer alone. |
 | R07 · Guidance | Load only the selected clip on demand. Let the lifter change clips or close the player without losing entered values, scroll position, exercise selection or timer. Stop playback when leaving the exercise or hiding the app. |
 | R08 · Language | Offer English and Hindi in settings. Remember the choice locally. Hindi selects the Hindi explanation by default when opening guidance. Keep all three choices directly accessible, including the labeled Hindi clip for English users. The first release uses English interface text. |
 | R09 · Recovery | Save each change locally, including unfinished rows. Restore after refresh or reopening. Once the app has loaded, a lost connection must leave logging and saving usable. Show a visible warning and allow retry if local storage fails. |
 | R10 · Finish | Require at least one completed set. If there are partially filled or unchecked entries, offer to return to them or finish with completed sets only. Save exactly once, clear the active session, stop the timer and show duration, exercises and completed sets. Confirm discard separately. |
 | R11 · History | List finished sessions newest first. Opening one shows the date, routine, exercises, weights and reps for every completed set. Skipped exercises and discarded sessions never replace previous results. |
+| R12 · Push / Pull / Legs | Show main and assisting sets separately for the recurring week, flag exercises without a mapping, and update totals after edits. Include targets, coaching cues, rep ranges, side tracking and progressive overload in the actual routines. |
 
 ## Video selection and playback
 

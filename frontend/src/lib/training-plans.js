@@ -1,6 +1,7 @@
 import { uid } from './format.ts'
 import { starterEntry } from './starter.js'
 import { convertStateUnit } from './units.js'
+import { pushPullLegs } from './push-pull-legs.js'
 
 // Editable examples inspired by the athletes' splits. Each row contains the
 // routine name, icon, weekdays (Sunday = 0), and catalogue IDs with sets/reps.
@@ -32,6 +33,7 @@ export const trainingPlans = [
       ['Shoulders', 'dumbbell', [4], [['0405', 3, 10], ['0334', 3, 12], ['0383', 3, 12], ['5656', 2, 12]]],
     ],
   },
+  pushPullLegs,
   {
     id: 'modern', name: 'Modern Push/Pull',
     benefit: 'Fit upper and lower body work into four days with three days off.',
@@ -58,7 +60,7 @@ function newSchedule(plan) {
   const routines = plan.rows.map(([name, emoji, days, exercises]) => {
     const id = uid()
     for (const day of days) week[day] = [id]
-    return { id, name, emoji, ex: exercises.map(starterEntry) }
+    return { id, name, emoji, ex: exercises.map(plan.entry || starterEntry), ...(plan.note && { note: plan.note }) }
   })
   return { routines, week, dayPlan: {}, scheduleMode: 'week', rotation: null, queue: null, programmes: {}, programme: null }
 }

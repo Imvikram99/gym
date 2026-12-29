@@ -415,13 +415,14 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
     if (isPyramid(today)) return <span className="small dim planline">{t('Plan: {0}', pyramidLabel(today.pyramid) + failureSuffix(today, today.pyramid.length))}</span>
     // The plan with its failure mark, "3 × 12(+)", as the routine row reads it; a training-max
     // rule's own sets and TM for the week or phase it built today, "3 × 5+ · TM 100 kg" (QA 1.4.7).
-    const plan = entryPlan(planned, today, mode, S.unit)
+    const splitRows = isPerSide(today) && entry.sets.some(isSideSet)
+    const plan = entryPlan(planned, today, mode, S.unit, splitRows)
     const todaySets = today.sets || planned.sets || 1
     const inPlan = plan.tm || (timed
       ? today.sec == null || today.sec === planned.sec
       : today.reps == null || (planned.repsMin > 0 ? today.reps >= planned.repsMin && today.reps <= planned.reps : today.reps === planned.reps))
     const note = todaySets !== plan.sets || !inPlan
-      ? t('today {0}', setsRepsOf({ mode, sets: todaySets, reps: today.reps, sec: today.sec, m: today.m }))
+      ? t('today {0}', setsRepsOf({ mode, sets: todaySets, side: today.side, reps: today.reps, sec: today.sec, m: today.m }, splitRows))
       : entry.carried ? t('reps from your last session') : null
     return <span className="small dim planline">{t('Plan: {0}', plan.text)}{note ? ' · ' + note : ''}</span>
   })()

@@ -73,6 +73,32 @@
   text-align: start;
 }
 .training-open strong { display: block; font-weight: 550; }
+.ppl { margin-bottom: 8px; }
+.ppl-guide {
+  padding-inline: 12px;
+  margin: 4px 0;
+  border-radius: var(--r);
+  background: var(--surface-2);
+  font-size: var(--fs-subhead);
+}
+.ppl summary { cursor: pointer; min-height: 44px; padding-block: 12px; }
+.ppl-guide > summary { color: var(--acc-ink); font-weight: 600; }
+.ppl-guide > summary span { float: inline-end; color: var(--label-2); font-weight: 500; }
+.ppl-guide p { color: var(--label-2); line-height: 1.45; margin: 0; padding-bottom: 12px; }
+.ppl-guide b { color: var(--label); }
+.ppl-counts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.2em 3.2em;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.ppl-counts > :first-child { text-align: start; }
+.ppl-group { border-top: var(--hair) solid var(--sep); }
+.ppl-group summary .ppl-counts { display: inline-grid; width: calc(100% - 1.4em); }
+.ppl-group[open] summary { font-weight: 600; }
+.ppl-lift { display: flex; justify-content: space-between; gap: 10px; padding: 0 4px 10px 16px; }
+.ppl-lift small { display: block; color: var(--label-2); font-size: var(--fs-caption); }
+.ppl-lift b { flex: none; font-size: var(--fs-footnote); font-weight: 550; }
 .training-start {
   display: grid;
   place-items: center;

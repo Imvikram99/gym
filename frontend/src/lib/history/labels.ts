@@ -144,10 +144,12 @@ const hasRange = (cfg: ExerciseCfg): boolean => cfg.repsMin! > 0 && cfg.repsMin!
 const repsOf = (cfg: ExerciseCfg, fmt: (v: number | undefined) => string = v => String(v)): string => (hasRange(cfg) ? `${fmt(cfg.repsMin)}–${fmt(cfg.reps)}` : fmt(cfg.reps))
 
 /** "2 × 10", "3 × 8–12", "2 × 0:45": what a plan asks for per set, without its load. */
-export function setsRepsOf(cfg: ExerciseCfg): string {
-  return isoRun(setsRepsText(cfg))
+export function setsRepsOf(cfg: ExerciseCfg, showSide = false): string {
+  return isoRun(setsRepsText(cfg, showSide))
 }
-function setsRepsText(cfg: ExerciseCfg): string {
+// Workout rows show each limb separately. The routine editor still shows
+// the stored total followed by its own per-side breakdown in exLineText.
+function setsRepsText(cfg: ExerciseCfg, showSide = false): string {
   const mode = modeOf(cfg)
   const n = cfg.sets || 1
   if (mode === 'cardio') return `${n} × ${cfg.min || 20} min`
@@ -156,7 +158,10 @@ function setsRepsText(cfg: ExerciseCfg): string {
   if (isPyramid(cfg)) return pyramidLabel(cfg.pyramid)
   // Triple progression's set range reads as a range too: "3–5 × 8–12".
   const sets = cfg.setsMax! > n ? `${n}–${cfg.setsMax}` : n
-  return `${sets} × ${repsOf(cfg)}`
+  const reps = showSide && isPerSide(cfg)
+    ? t('{0}/side', repsOf(cfg, v => fmtNum(sideReps(v))))
+    : repsOf(cfg)
+  return `${sets} × ${reps}`
 }
 
 // One-line summary of a planned exercise ("3 × 10 · 60 kg"), shared by the routine editor
@@ -216,7 +221,7 @@ export interface EntryPlan { text: string; sets: number; tm: boolean }
  * failure plan, its rule and the TM the session was built on). `sets` is what today's set count is
  * held against. Without a failure plan or a TM the text is exactly setsRepsOf of the plan.
  */
-export function entryPlan(planned: Partial<ExerciseCfg>, target: ExerciseCfg | null | undefined, mode: string, unit: string): EntryPlan {
+export function entryPlan(planned: Partial<ExerciseCfg>, target: ExerciseCfg | null | undefined, mode: string, unit: string, showSide = false): EntryPlan {
   const today: ExerciseCfg = target || {}
   // The routine's numbers over the session's: the session's reps and sets are the rule's for today.
   // A session stamped before `planned` kept a carry's metres: today's, not the 20 m default.
@@ -231,7 +236,7 @@ export function entryPlan(planned: Partial<ExerciseCfg>, target: ExerciseCfg | n
     return { text: isoRun(rule.text + tmTag(cfg, unit)), sets: rule.sets, tm: true }
   }
   const n = cfg.sets || 1
-  return { text: isoRun(setsRepsText(cfg) + failureSuffix(cfg, Math.max(n, cfg.setsMax || 0))), sets: n, tm: false }
+  return { text: isoRun(setsRepsText(cfg, showSide) + failureSuffix(cfg, Math.max(n, cfg.setsMax || 0))), sets: n, tm: false }
 }
 
 function exLineText(cfg: ExerciseCfg, unit: string, speedUnit?: string | null, at?: TmAt): string {

@@ -7,6 +7,7 @@ it.each([
   ['arnold', 'Chest & back', 6],
   ['ronnie', 'Back & biceps', 6],
   ['modern', 'Push A', 4],
+  ['ppl', 'Push A', 6],
 ])('opens valid scheduled routines for %s', (id, monday, days) => {
   const s = { routines: [], week: {} }
   switchTrainingPlan(s, id)

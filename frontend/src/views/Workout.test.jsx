@@ -3597,6 +3597,17 @@ describe('set-row column header', () => {
     expect(container.querySelector('.setrow-side .sidetag')).toBeTruthy()
   })
 
+  it('matches a split squat plan to its separate left and right inputs', async () => {
+    const side = () => ({ w: 10, r: 8, done: false })
+    await mount([exercise('2290', [], {
+      planned: { sets: 2, repsMin: 16, reps: 24 },
+      target: { mode: 'reps', sets: 2, reps: 16, side: true },
+      sets: [1, 2].map(() => ({ w: 10, r: 16, done: false, sides: { L: side(), R: side() } })),
+    })])
+    expect(container.querySelector('.planline').textContent).toBe('Plan: 2 × 8–12/side')
+    expect(container.querySelectorAll('.setrow-side')).toHaveLength(2)
+  })
+
   // A unilateral warm-up is a side set too (issue #60), so it renders as the L/R stack like the
   // work set below it — not the old single scalar row where 12 reps meant 6 per side on one line
   // with one shared RIR. The render guard dropped its `!warm` exclusion for exactly this.
