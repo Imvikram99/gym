@@ -6,6 +6,7 @@ import { parseWidgetLink, runWidgetLink } from './widget-links.js'
 describe('parseWidgetLink', () => {
   it('reads the four links', () => {
     expect(parseWidgetLink('opengym://home')).toEqual({ to: '/' })
+    expect(parseWidgetLink('opengym://nutrition')).toEqual({ to: '/nutrition' })
     expect(parseWidgetLink('opengym://stats')).toEqual({ to: '/stats' })
     expect(parseWidgetLink('opengym://stats/')).toEqual({ to: '/stats' })
     expect(parseWidgetLink('opengym://weigh-in')).toEqual({ action: 'weigh-in' })

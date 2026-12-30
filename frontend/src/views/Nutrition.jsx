@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
-import { AlertSettings, MedicineRow, useDailyHealth } from './DailyHealth.jsx'
-import { byId, foods, labels, loadDiary, localDay, mealNow, meals, reference, sumDay, units } from '../lib/food-log.js'
+import { AlertAccess, AlertSettings, MedicineRow, useDailyHealth } from './DailyHealth.jsx'
+import { DEFAULT_WATER_GOAL, byId, foods, labels, loadDiary, localDay, mealNow, meals, reference, sumDay, units } from '../lib/food-log.js'
 import './Nutrition.css'
 
 const fmt = value => value.toLocaleString('en-IN', { maximumFractionDigits: 1 })
@@ -61,8 +61,8 @@ function Targets({ diary, save, close }) {
             placeholder={String(ref[k])} value={custom[k] ?? ''} onChange={e => setCustom({ ...custom, [k]: e.target.value })} />
         </label>)}
       </div>
-      <label>Water goal (ml) · optional
-        <input type="number" min="1" step="1" inputMode="numeric" placeholder="No goal set"
+      <label>Water goal (ml) · default {fmt(DEFAULT_WATER_GOAL)}
+        <input type="number" min="1" step="1" inputMode="numeric" placeholder={String(DEFAULT_WATER_GOAL)}
           value={custom.water ?? ''} onChange={e => setCustom({ ...custom, water: e.target.value })} />
       </label>
       <p>Blank energy and protein fields use the reference values. Custom goals apply across dates. The RDA table always uses the selected reference group.</p>
@@ -131,7 +131,7 @@ function WaterLog({ amounts, close, add, remove }) {
       </label>
       <button className="nd-primary" type="submit" disabled={!ml}>Add water</button>
     </form>
-    <p>Use Targets to set an optional daily goal. Coke is logged with food.</p>
+    <p>Change your daily goal in Targets. Coke is logged with food.</p>
     {amounts.map((amount, i) => <div className="nd-row nd-drink" key={i}>
       <b>{fmt(amount)} ml</b>
       <button aria-label={'Remove water entry ' + (i + 1)} onClick={() => remove(i)}><Icon name="trash" />Remove</button>
@@ -308,11 +308,10 @@ export default function Nutrition({ owner = 'guest', openAlerts = false }) {
     {past && <button className="nd-today" onClick={() => go(today)}>Return to today</button>}
     {(warning || diary.unavailable) && <p role="alert">{warning || 'Could not open saved data. This session is temporary.'}</p>}
     {health.error && !dialog && <p role="alert">{health.error}</p>}
-    {health.state?.allowed === false && (health.state.keep || health.state.name) &&
-      <button className="nd-settings-link" onClick={health.settings}>Android notifications are off. Open settings</button>}
+    <AlertAccess health={health} />
     <div className="nd-columns">
       <Summary total={sumDay(rows)} diary={diary} edit={() => setDialog({ targets: true })}>
-        <Water amounts={diary.water[day] || []} goal={diary.custom.water} add={addWater} open={() => setDialog({ water: true, day })} />
+        <Water amounts={diary.water[day] || []} goal={diary.custom.water || DEFAULT_WATER_GOAL} add={addWater} open={() => setDialog({ water: true, day })} />
         {day === today && <MedicineRow health={health} edit={editAlerts} />}
       </Summary>
       <div className="nd-main">

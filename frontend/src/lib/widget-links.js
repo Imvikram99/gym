@@ -32,6 +32,7 @@ export function parseWidgetLink (url) {
   const q = new URLSearchParams(m[2] || '')
   switch (what) {
     case 'home': return { to: '/' }
+    case 'nutrition': return { to: '/nutrition' }
     case 'stats': return { to: '/stats' }
     case 'weigh-in': {
       const w = parseSpokenWeight(q.get('w') || '')

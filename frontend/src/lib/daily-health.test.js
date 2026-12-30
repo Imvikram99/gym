@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { configureHealth, dailyTotals, setTaken, syncHealth } from './daily-health.js'
 import { localDay } from './food-log.js'
 
-const mock = vi.hoisted(() => ({ android: false, sync: vi.fn(), taken: vi.fn() }))
+const mock = vi.hoisted(() => ({ android: false, sync: vi.fn(), configure: vi.fn(), taken: vi.fn() }))
 vi.mock('./platform-now.js', () => ({ platformNow: () => mock.android ? 'android' : null }))
 vi.mock('@capacitor/core', () => ({
   Capacitor: { isPluginAvailable: name => name === 'DailyHealth' },
@@ -26,8 +26,20 @@ describe('daily notification bridge', () => {
       owner: 'guest', date: 'today', protein: 134, goal: 900, water: 575, waterGoal: 2200,
     })
     expect(dailyTotals('guest', { ...diary, custom: {} }, 'tomorrow'))
-      .toMatchObject({ protein: 0, goal: 460, water: 0, waterGoal: 0 })
+      .toMatchObject({ protein: 0, goal: 460, water: 0, waterGoal: 2000 })
     expect(dailyTotals('', diary, 'today')).toEqual({ owner: '', date: 'today' })
+  })
+
+  it('saves the two notification preferences independently of steps', async () => {
+    mock.android = true
+    await configureHealth('guest', 'Morning', false, true)
+    expect(mock.configure).toHaveBeenCalledWith({
+      owner: 'guest', name: 'Morning', waterAlerts: false, proteinAlerts: true,
+    })
+    await configureHealth('guest', '', true, false)
+    expect(mock.configure).toHaveBeenLastCalledWith({
+      owner: 'guest', name: '', waterAlerts: true, proteinAlerts: false,
+    })
   })
 
   it('only sends totals to Android and uses its completion state', async () => {
@@ -45,19 +57,19 @@ describe('daily notification bridge', () => {
   it('keeps completion per profile, can undo and resets on a new day or edited reminder', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 11, 31, 23, 59, 55))
-    const initial = await configureHealth('guest', 'Morning', false)
+    const initial = await configureHealth('guest', 'Morning', false, false)
     const today = localDay()
     expect((await setTaken(initial, true, today)).takenDay).toBe(today)
     expect((await syncHealth('another')).name).toBe('')
-    expect((await configureHealth('guest', 'Morning', true)).takenDay).toBe(today)
+    expect((await configureHealth('guest', 'Morning', true, true)).takenDay).toBe(today)
     expect((await setTaken(initial, false, today)).takenDay).toBe('')
     await setTaken(initial, true, today)
     vi.advanceTimersByTime(10000)
     expect((await syncHealth('guest')).takenDay).not.toBe(localDay())
     await expect(setTaken(initial, true, today)).rejects.toThrow()
-    const edit = await configureHealth('guest', 'Evening', false)
+    const edit = await configureHealth('guest', 'Evening', false, false)
     expect(edit.takenDay).toBe('')
     await expect(setTaken(initial, true, localDay())).rejects.toThrow()
-    expect((await configureHealth('guest', '', false)).name).toBe('')
+    expect((await configureHealth('guest', '', false, false)).name).toBe('')
   })
 })

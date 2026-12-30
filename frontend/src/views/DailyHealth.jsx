@@ -49,7 +49,7 @@ export function useDailyHealth(owner, diary, today) {
   async function mark(taken) {
     if (await run(() => setTaken(state, taken, today))) setConfirmed(taken ? today : '')
   }
-  const save = (name, keep) => run(() => configureHealth(owner, name, keep))
+  const save = (name, water, protein) => run(() => configureHealth(owner, name, water, protein))
   return { state, error, busy, mark, save, settings: () => run(notificationSettings),
     done: state?.takenDay === today, flash: confirmed === today && state?.takenDay === today }
 }
@@ -65,26 +65,54 @@ export function MedicineRow({ health, edit, manage = false }) {
   </div>
 }
 
+function blockedAlerts(state) {
+  if (!state || state.permission == null) return []
+  return [
+    state.waterAlerts && !state.waterAllowed && 'Water',
+    state.proteinAlerts && !state.proteinAllowed && 'Protein',
+    state.name && !state.allowed && 'Medication',
+  ].filter(Boolean)
+}
+
+export function AlertAccess({ health }) {
+  const { state, busy, save, settings } = health
+  const blocked = blockedAlerts(state)
+  if (!blocked.length) return null
+  return <div className="nd-alert-access">
+    <span>Notifications off · {blocked.join(' · ')}</span>
+    {!state.permission && <button disabled={busy} onClick={() => save(state.name, state.waterAlerts, state.proteinAlerts)}>
+      Enable reminders
+    </button>}
+    <button className="nd-settings-link" onClick={settings}>Android settings</button>
+  </div>
+}
+
 export function AlertSettings({ health, owner, diary, today, close }) {
   const { state, busy, error, save } = health
   const [name, setName] = useState(state.name)
-  const [keep, setKeep] = useState(state.keep)
+  const [water, setWater] = useState(state.waterAlerts)
+  const [protein, setProtein] = useState(state.proteinAlerts)
   const totals = dailyTotals(owner, diary, today)
   const android = platformNow() === 'android'
-  const blocked = android && !state.allowed && (state.keep || state.name)
+  const blocked = blockedAlerts(state).length > 0
   return <>
     {totals.goal && <div className="nd-preview-line">
       <b>Today’s progress</b>
-      <span>Protein {totals.protein / 10}/{totals.goal / 10} g · Water {totals.water}{totals.waterGoal ? '/' + totals.waterGoal : ''} ml</span>
+      <span>Water {totals.water} / {totals.waterGoal} ml · {totals.water >= totals.waterGoal ? 'Goal reached' : (totals.waterGoal - totals.water) + ' ml left'}</span>
+      <span>Protein {totals.protein / 10} / {totals.goal / 10} g · {totals.protein >= totals.goal ? 'Goal reached' : (totals.goal - totals.protein) / 10 + ' g left'}</span>
     </div>}
-    <p>Protein and water appear with steps on Android. Set their daily goals in Targets.</p>
+    <p>Every 2 hours from 8 AM to 8 PM. Each reminder stops when you reach its goal for the day. Change goals in Targets.</p>
     <MedicineRow health={health} manage />
     <form onSubmit={async e => {
       e.preventDefault()
-      if (await save(name.trim(), keep)) close()
+      if (await save(name.trim(), water, protein)) close()
     }}>
-      {android && <label className="nd-keep"><input type="checkbox" checked={keep}
-        onChange={e => setKeep(e.target.checked)} />Show progress even when steps are off</label>}
+      {android && <>
+        <label className="nd-keep"><input type="checkbox" checked={water}
+          onChange={e => setWater(e.target.checked)} />Water reminders</label>
+        <label className="nd-keep"><input type="checkbox" checked={protein}
+          onChange={e => setProtein(e.target.checked)} />Protein reminders</label>
+      </>}
       <label>Daily medication reminder
         <input value={name} placeholder="Medication name" maxLength={64} autoComplete="off"
           onChange={e => setName(e.target.value)} />

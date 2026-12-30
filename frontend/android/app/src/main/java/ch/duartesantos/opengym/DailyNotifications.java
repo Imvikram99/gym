@@ -20,6 +20,9 @@ import java.util.UUID;
 /** Local daily notifications. No server, step sensor or open WebView required. */
 public final class DailyNotifications extends BroadcastReceiver {
     private static final String CHANNEL = "gym-daily-health";
+    private static final String WATER = "gym-water", PROTEIN = "gym-protein";
+    private static final String REMIND = "gym.daily.INTAKE";
+    private static final int INTAKE = 4784, WATER_ID = 4785, PROTEIN_ID = 4786;
     private static final String TAKEN = "gym.daily.TAKEN";
     private static final int SUMMARY = 4781, MED = 4782, ROLLOVER = 4783;
     private static final int FLAGS = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
@@ -32,11 +35,11 @@ public final class DailyNotifications extends BroadcastReceiver {
 
     private static String owner(Context c) { return prefs(c).getString("active", ""); }
 
-    static boolean allowed(Context c) {
+    private static boolean allowed(Context c, String id) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (!nm.areNotificationsEnabled()) return false;
         if (Build.VERSION.SDK_INT < 26) return true;
-        NotificationChannel channel = nm.getNotificationChannel(CHANNEL);
+        NotificationChannel channel = nm.getNotificationChannel(id);
         return channel == null || channel.getImportance() != NotificationManager.IMPORTANCE_NONE;
     }
 
@@ -48,8 +51,12 @@ public final class DailyNotifications extends BroadcastReceiver {
         s.put("name", p.getString(key + ".name", ""));
         s.put("takenDay", p.getString(key + ".taken", ""));
         s.put("revision", p.getString(key + ".revision", ""));
-        s.put("keep", p.getBoolean(key + ".keep", false));
-        s.put("allowed", allowed(c));
+        s.put("waterAlerts", p.getBoolean(key + ".waterAlerts", true));
+        s.put("proteinAlerts", p.getBoolean(key + ".proteinAlerts", true));
+        s.put("permission", c.getSystemService(NotificationManager.class).areNotificationsEnabled());
+        s.put("waterAllowed", allowed(c, WATER));
+        s.put("proteinAllowed", allowed(c, PROTEIN));
+        s.put("allowed", allowed(c, CHANNEL));
         return s;
     }
 
@@ -58,12 +65,12 @@ public final class DailyNotifications extends BroadcastReceiver {
                 .putInt("protein", protein).putInt("goal", goal)
                 .putInt("water", water).putInt("waterGoal", waterGoal).apply();
         refresh(c);
-        StepService.refresh();
     }
 
-    static void configure(Context c, String key, String name, boolean keep) {
+    static void configure(Context c, String key, String name, boolean waterAlerts, boolean proteinAlerts) {
         SharedPreferences p = prefs(c);
-        SharedPreferences.Editor editor = p.edit().putBoolean(key + ".keep", keep);
+        SharedPreferences.Editor editor = p.edit().putBoolean(key + ".waterAlerts", waterAlerts)
+                .putBoolean(key + ".proteinAlerts", proteinAlerts);
         if (!name.equals(p.getString(key + ".name", ""))) {
             editor.putString(key + ".name", name).remove(key + ".taken")
                     .putString(key + ".revision", UUID.randomUUID().toString());
@@ -82,7 +89,7 @@ public final class DailyNotifications extends BroadcastReceiver {
         if (already == taken) return true;
         p.edit().putString(key + ".taken", taken ? date : "").apply();
         refresh(c);
-        if (taken && allowed(c)) {
+        if (taken && allowed(c, CHANNEL)) {
             NotificationManager nm = c.getSystemService(NotificationManager.class);
             nm.notify(MED, base(c).setContentTitle("✅ Taken today")
                     .setColor(Color.rgb(26, 160, 91)).setTimeoutAfter(3000)
@@ -97,13 +104,6 @@ public final class DailyNotifications extends BroadcastReceiver {
         return true;
     }
 
-    static String progress(Context c) {
-        SharedPreferences p = prefs(c);
-        if (owner(c).isEmpty() || p.getInt("goal", 0) <= 0) return "";
-        return DailyStatus.progress(p.getString("date", ""), today(), p.getInt("protein", 0),
-                p.getInt("goal", 0), p.getInt("water", 0), p.getInt("waterGoal", 0));
-    }
-
     private static NotificationCompat.Builder base(Context c) {
         PendingIntent open = PendingIntent.getActivity(c, SUMMARY, new Intent(c, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), FLAGS);
@@ -112,39 +112,81 @@ public final class DailyNotifications extends BroadcastReceiver {
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE);
     }
 
-    static void refresh(Context c) {
+    private static boolean showIntake(Context c, boolean enabled, DailyStatus.Intake intake, boolean alert) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        String channel = intake.water ? WATER : PROTEIN;
+        int id = intake.water ? WATER_ID : PROTEIN_ID;
+        if (!enabled || intake.goal <= 0 || !allowed(c, channel)) {
+            nm.cancel(id);
+            return false;
+        }
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel(channel,
+                    intake.water ? "Water reminders" : "Protein reminders", NotificationManager.IMPORTANCE_DEFAULT);
+            ch.setShowBadge(false);
+            nm.createNotificationChannel(ch);
+        }
+        PendingIntent open = PendingIntent.getActivity(c, id, new Intent(c, MainActivity.class)
+                .setAction(Intent.ACTION_VIEW).setData(Uri.parse("opengym://nutrition"))
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), FLAGS);
+        NotificationCompat.Builder card = new NotificationCompat.Builder(c, channel)
+                .setSmallIcon(intake.water ? R.drawable.ic_stat_water : R.drawable.ic_stat_dumbbell)
+                .setContentIntent(open).setContentTitle(intake.title()).setContentText(intake.detail())
+                .setColor(intake.pending() ? (intake.water ? 0xff1989cf : 0xffbc7221) : 0xff1aa05b)
+                .setProgress(intake.goal, Math.min(intake.amount, intake.goal), false)
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setShowWhen(false)
+                .setOngoing(intake.pending());
+        if (alert && intake.pending()) card.setDefaults(NotificationCompat.DEFAULT_SOUND | NotificationCompat.DEFAULT_VIBRATE);
+        else card.setSilent(true).setOnlyAlertOnce(true);
+        nm.notify(id, card.build());
+        return intake.pending();
+    }
+
+    static void refresh(Context c) { refresh(c, false); }
+
+    private static void refresh(Context c, boolean alarmFired) {
         SharedPreferences p = prefs(c);
         String key = owner(c);
         String name = p.getString(key + ".name", "");
-        boolean keep = !key.isEmpty() && p.getBoolean(key + ".keep", false);
-        boolean enabled = keep || (!key.isEmpty() && !name.isEmpty());
+        long now = System.currentTimeMillis();
+        String date = StepLedger.day(now);
+        boolean sameDay = date.equals(p.getString("date", ""));
+        long scheduled = p.getLong("nextIntake", 0);
+        boolean due = DailyStatus.inWindow(scheduled, now);
+        boolean waterOn = !key.isEmpty() && p.getBoolean(key + ".waterAlerts", true);
+        boolean proteinOn = !key.isEmpty() && p.getBoolean(key + ".proteinAlerts", true);
         NotificationManager nm = c.getSystemService(NotificationManager.class);
+        nm.cancel(SUMMARY); // Remove the combined progress card on upgrade.
+        boolean needWater = showIntake(c, waterOn, new DailyStatus.Intake(true, sameDay,
+                p.getInt("water", 0), p.getInt("waterGoal", 0)), alarmFired && due);
+        boolean needProtein = showIntake(c, proteinOn, new DailyStatus.Intake(false, sameDay,
+                p.getInt("protein", 0), p.getInt("goal", 0)), alarmFired && due);
         AlarmManager alarms = c.getSystemService(AlarmManager.class);
+        PendingIntent reminder = PendingIntent.getBroadcast(c, INTAKE,
+                new Intent(c, DailyNotifications.class).setAction(REMIND), FLAGS);
+        if (needWater || needProtein) {
+            // Preserve a due alarm if a diary edit lands before Android delivers it.
+            long next = due && !alarmFired ? scheduled : DailyStatus.nextReminder(now);
+            p.edit().putLong("nextIntake", next).apply();
+            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, reminder);
+        } else {
+            p.edit().remove("nextIntake").apply();
+            alarms.cancel(reminder);
+        }
         PendingIntent wake = PendingIntent.getBroadcast(c, ROLLOVER,
                 new Intent(c, DailyNotifications.class).setAction("gym.daily.MIDNIGHT"), FLAGS);
-        if (enabled) {
-            if (Build.VERSION.SDK_INT >= 26) {
-                NotificationChannel ch = new NotificationChannel(CHANNEL, "Daily health", NotificationManager.IMPORTANCE_LOW);
-                ch.setShowBadge(false);
-                nm.createNotificationChannel(ch);
-            }
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, DailyStatus.nextDay(System.currentTimeMillis()), wake);
-        } else alarms.cancel(wake);
-        if (!enabled || !allowed(c)) {
-            nm.cancel(SUMMARY);
+        boolean medicine = !key.isEmpty() && !name.isEmpty() && allowed(c, CHANNEL);
+        if (medicine || (waterOn && allowed(c, WATER)) || (proteinOn && allowed(c, PROTEIN)))
+            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, DailyStatus.nextDay(now), wake);
+        else alarms.cancel(wake);
+        if (!medicine || !DailyStatus.due(name, p.getString(key + ".taken", ""), date)) {
             nm.cancel(MED);
             return;
         }
-        String line = progress(c);
-        if (keep && !StepService.running() && !line.isEmpty()) {
-            nm.notify(SUMMARY, base(c).setContentTitle("Daily progress").setContentText(line)
-                    .setStyle(new NotificationCompat.BigTextStyle().bigText(line)).setOngoing(true).build());
-        } else nm.cancel(SUMMARY);
-
-        String date = today();
-        if (!DailyStatus.due(name, p.getString(key + ".taken", ""), date)) {
-            nm.cancel(MED);
-            return;
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "Daily health", NotificationManager.IMPORTANCE_LOW);
+            ch.setShowBadge(false);
+            nm.createNotificationChannel(ch);
         }
         String revision = p.getString(key + ".revision", "");
         // Unique intent identity prevents yesterday's button marking today's item.
@@ -167,8 +209,7 @@ public final class DailyNotifications extends BroadcastReceiver {
                 new Handler(Looper.getMainLooper()).postDelayed(pending::finish, 3200);
             }
         } else {
-            refresh(context);
-            StepService.refresh();
+            refresh(context, REMIND.equals(intent.getAction()));
             DailyHealthPlugin.changed(context);
         }
     }

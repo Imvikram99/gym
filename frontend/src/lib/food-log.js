@@ -60,3 +60,6 @@ export function loadDiary(key) {
     return { ...blank, unavailable: true }
   }
 }
+
+// Editable tracker default, independent of the nutrient reference table.
+export const DEFAULT_WATER_GOAL = 2000

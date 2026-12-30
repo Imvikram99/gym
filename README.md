@@ -6,7 +6,7 @@ This personal workout tracker starts from [openGym 1.4.7](https://github.com/Dua
 
 Open **Nutrition** to log food and water, set goals and compare seven nutrients with Indian adult reference values. Use **+** for one serving or tap a picture to adjust the amount and meal. The [portion guide](docs/NUTRITION.md) lists the recipe sources.
 
-On Android, the step notification includes today's protein and plain water. Open the bell on **Nutrition** to keep progress visible with steps off or add a daily medication reminder. The reminder is off until you save a name. Choose **Mark taken** to show a green confirmation and hide it until the next local day. Use the bell to undo a mistaken tap, rename the reminder or clear it. In a browser, the same controls work on the Nutrition page only.
+On Android, water and protein each have a progress notification, even when Steps is off. Tap one to open **Nutrition**. Reminders run every two hours from 8 AM through 8 PM local time until each goal is reached. Android may delay delivery. Use **Targets** to change the water goal (initially 2,000 ml) or protein goal. Open the bell on **Nutrition** to manage either reminder or add a daily medication reminder. The reminder is off until you save a name. Choose **Mark taken** to show a green confirmation and hide it until the next local day. Use the bell to undo a mistaken tap, rename the reminder or clear it. In a browser, the same controls work on the Nutrition page only.
 
 ## Android step counter
 

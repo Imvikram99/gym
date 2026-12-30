@@ -1,10 +1,12 @@
 # Nutrition and daily notifications
 
-The local diary tracks meals and plain water by date. In the Android app, the step notification includes today's protein and water. The browser preview can demonstrate the reminder interaction inside the page.
+The local diary tracks meals and plain water by date. In the Android app, water and protein have separate progress notifications, independent of Steps. The browser preview can demonstrate the reminder interaction inside the page.
 
 ## Daily notifications
 
-Open the bell beside **Nutrition**, or go to **Settings → Reminders → Daily health → Notifications**. Set personal protein and water goals in **Targets**. The Android option to show progress when steps are off uses a separate notification when the step counter is paused or unavailable.
+Open the bell beside **Nutrition**, or go to **Settings → Reminders → Daily health → Notifications**. Set personal protein and water goals in **Targets**. Both progress notifications are on by default. Use **Enable reminders** and allow notifications if prompted. Each card shows intake, target and how much is left. Tap the card to open Nutrition. Turn either reminder off individually with the bell.
+
+Reminders are scheduled for 8 AM, 10 AM, noon, 2 PM, 4 PM, 6 PM and 8 PM in the device time zone. Logging updates the cards silently. Each goal stops its own alerts when reached and resets at local midnight. Removing an entry or raising a goal can resume reminders. Android may delay delivery to save battery. Alerts delayed by an hour or more are skipped.
 
 Save a name to enable a single daily medication reminder. Use **Mark taken** after taking it. A green confirmation replaces the reminder briefly. Open the bell to see today's status or undo an accidental completion. Changing the name starts a new reminder. Clearing the name removes it. No medicine is selected automatically.
 
@@ -17,7 +19,7 @@ The reminder returns on the next local calendar day. Android can defer the midni
 3. Tap **Chicken curry → Grams**, enter 100 and add it to Lunch. **Food log** lets you change amounts, move a food to another meal, or remove it. **Undo** reverses the last change.
 4. Open **Daily RDA** to compare protein, fibre, calcium, iron, magnesium, zinc and vitamin C with the selected reference. Change the date to review an earlier day. Each date keeps its own entries.
 5. Use **Sweets** for mithai, or search for *paratha* to see plain, aloo and paneer versions. Choose **Coke** for a 200 ml glass, 300 ml, 330 ml or a custom volume. The portion editor shows added sugar for that drink.
-6. Use **+250 ml** or **+500 ml** on the Water card. Tap **Water** to enter a custom amount or remove an entry. Set an optional daily water goal in **Targets**. Plain water has its own dated log. Adding or removing a drink of water leaves calories and meal counts unchanged. Coke contributes to food totals only.
+6. Use **+250 ml** or **+500 ml** on the Water card. Tap **Water** to enter a custom amount or remove an entry. The water tracker starts at 2,000 ml. Change this in **Targets**. Plain water has its own dated log. Adding or removing a drink of water leaves calories and meal counts unchanged. Coke contributes to food totals only.
 
 The standalone HTML opens with an editable sample diary. **Use my own diary** switches to a separate blank diary on first use. The integrated app starts empty. Food logs are stored per profile in this browser and stay separate from the openNutrition integration, trainer access, Health Connect and workout sync. Clearing the browser’s data removes these entries. Guest users of the same browser share a diary.
 

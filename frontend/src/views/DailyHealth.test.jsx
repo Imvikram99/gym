@@ -1,0 +1,55 @@
+// @vitest-environment happy-dom
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { AlertAccess, AlertSettings } from './DailyHealth.jsx'
+
+vi.mock('../lib/platform-now.js', () => ({ platformNow: () => 'android' }))
+let host, root, health
+beforeEach(() => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true
+  host = document.createElement('div')
+  document.body.appendChild(host)
+  root = createRoot(host)
+  health = {
+    state: { name: 'Morning', waterAlerts: true, proteinAlerts: true, permission: true,
+      waterAllowed: true, proteinAllowed: true, allowed: true },
+    save: vi.fn().mockResolvedValue(true), settings: vi.fn(),
+  }
+})
+afterEach(() => {
+  act(() => root.unmount())
+  host.remove()
+})
+
+it('shows goal progress and saves a single switch without clearing medication', async () => {
+  const diary = { group: 'men', activity: 'Sedentary', custom: { protein: 75 },
+    days: { today: [{ id: 'ASC056', qty: 2 }] }, water: { today: [1500, 500] } }
+  const close = vi.fn()
+  act(() => root.render(<AlertSettings owner="guest" health={health} diary={diary} today="today" close={close} />))
+  expect(host.textContent).toContain('Water 2000 / 2000 ml · Goal reached')
+  expect(host.textContent).toContain('Protein 13.4 / 75 g · 61.6 g left')
+  expect(host.textContent).toContain('Every 2 hours')
+  const switches = host.querySelectorAll('input[type="checkbox"]')
+  expect(switches.length).toBe(2)
+  act(() => switches[0].click())
+  await act(async () => host.querySelector('button[type="submit"]').click())
+  expect(health.save).toHaveBeenCalledWith('Morning', false, true)
+  expect(close).toHaveBeenCalled()
+})
+
+it('offers permission when disabled and identifies a blocked channel on return', () => {
+  health.state.permission = health.state.waterAllowed = health.state.proteinAllowed = false
+  act(() => root.render(<AlertAccess health={health} />))
+  act(() => host.querySelector('button').click())
+  expect(health.save).toHaveBeenCalledWith('Morning', true, true)
+  health.state.permission = health.state.waterAllowed = true
+  act(() => root.render(<AlertAccess health={health} />))
+  expect(host.textContent).toContain('Notifications off · Protein')
+  expect(host.textContent).not.toContain('Water')
+  act(() => host.querySelector('.nd-settings-link').click())
+  expect(health.settings).toHaveBeenCalled()
+  health.state.proteinAlerts = false
+  act(() => root.render(<AlertAccess health={health} />))
+  expect(host.textContent).toBe('')
+})

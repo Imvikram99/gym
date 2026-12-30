@@ -29,8 +29,48 @@ public class DailyStatusTest {
         assertEquals(0, c.get(Calendar.SECOND));
     }
 
-    @Test public void newDayResetsOnlyIntakeAndRetainsTargets() {
-        assertEquals("Protein 0/75 g  ·  Water 0/2100 ml", DailyStatus.progress("old", "now", 270, 750, 500, 2100));
-        assertEquals("Protein 27/75 g  ·  Water 500 ml", DailyStatus.progress("now", "now", 270, 750, 500, 0));
+    private long at(int day, int hour, int minute) {
+        Calendar c = Calendar.getInstance();
+        c.clear();
+        c.set(2026, Calendar.DECEMBER, day, hour, minute);
+        return c.getTimeInMillis();
+    }
+
+    @Test public void remindersUseLocalEvenHoursFromEightThroughTwenty() {
+        assertEquals(at(30, 8, 0), DailyStatus.nextReminder(at(30, 7, 59)));
+        for (int hour = 8; hour < 20; hour += 2) {
+            assertEquals(at(30, hour + 2, 0), DailyStatus.nextReminder(at(30, hour, 0)));
+            assertEquals(at(30, hour + 2, 0), DailyStatus.nextReminder(at(30, hour + 1, 52)));
+        }
+        assertEquals(at(31, 8, 0), DailyStatus.nextReminder(at(30, 20, 0)));
+        assertEquals(at(31, 8, 0), DailyStatus.nextReminder(at(30, 23, 59)));
+    }
+
+    @Test public void skipStaleAndOvernightAlarms() {
+        assertTrue(DailyStatus.inWindow(at(30, 8, 0), at(30, 8, 22)));
+        assertFalse(DailyStatus.inWindow(at(30, 8, 0), at(30, 7, 59)));
+        assertFalse(DailyStatus.inWindow(at(30, 20, 0), at(30, 21, 0)));
+        assertFalse(DailyStatus.inWindow(at(30, 20, 0), at(31, 8, 0)));
+        assertFalse(DailyStatus.inWindow(at(30, 23, 0), at(30, 23, 1)));
+    }
+
+    @Test public void separateGoalsStopIndependentlyAndResetAtMidnight() {
+        DailyStatus.Intake water = new DailyStatus.Intake(true, true, 750, 2000);
+        assertTrue(water.pending());
+        assertEquals("Water · 750 / 2000 ml", water.title());
+        assertEquals("37% · 1250 ml left today", water.detail());
+        DailyStatus.Intake protein = new DailyStatus.Intake(false, true, 910, 900);
+        assertFalse(protein.pending());
+        assertEquals("Goal reached today", protein.detail());
+        assertFalse(new DailyStatus.Intake(true, true, 2000, 2000).pending());
+        assertFalse(new DailyStatus.Intake(true, true, 0, 0).pending());
+        assertEquals("Water · 0 / 2000 ml", new DailyStatus.Intake(true, false, 2000, 2000).title());
+        assertTrue(new DailyStatus.Intake(false, false, 910, 900).pending());
+    }
+
+    @Test public void proteinKeepsFractionalGrams() {
+        DailyStatus.Intake protein = new DailyStatus.Intake(false, true, 134, 900);
+        assertEquals("Protein · 13.4 / 90 g", protein.title());
+        assertEquals("14% · 76.6 g left today", protein.detail());
     }
 }

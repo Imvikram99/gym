@@ -204,3 +204,8 @@ body:has(.nd-sheet[open]) { overflow: hidden; }
   .nd-date button { width: 29px; }
   .nd-medicine > .icn { display: none; }
 }
+
+.nd-alert-access { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 15px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; font-size: .88rem; }
+.nd-alert-access span { flex: 1 0 100%; font-weight: 650; }
+.nd-alert-access button { min-height: 40px; }
+.nd-alert-access button:not(.nd-settings-link) { background: #146548; color: white; padding: 8px 14px; border-radius: 12px; font-weight: 650; }

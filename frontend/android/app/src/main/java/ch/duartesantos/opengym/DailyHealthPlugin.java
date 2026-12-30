@@ -46,7 +46,8 @@ public class DailyHealthPlugin extends Plugin {
     }
 
     @PluginMethod public void configure(PluginCall call) {
-        if ((call.getBoolean("keep", false) || !call.getString("name", "").isEmpty())
+        if ((call.getBoolean("waterAlerts", true) || call.getBoolean("proteinAlerts", true)
+                || !call.getString("name", "").isEmpty())
                 && Build.VERSION.SDK_INT >= 33 && getContext().checkSelfPermission(
                 Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissionForAlias("alerts", call, "afterPermission");
@@ -62,7 +63,8 @@ public class DailyHealthPlugin extends Plugin {
                 call.reject("Reopen the active profile and try again.");
                 return;
             }
-            DailyNotifications.configure(c, key, name, call.getBoolean("keep", false));
+            DailyNotifications.configure(c, key, name, call.getBoolean("waterAlerts", true),
+                    call.getBoolean("proteinAlerts", true));
             call.resolve(DailyNotifications.state(c));
         });
     }

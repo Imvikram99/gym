@@ -24,14 +24,51 @@ final class DailyStatus {
         return c.getTimeInMillis();
     }
 
-    static String progress(String day, String today, int proteinTenths, int proteinGoalTenths,
-                           int water, int waterGoal) {
-        if (!today.equals(day)) {
-            proteinTenths = 0;
-            water = 0;
+    // Anchor reminders to local wall time so logging a drink never restarts a two-hour timer.
+    static long nextReminder(long now) {
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(now);
+        int hour = c.get(Calendar.HOUR_OF_DAY);
+        if (hour >= 20) c.add(Calendar.DATE, 1);
+        c.set(Calendar.HOUR_OF_DAY, hour < 8 || hour >= 20 ? 8 : (hour / 2 + 1) * 2);
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        return c.getTimeInMillis();
+    }
+
+    static boolean inWindow(long scheduled, long now) {
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(now);
+        int hour = c.get(Calendar.HOUR_OF_DAY);
+        return hour >= 8 && hour <= 20 && scheduled > 0 && now >= scheduled && now - scheduled < 3600000L;
+    }
+
+    static final class Intake {
+        final int amount, goal;
+        final boolean water;
+
+        Intake(boolean water, boolean sameDay, int amount, int goal) {
+            this.water = water;
+            this.amount = sameDay ? amount : 0;
+            this.goal = goal;
         }
-        return "Protein " + grams(proteinTenths) + "/" + grams(proteinGoalTenths)
-                + " g  ·  Water " + water + (waterGoal > 0 ? "/" + waterGoal : "") + " ml";
+
+        boolean pending() { return goal > 0 && amount < goal; }
+
+        private String format(int value) {
+            return water ? Integer.toString(value) : grams(value);
+        }
+
+        String title() {
+            return (water ? "Water · " : "Protein · ") + format(amount) + " / " + format(goal)
+                    + (water ? " ml" : " g");
+        }
+
+        String detail() {
+            return pending() ? (100L * amount / goal) + "% · " + format(goal - amount)
+                    + (water ? " ml" : " g") + " left today" : "Goal reached today";
+        }
     }
 
     private static String grams(int tenths) {
