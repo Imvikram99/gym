@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { currentPlan, needsPresetWeek, switchTrainingPlan, trainingPlans } from '../lib/training-plans.js'
@@ -12,42 +11,27 @@ import MiniBodyMap from './MiniBodyMap.jsx'
 import Icon from './Icon.jsx'
 import './TrainingPlan.css'
 
-export function TrainingPlanPicker({ S, onChange, inPlan = false }) {
+export function TrainingPlanPicker({ S }) {
   const current = currentPlan(S)
   const update = useStore(s => s.update)
-  const [expanded, setExpanded] = useState(false)
-  if (S.active) return inPlan ? <p className="small muted">{current.name} · Finish your workout to switch plans.</p> : null
-  if (!inPlan && S.trainingPlan === 'original' && S.routines.length && !expanded) {
-    return <button className="training-reopen" onClick={() => setExpanded(true)}>
-      <Icon name="swap" /> Change training plan
-    </button>
-  }
-  const select = id => {
-    update(s => switchTrainingPlan(s, id))
-    setExpanded(false)
-    onChange()
-  }
-  return <section className="card training-picker" role="radiogroup" aria-label="Training plan">
-    <h2>Training plan</h2>
+  const select = id => update(s => switchTrainingPlan(s, id))
+  return <section className="card training-picker" role="radiogroup" aria-label={t('Training plan')}>
+    <h2>{t('Training plan')}</h2>
     {trainingPlans.map(plan => (
       <label key={plan.id} className={'training-choice' + (current === plan ? ' selected' : '')}>
         <input type="radio" name="training-plan" value={plan.id} checked={current === plan}
-          onChange={() => select(plan.id)} />
+          disabled={!!S.active} onChange={() => select(plan.id)} />
         <span>{plan.name}</span>
       </label>
     ))}
     <div className="training-notes small" aria-live="polite">
-      {inPlan
-        ? <p>Choose a preset to fill your week automatically. Tap a day to customize it.</p>
-        : <>
-          <p><b>Benefit</b> {current.benefit}</p>
-          <p><b>Trade-off</b> {current.tradeoff}</p>
-        </>}
-      {needsPresetWeek(S, current) && <button className="training-edit" onClick={() => select(current.id)}>
-        Restore weekly schedule
-      </button>}
-      {expanded && current.id === 'original' &&
-        <button className="training-edit" onClick={() => setExpanded(false)}>Close</button>}
+      {S.active ? <p>Finish your workout to switch plans.</p> : <>
+        <p><b>Benefit</b> {current.benefit}</p>
+        <p><b>Trade-off</b> {current.tradeoff}</p>
+        {needsPresetWeek(S, current) && <button className="training-edit" onClick={() => select(current.id)}>
+          Restore weekly schedule
+        </button>}
+      </>}
     </div>
   </section>
 }

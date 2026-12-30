@@ -5,6 +5,7 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Plan from './Plan.jsx'
+import { switchTrainingPlan } from '../lib/training-plans.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -37,18 +38,21 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove() })
 
 describe('Plan with no routines', () => {
-  it('fills the week directly from the preset picker and keeps the original week separate', () => {
+  it('shows the week chosen in Settings and links to the picker without duplicating it', () => {
     const render = () => act(() => root.render(<Plan />))
     const select = id => {
-      act(() => host.querySelector('input[value="' + id + '"]').click())
+      switchTrainingPlan(mocks.S, id)
       render()
     }
     const days = () => [1, 2, 3, 4, 5, 6, 0].map(day =>
       host.querySelector('.plan-day[data-day="' + day + '"] .tt')?.textContent)
     render()
     expect(host.querySelector('.plan-week')).toBeNull()
+    expect(host.querySelector('input[name="training-plan"]')).toBeNull()
+    act(() => host.querySelector('[aria-label="Plan & schedule"]').click())
+    expect(mocks.nav).toHaveBeenCalledWith('/settings/plan')
     select('ppl')
-    expect(days()).toEqual(['Push A', 'Pull A', 'Legs A', 'Push B', 'Pull B', 'Legs B', 'Rest day'])
+    expect(days()).toEqual(['Push · Chest & shoulders', 'Pull · Lats & upper back', 'Legs · Quads & glutes', 'Push · Upper chest & triceps', 'Pull · Back & biceps', 'Legs · Hamstrings & glutes', 'Rest day'])
     select('arnold')
     expect(days()).toEqual(['Chest & back', 'Shoulders & arms', 'Legs & calves',
       'Chest & back', 'Shoulders & arms', 'Legs & calves', 'Rest day'])
@@ -56,7 +60,7 @@ describe('Plan with no routines', () => {
     expect(days()).toEqual(['Back & biceps', 'Chest & triceps', 'Legs', 'Shoulders',
       'Back & biceps', 'Chest & triceps', 'Rest day'])
     select('modern')
-    expect(days()).toEqual(['Push A', 'Pull A', 'Rest day', 'Push B', 'Pull B', 'Rest day', 'Rest day'])
+    expect(days()).toEqual(['Push · Squats & presses', 'Pull · Deadlifts & pulldowns', 'Rest day', 'Push · Leg press & incline press', 'Pull · Leg curls & rows', 'Rest day', 'Rest day'])
     select('original')
     expect(host.querySelector('.plan-empty')).toBeTruthy()
     expect(mocks.S.routines).toEqual([])

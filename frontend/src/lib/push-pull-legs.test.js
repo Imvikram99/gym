@@ -15,7 +15,7 @@ it('schedules two distinct push, pull and leg sessions three days apart, followe
   const s = newWeek()
   const days = ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03']
   expect(days.map(d => effectiveRoutines(s, d).map(r => r.name))).toEqual([
-    ['Push A'], ['Pull A'], ['Legs A'], ['Push B'], ['Pull B'], ['Legs B'], [],
+    ['Push · Chest & shoulders'], ['Pull · Lats & upper back'], ['Legs · Quads & glutes'], ['Push · Upper chest & triceps'], ['Pull · Back & biceps'], ['Legs · Hamstrings & glutes'], [],
   ])
   expect(s.routines.map(r => r.ex.reduce((n, slot) => n + slot.sets, 0))).toEqual([15, 16, 17, 16, 16, 16])
 })

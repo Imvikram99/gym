@@ -2,7 +2,7 @@
 
 **Goal** · Balanced muscle growth for healthy adults already comfortable with regular resistance training. This is a full-gym template with two different sessions for each movement group and Sunday off. The six-day version assumes you already tolerate frequent lifting. Choose a lower frequency if time, recovery or experience make that a better fit.
 
-On Home, select **Push / Pull / Legs**, then expand **Weekly muscle coverage**. Tap a muscle to see the exercises and rep ranges. The breakdown uses the recurring schedule, excludes one-off calendar overrides and flags unmapped exercises. The table below describes the starting plan.
+New profiles start with **Push / Pull / Legs**. Switch plans in **Settings → Plan & schedule**. On Home, expand **Weekly muscle coverage**. Tap a muscle to see the exercises and rep ranges. The breakdown uses the recurring schedule, excludes one-off calendar overrides and flags unmapped exercises. The table below describes the starting plan.
 
 ## How to run the first week
 
@@ -14,7 +14,7 @@ On Home, select **Push / Pull / Legs**, then expand **Weekly muscle coverage**. 
 
 ## The six sessions
 
-### Monday · Push A · 15 sets
+### Monday · Push · Chest & shoulders · 15 sets
 
 | Exercise | Sets × reps | Rest | Main emphasis |
 | --- | --- | --- | --- |
@@ -25,7 +25,7 @@ On Home, select **Push / Pull / Legs**, then expand **Weekly muscle coverage**. 
 | Cable overhead triceps extension (rope attachment) | 3 × 10–15 | 90 s | Triceps, long head emphasis |
 | Cable horizontal pallof press | 2 × 8–12 per side | 90 s | Obliques and deep trunk muscles |
 
-### Tuesday · Pull A · 16 sets
+### Tuesday · Pull · Lats & upper back · 16 sets
 
 | Exercise | Sets × reps | Rest | Main emphasis |
 | --- | --- | --- | --- |
@@ -36,7 +36,7 @@ On Home, select **Push / Pull / Legs**, then expand **Weekly muscle coverage**. 
 | Dumbbell shrug | 2 × 10–15 | 90 s | Upper trapezius |
 | Cable standing shoulder external rotation | 2 × 12–20 per side | 90 s | Infraspinatus and teres minor |
 
-### Wednesday · Legs A · 17 sets
+### Wednesday · Legs · Quads & glutes · 17 sets
 
 | Exercise | Sets × reps | Rest | Main emphasis |
 | --- | --- | --- | --- |
@@ -48,7 +48,7 @@ On Home, select **Push / Pull / Legs**, then expand **Weekly muscle coverage**. 
 | Lever seated hip abduction | 2 × 12–20 | 90 s | Glute medius and minimus |
 | Bodyweight tibialis raise wall supported | 2 × 12–20 | 90 s | Tibialis anterior |
 
-### Thursday · Push B · 16 sets
+### Thursday · Push · Upper chest & triceps · 16 sets
 
 | Exercise | Sets × reps | Rest | Main emphasis |
 | --- | --- | --- | --- |
@@ -59,7 +59,7 @@ On Home, select **Push / Pull / Legs**, then expand **Weekly muscle coverage**. 
 | Push-up plus | 2 × 8–15 | 90 s | Serratus anterior |
 | Cable kneeling crunch | 3 × 10–15 | 90 s | Rectus abdominis |
 
-### Friday · Pull B · 16 sets
+### Friday · Pull · Back & biceps · 16 sets
 
 | Exercise | Sets × reps | Rest | Main emphasis |
 | --- | --- | --- | --- |
@@ -70,7 +70,7 @@ On Home, select **Push / Pull / Legs**, then expand **Weekly muscle coverage**. 
 | Dumbbell biceps curl | 2 × 10–15 | 90 s | Biceps brachii |
 | Dead bug | 2 × 6–10 per side | 90 s | Trunk stability |
 
-### Saturday · Legs B · 16 sets
+### Saturday · Legs · Hamstrings & glutes · 16 sets
 
 | Exercise | Sets × reps | Rest | Main emphasis |
 | --- | --- | --- | --- |
@@ -83,7 +83,7 @@ On Home, select **Push / Pull / Legs**, then expand **Weekly muscle coverage**. 
 
 ### Sunday · Rest
 
-No scheduled lifting. Easy walking or comfortable mobility is optional. Resume with Push A when recovered.
+No scheduled lifting. Easy walking or comfortable mobility is optional. Resume with Push · Chest & shoulders when recovered.
 
 ## What the numbers mean
 

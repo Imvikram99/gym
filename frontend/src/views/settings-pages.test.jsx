@@ -501,6 +501,23 @@ describe('the pages', () => {
     act(() => r.unmount()); h.remove()
   })
 
+  it('switches training plans in Plan & schedule and locks changes during a workout', () => {
+    mount('plan')
+    const radio = id => host.querySelector('input[name="training-plan"][value="' + id + '"]')
+    act(() => radio('ppl').click())
+    mount('plan')
+    expect(radio('ppl').checked).toBe(true)
+    expect(mocks.S.routines[2].name).toBe('Legs · Quads & glutes')
+    act(() => radio('arnold').click())
+    mount('plan')
+    expect(mocks.S.routines[0].name).toBe('Chest & back')
+    expect(Object.keys(mocks.S.week)).toHaveLength(6)
+    mocks.S.active = { entries: [] }
+    mount('plan')
+    expect(radio('ronnie').disabled).toBe(true)
+    expect(host.textContent).toContain('Finish your workout to switch plans')
+  })
+
   it('Collapse completed exercises is saved for every session and drops a running session\'s own choice', () => {
     mount('workout')
     mocks.S.active = { collapseCompleted: false, entries: [] }

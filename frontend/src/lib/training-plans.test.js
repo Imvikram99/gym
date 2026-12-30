@@ -1,13 +1,58 @@
 import { expect, it } from 'vitest'
 import { EXIDX } from './exercises.ts'
 import { effectiveRoutines } from './history.ts'
-import { switchTrainingPlan, currentPlan } from './training-plans.js'
+import { switchTrainingPlan, currentPlan, trainingPlanSetup } from './training-plans.js'
+
+it('starts a blank profile on a six-day PPL week once, respecting later choices', () => {
+  const s = { routines: [], week: {}, workouts: [], dayPlan: {} }
+  trainingPlanSetup(s)(s)
+  expect(currentPlan(s).id).toBe('ppl')
+  expect(s.routines).toHaveLength(6)
+  expect(s.week[0]).toBeUndefined()
+  expect(trainingPlanSetup(s)).toBeUndefined()
+  switchTrainingPlan(s, 'original')
+  expect(s.routines).toEqual([])
+  expect(trainingPlanSetup(s)).toBeUndefined()
+  switchTrainingPlan(s, 'custom')
+  expect(trainingPlanSetup(s)).toBeUndefined()
+})
+
+it('leaves existing schedules, logs, and workouts in progress alone', () => {
+  for (const existing of [
+    { routines: [{ name: 'Legs A' }] }, { week: { 1: ['a'] } }, { dayPlan: { '2026-12-30': 'a' } },
+    { workouts: [{ name: 'Legs A' }] }, { active: { id: 'live' } }, { scheduleMode: 'rotation' },
+    { queue: { ids: ['a'] } }, { programme: { id: 'p' } }, { trainingPlan: 'original' },
+  ]) expect(trainingPlanSetup(existing)).toBeUndefined()
+})
+
+it('updates previous preset labels in place and keeps custom names, IDs, sets and history', () => {
+  const s = { routines: [], week: {}, workouts: [{ name: 'Legs A' }] }
+  switchTrainingPlan(s, 'ppl')
+  s.routines[2].name = 'Legs A'
+  s.routines[2].ex[0].sets = 5
+  s.routines[3].name = 'My push day'
+  const id = s.routines[2].id
+  s.active = { name: 'Legs A', routineIds: [id], entries: [{ sets: [{ done: true }] }] }
+  trainingPlanSetup(s)(s)
+  expect(s.week[3]).toEqual([id])
+  expect(s.routines[2].name).toBe('Legs · Quads & glutes')
+  expect(s.routines[2].ex[0].sets).toBe(5)
+  expect(s.routines[3].name).toBe('My push day')
+  expect(s.active).toEqual({ name: s.routines[2].name, routineIds: [id], entries: [{ sets: [{ done: true }] }] })
+  expect(s.workouts[0].name).toBe('Legs A')
+  expect(trainingPlanSetup(s)).toBeUndefined()
+  s.active = null
+  switchTrainingPlan(s, 'modern')
+  s.savedTrainingPlans.ppl.routines[5].name = 'Legs B'
+  switchTrainingPlan(s, 'ppl')
+  expect(s.routines[5].name).toBe('Legs · Hamstrings & glutes')
+})
 
 it.each([
   ['arnold', 'Chest & back', 6],
   ['ronnie', 'Back & biceps', 6],
-  ['modern', 'Push A', 4],
-  ['ppl', 'Push A', 6],
+  ['modern', 'Push · Squats & presses', 4],
+  ['ppl', 'Push · Chest & shoulders', 6],
 ])('opens valid scheduled routines for %s', (id, monday, days) => {
   const s = { routines: [], week: {} }
   switchTrainingPlan(s, id)

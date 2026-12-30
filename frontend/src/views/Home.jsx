@@ -1,5 +1,5 @@
 import TrainerNotice from '../components/TrainerNotice.jsx'
-import { TrainingPlanPicker, TrainingRoutines } from '../components/TrainingPlan.jsx'
+import { TrainingRoutines } from '../components/TrainingPlan.jsx'
 import StepsCard from '../components/StepsCard.jsx'
 import { lookOnStart } from '../components/WhatsNew.jsx'
 import { useEffect, useMemo, useState } from 'react'
@@ -168,7 +168,6 @@ export default function Home() {
     </div>
     <TrainerNotice />
     <StepsCard />
-    <TrainingPlanPicker S={S} onChange={() => setWeekOffset(0)} />
 
     <div className="card">
       {/* A running programme (lib/programmes.js) wrote this week's plan: where it stands, one tap from its screen. */}

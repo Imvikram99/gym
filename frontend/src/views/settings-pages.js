@@ -21,7 +21,7 @@ export const PAGES = {
   workout: { title: 'Workout', icon: 'play', tint: 'var(--green)' },
   alerts: { title: 'Timer alerts', icon: 'speaker', tint: 'var(--pink)' },
   reminders: { title: 'Reminders', icon: 'bell', tint: 'var(--red)', kw: 'reminder notification sound tone ringtone' },
-  plan: { title: 'Plan & schedule', icon: 'calendar', tint: 'var(--orange)' },
+  plan: { title: 'Plan & schedule', icon: 'calendar', tint: 'var(--orange)', kw: 'training plan split arnold ronnie coleman push pull legs ppl modern custom original opengym' },
   units: { title: 'Units & language', icon: 'ruler', tint: 'var(--teal)' },
   equipment: { title: 'Equipment', icon: 'kettlebell', tint: 'var(--indigo)' },
   look: { title: 'Look & Home', icon: 'palette', tint: 'var(--purple)' },

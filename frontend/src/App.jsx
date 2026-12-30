@@ -5,6 +5,7 @@ import { offlineBuild } from './lib/build-caps.js'
 import { hideBoot } from './lib/boot.js'
 import { HashRouter, Routes, Route, Navigate, useNavigate, useLocation, useNavigationType } from 'react-router-dom'
 import { useStore } from './store/useStore.js'
+import { trainingPlanSetup } from './lib/training-plans.js'
 import { useUI } from './store/useUI.js'
 import { bindUI } from './components/ui.jsx'
 import { setWeightDecimals, isoOf } from './lib/format.ts'
@@ -150,7 +151,7 @@ function Shell() {
   const navigate = useNavigate()
   const loc = useLocation()
   const navType = useNavigationType()
-  const { S, user, ready } = useStore()
+  const { S, user, ready, sync } = useStore()
   // iOS: whether timer sounds get past the ring/silent switch (Settings → Sounds). Page-level,
   // so it is applied here on load and on change rather than at each beep.
   useEffect(() => { setPlayOnSilent(!!S.soundOnSilent) }, [S.soundOnSilent])
@@ -397,6 +398,12 @@ function Shell() {
   // after a tap, and only once the copy is the account's own.
   const tour = useTour()
   const setupDone = authed && ready && !needsMobileOnboarding && !permSteps
+  useLayoutEffect(() => {
+    if (!setupDone || DEMO || sync?.held) return
+    const store = useStore.getState()
+    const setup = trainingPlanSetup(store.S)
+    if (setup) store.update(setup)
+  }, [setupDone, healthOwner, sync?.held, S.trainingPlan])
   // Google Play: the one-time offer of sharper animations, once set up and not mid-workout.
   useAnimOffer(setupDone && !inWorkout)
   // A tapped NFC sticker (components/Nfc.jsx): one that opened the app waits for the setup.

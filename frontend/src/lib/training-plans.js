@@ -39,10 +39,10 @@ export const trainingPlans = [
     benefit: 'Fit upper and lower body work into four days with three days off.',
     tradeoff: 'Leg work shares each session with upper body lifts.',
     rows: [
-      ['Push A', 'barbell', [1], [['0043', 3, 8], ['0025', 3, 8], ['0405', 3, 10], ['0200', 2, 12]]],
-      ['Pull A', 'pullup', [2], [['0085', 3, 8], ['2330', 3, 10], ['0861', 3, 10], ['0294', 2, 12]]],
-      ['Push B', 'dumbbell', [4], [['0739', 3, 10], ['0314', 3, 10], ['0334', 3, 12], ['0241', 2, 12]]],
-      ['Pull B', 'pullup', [5], [['0586', 3, 12], ['0027', 3, 8], ['5656', 3, 12], ['0313', 2, 12]]],
+      ['Push · Squats & presses', 'barbell', [1], [['0043', 3, 8], ['0025', 3, 8], ['0405', 3, 10], ['0200', 2, 12]]],
+      ['Pull · Deadlifts & pulldowns', 'pullup', [2], [['0085', 3, 8], ['2330', 3, 10], ['0861', 3, 10], ['0294', 2, 12]]],
+      ['Push · Leg press & incline press', 'dumbbell', [4], [['0739', 3, 10], ['0314', 3, 10], ['0334', 3, 12], ['0241', 2, 12]]],
+      ['Pull · Leg curls & rows', 'pullup', [5], [['0586', 3, 12], ['0027', 3, 8], ['5656', 3, 12], ['0313', 2, 12]]],
     ],
   },
   {
@@ -54,6 +54,44 @@ export const trainingPlans = [
 ]
 
 export const currentPlan = s => trainingPlans.find(p => p.id === s.trainingPlan) || trainingPlans[0]
+
+// Match the previous preset labels only within their own plan. Never rename
+// past workouts or unrelated routines that happen to use the same short name.
+const oldLabels = {
+  ppl: ['Push A', 'Pull A', 'Legs A', 'Push B', 'Pull B', 'Legs B'],
+  modern: ['Push A', 'Pull A', 'Push B', 'Pull B'],
+}
+
+function updatedName(plan, routine) {
+  const i = oldLabels[plan.id]?.indexOf(routine.name) ?? -1
+  if (i < 0) return
+  const [name, , , exercises] = plan.rows[i]
+  if (routine.ex?.some(slot => exercises.some(([id]) => id === slot.id))) return name
+}
+
+function renamePresetRoutines(s, plan) {
+  for (const routine of s.routines || []) {
+    const name = updatedName(plan, routine)
+    if (!name) continue
+    const active = s.active
+    if (active?.name === routine.name && active.routineIds?.length === 1 && active.routineIds[0] === routine.id
+      && !active.editingWorkoutId) active.name = name
+    routine.name = name
+  }
+}
+
+// Run after onboarding and account restore, so the default never becomes
+// guest data to merge into a profile that already has its own schedule.
+export function trainingPlanSetup(s) {
+  const plan = currentPlan(s)
+  if (oldLabels[plan.id] && s.routines?.some(r => updatedName(plan, r))) {
+    return draft => renamePresetRoutines(draft, plan)
+  }
+  if (s.trainingPlan || s.savedTrainingPlans || s.active || s.routines?.length || s.workouts?.length
+    || s.rotation || s.queue || s.scheduleMode === 'rotation' || s.programme
+    || [s.week, s.dayPlan, s.dayPlanIds, s.programmes].some(map => Object.keys(map || {}).length)) return
+  return draft => switchTrainingPlan(draft, 'ppl')
+}
 
 function newSchedule(plan) {
   const week = {}
@@ -104,7 +142,10 @@ export function switchTrainingPlan(s, id) {
 
   const saved = s.savedTrainingPlans || {}
   const next = saved[id] || newSchedule(target)
-  if (saved[id]) fillPresetWeek(next, target)
+  if (saved[id]) {
+    renamePresetRoutines(next, target)
+    fillPresetWeek(next, target)
+  }
   const slot = { unit: s.unit || 'kg' }
   for (const key of fields) {
     if (key in s) slot[key] = s[key]

@@ -32,10 +32,10 @@ afterEach(() => { act(() => root.unmount()); container.remove(); useUI.getState(
 const cards = () => [...container.querySelectorAll('[data-routine-note]')]
 
 describe('the routine note in a workout (#1742)', () => {
-  it.each(['cards', 'list', 'compact', 'focus'])('keeps Legs A coaching out of the default %s workout', view => {
+  it.each(['cards', 'list', 'compact', 'focus'])('keeps Legs · Quads & glutes coaching out of the default %s workout', view => {
     const s = { routines: [], week: {} }
     switchTrainingPlan(s, 'ppl')
-    const legs = s.routines.find(r => r.name === 'Legs A')
+    const legs = s.routines.find(r => r.name === 'Legs · Quads & glutes')
     const squat = { ...entry('0043', legs.id), target: legs.ex[0] }
     mount({ routines: [legs], entries: [squat], view, coaching: false })
     expect(container.textContent).not.toContain('Warm up with lighter sets')

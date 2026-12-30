@@ -46,30 +46,30 @@ export function liftCoaching(id) {
 // unilateral work the prescription below is per side, the app stores totals.
 export const pushPullLegs = {
   id: 'ppl', name: 'Push / Pull / Legs',
-  benefit: 'Train each major region twice a week with different exercises on A and B days.',
+  benefit: 'Train each major muscle group twice a week with a different focus each session.',
   tradeoff: 'Six gym days and one rest day. Best for experienced lifters who already tolerate this frequency.',
   rows: [
-    ['Push A', 'barbell', [1], [
+    ['Push · Chest & shoulders', 'barbell', [1], [
       ['0025', 3, 6, 10, 180], ['0314', 2, 8, 12, 120], ['0405', 2, 8, 12, 120],
       ['0334', 3, 12, 20, 90], ['0194', 3, 10, 15, 90], ['1202', 2, 8, 12, 90],
     ]],
-    ['Pull A', 'pullup', [2], [
+    ['Pull · Lats & upper back', 'pullup', [2], [
       ['2330', 3, 8, 12, 120], ['0861', 3, 8, 12, 120], ['0383', 3, 12, 20, 90],
       ['0031', 3, 8, 12, 90], ['0406', 2, 10, 15, 90], ['0235', 2, 12, 20, 90],
     ]],
-    ['Legs A', 'legs', [3], [
+    ['Legs · Quads & glutes', 'legs', [3], [
       ['0043', 3, 6, 10, 180], ['0599', 3, 10, 15, 90], ['1060', 2, 8, 12, 120],
       ['0585', 2, 10, 15, 90], ['0605', 3, 8, 15, 90], ['0597', 2, 12, 20, 90], ['8536', 2, 12, 20, 90],
     ]],
-    ['Push B', 'dumbbell', [4], [
+    ['Push · Upper chest & triceps', 'dumbbell', [4], [
       ['0314', 3, 8, 12, 120], ['0308', 2, 10, 15, 90], ['0334', 3, 12, 20, 90],
       ['0200', 3, 10, 15, 90], ['3145', 2, 8, 15, 90], ['0175', 3, 10, 15, 90],
     ]],
-    ['Pull B', 'pullup', [5], [
+    ['Pull · Back & biceps', 'pullup', [5], [
       ['9698', 3, 8, 12, 120], ['2330', 3, 8, 12, 120], ['5656', 3, 12, 20, 90],
       ['0313', 3, 10, 15, 90], ['0294', 2, 10, 15, 90], ['0276', 2, 6, 10, 90],
     ]],
-    ['Legs B', 'legs', [6], [
+    ['Legs · Hamstrings & glutes', 'legs', [6], [
       ['0085', 3, 6, 10, 180], ['0739', 3, 8, 12, 150], ['2290', 2, 8, 12, 120],
       ['0599', 3, 10, 15, 90], ['0594', 3, 12, 20, 90], ['0598', 2, 12, 20, 90],
     ]],

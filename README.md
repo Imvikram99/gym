@@ -1,6 +1,6 @@
 # openGym · Training plans
 
-This personal workout tracker starts from [openGym 1.4.7](https://github.com/DuarteSantos8/openGym/tree/1160bc003c7f568482331a089dcba18e6a472036) by Duarte Santos and contributors. The imported app already supports guest workouts, routines, set logging, rest timers, exercise demonstrations and history. Choose a preset on **Home** or **Plan** to fill the weekly schedule automatically. Tap any weekday to change it. Original openGym and Custom plan keep their own schedules. If a preset has no assignments, use **Restore weekly schedule** to put its routines back on their usual days.
+This personal workout tracker starts from [openGym 1.4.7](https://github.com/DuarteSantos8/openGym/tree/1160bc003c7f568482331a089dcba18e6a472036) by Duarte Santos and contributors. The imported app already supports guest workouts, routines, set logging, rest timers, exercise demonstrations and history. New profiles start with **Push / Pull / Legs**. Choose another preset under **Settings → Plan & schedule**. Tap any weekday to change it. Original openGym and Custom plan keep their own schedules. If a preset has no assignments, use **Restore weekly schedule** to put its routines back on their usual days.
 
 ## Nutrition and daily notifications
 
@@ -56,7 +56,7 @@ Choose a plan and open a routine, see what you lifted last time, check technique
 
 ## What a workout feels like
 
-A lifter starts Push A and opens Barbell Bench Press. Last time they logged 40 kg × 10 and 40 kg × 8. They tap **How to do it**, watch the setup, and record 40 kg × 10. Their rest timer starts. They check **Common mistakes**, then switch to **In Hindi** for a coach's explanation. Their first set stays checked, the timer keeps counting down, and the next row is ready. On their next Push A, today's completed sets appear in the Previous column.
+A lifter starts Push · Chest & shoulders and opens Barbell Bench Press. Last time they logged 40 kg × 10 and 40 kg × 8. They tap **How to do it**, watch the setup, and record 40 kg × 10. Their rest timer starts. They check **Common mistakes**, then switch to **In Hindi** for a coach's explanation. Their first set stays checked, the timer keeps counting down, and the next row is ready. On their next Push · Chest & shoulders, today's completed sets appear in the Previous column.
 
 The numbers illustrate logging behavior. The app leaves weight and rep choices to the lifter.
 
@@ -72,7 +72,7 @@ The numbers illustrate logging behavior. The app leaves weight and rep choices t
 
 ## Choose a training plan
 
-Use the radio buttons on Home. Each plan shows its benefit and trade-off. Selecting a preset loads it immediately. Tap a routine to edit it, use its play button to start it, or change the weekly schedule in Plan. Changes stay with that selection. Finish or discard an active workout before switching.
+Open **Settings → Plan & schedule** or tap the gear on **Plan**. Each plan shows its benefit and trade-off. Selecting a preset loads it immediately. Tap a routine to edit it, use its play button to start it, or change the weekly schedule in Plan. Changes stay with that selection. Finish or discard an active workout before switching.
 
 | Option | Starting schedule | Benefit | Trade-off |
 | --- | --- | --- | --- |
@@ -80,18 +80,18 @@ Use the radio buttons on Home. Each plan shows its benefit and trade-off. Select
 | Arnold split | Chest and back, shoulders and arms, legs and calves, repeated Monday through Saturday | Each pairing appears twice | One full day off |
 | Ronnie Coleman | Back and biceps Monday and Friday, chest and triceps Tuesday and Saturday, legs Wednesday, shoulders Thursday | Dedicated shoulder session and repeated upper body work | One dedicated leg session across six training days |
 | [Push / Pull / Legs](docs/PUSH_PULL_LEGS.md) | Push, Pull and Legs twice from Monday to Saturday | Two different sessions per movement group with muscle coverage, rest timers and progression | Six gym days require a good recovery base |
-| Modern Push/Pull | Push A Monday, Pull A Tuesday, Push B Thursday, Pull B Friday | Upper and lower body work in four sessions | Each session mixes upper and lower body lifts |
+| Modern Push/Pull | Squats and presses Monday, deadlifts and pulldowns Tuesday, leg press and incline press Thursday, leg curls and rows Friday | Upper and lower body work in four sessions | Each session mixes upper and lower body lifts |
 | Custom plan | Empty until you add routines or load a starter | Choose every exercise and training day | Requires setup |
 
 The athlete-inspired examples use our own exercise choices, sets and reps. The groupings draw on [Arnold's training split](https://schwarzenegger.com.au/knowledge-centre/bodybuilding/arnold-schwarzenegger-workout-routine/) and [Coleman's six-day schedule](https://generationiron.com/ronnie-coleman-favorite-6-day-workout-split/). All presets are editable.
 
-The Original openGym option collapses the selector. Use **Change training plan** to reopen it. Workout history and body measurements are shared across plans. Each plan keeps its own routines, weekday assignments, date overrides, rotation and programmes.
+Workout history and body measurements are shared across plans. Each plan keeps its own routines, weekday assignments, date overrides, rotation and programmes.
 
 ## Functional requirements
 
 | ID | Required behavior |
 | --- | --- |
-| R01 · Home | Show the selected plan, its benefits and trade-offs, current week and today’s session. Offer Original openGym as a reversible choice. Give an unfinished workout a prominent Resume action. Starting a second workout requires finishing or explicitly discarding the first. |
+| R01 · Home | Show the selected plan, current week and today’s session. Keep the plan choices, benefits and trade-offs in Settings. Offer Original openGym as a reversible choice. Give an unfinished workout a prominent Resume action. Starting a second workout requires finishing or explicitly discarding the first. |
 | R02 · Routines | Let the lifter reorder, remove, and add exercises from the openGym exercise library. Offer a reset to defaults with confirmation. Snapshot the routine at session start so edits cannot rewrite past sessions. |
 | R03 · Exercise | Show the current exercise, its position in the workout, the three coaching choices, and a set table with Set, Previous, Weight, Reps and Done. Keep the log available without starting a video. Allow moving between exercises in any order. |
 | R04 · Sets | Start with one editable row. Add, edit, undo completion or remove a set. Weight accepts nonnegative decimals and reps require a positive integer. Blank values stay drafts. Show validation beside the affected field. Default to kg and support lb, converting displayed loads when units change. |
@@ -123,11 +123,11 @@ Start with **30 reviewed Shorts across 10 exercises** shared by the plans. Let e
 
 | Test | Pass condition |
 | --- | --- |
-| First workout | A new user selects Modern Push/Pull and starts Push A, enters a weight and reps, and completes a set without signing in or playing a clip. |
+| First workout | A new user starts Push · Chest & shoulders, enters a weight and reps, and completes a set without signing in or playing a clip. |
 | Between sets | With one completed set and a partially entered second set, switch among all three clips, close guidance, and return to the log. Both rows survive and elapsed rest time is correct. |
 | Recovery | Reload mid-workout, resume, then disconnect the network. Log another set and finish. Reopen history after reconnecting and find one complete session. |
 | Switch plans | Edit a routine, switch plans, reload and return. Confirm the edit survives, history stays shared and Original openGym restores the previous schedule. |
-| Repeat workout | Finish Push A, then Pull A, then start Push A again. Each Push exercise shows its own previous completed sets, even after reordering. A new third set with no prior match shows a dash. |
+| Repeat workout | Finish Push · Chest & shoulders, then Pull · Lats & upper back, then start Push · Chest & shoulders again. Each Push exercise shows its own previous completed sets, even after reordering. A new third set with no prior match shows a dash. |
 | Invalid input and units | Reject negative weight and fractional reps. Switch 10 kg to lb and back. The stored load remains 10 kg. |
 | Unavailable video | Simulate a disabled embed and a missing Hindi clip. The affected choice shows a clear status. Other available clips, the timer and logging still work. |
 | Finish and discard | Double-tapping Finish creates one entry. Discarding a later draft leaves that entry and its previous-set values intact. |
