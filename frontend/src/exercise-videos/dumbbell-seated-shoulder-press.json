@@ -3,6 +3,27 @@
   "name": "dumbbell seated shoulder press",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "Andrew Kwong (DeltaBolic)",
+      "seconds": 9,
+      "url": "https://www.youtube.com/shorts/k6tzKisR3NY"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "Sam Johnston",
+      "seconds": 57,
+      "url": "https://www.youtube.com/shorts/-QqSIOAofTw"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "Muscle Science 3D",
+      "seconds": 20,
+      "url": "https://www.youtube.com/shorts/40-9pvdcEc0"
+    },
+    {
       "label": "How to do it",
       "creator": "Nuffield Health",
       "url": "https://www.youtube.com/watch?v=poD_-zaG9hk"

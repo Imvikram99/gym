@@ -3,6 +3,27 @@
   "name": "barbell hip thrust",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "Gerardi Performance",
+      "seconds": 37,
+      "url": "https://www.youtube.com/shorts/W86oVlnLqY4"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "Andrew Kwong (DeltaBolic)",
+      "seconds": 6,
+      "url": "https://www.youtube.com/shorts/CvuVYMFd11g"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "The Dynamic life",
+      "seconds": 25,
+      "url": "https://www.youtube.com/shorts/-fwJUbfvrhg"
+    },
+    {
       "label": "How to do it",
       "creator": "Colossus Fitness",
       "url": "https://www.youtube.com/watch?v=mJObkwsEkWs"

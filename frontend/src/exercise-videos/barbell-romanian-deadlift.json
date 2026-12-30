@@ -3,6 +3,27 @@
   "name": "barbell romanian deadlift",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "Lyfta",
+      "seconds": 6,
+      "url": "https://www.youtube.com/shorts/IqDXIvW4V9A"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "Sam Johnston",
+      "seconds": 59,
+      "url": "https://www.youtube.com/shorts/-POJP6SFEO0"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "Manish bharti",
+      "seconds": 8,
+      "url": "https://www.youtube.com/shorts/UgWLk55JLXk"
+    },
+    {
       "label": "How to do it",
       "creator": "ScottHermanFitness",
       "url": "https://www.youtube.com/watch?v=JCXUYuzwNrM"

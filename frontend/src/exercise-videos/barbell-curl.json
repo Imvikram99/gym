@@ -3,6 +3,27 @@
   "name": "barbell curl",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "Andrew Kwong (DeltaBolic)",
+      "seconds": 9,
+      "url": "https://www.youtube.com/shorts/54x2WF1_Suc"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "TylerPath",
+      "seconds": 17,
+      "url": "https://www.youtube.com/shorts/tl0o6umNa1k"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "Fittoon",
+      "seconds": 16,
+      "url": "https://www.youtube.com/shorts/ds8d-fnYvV8"
+    },
+    {
       "label": "How to do it",
       "creator": "PureGym",
       "url": "https://www.youtube.com/watch?v=N5x5M1x1Gd0"

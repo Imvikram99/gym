@@ -3,6 +3,27 @@
   "name": "dumbbell shrug",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "Gym And Fitness",
+      "seconds": 15,
+      "url": "https://www.youtube.com/shorts/j2-RccWDhDo"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "Andrew Kwong (DeltaBolic)",
+      "seconds": 14,
+      "url": "https://www.youtube.com/shorts/rFsSeClGnNA"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "Muscle Science 3D",
+      "seconds": 20,
+      "url": "https://www.youtube.com/shorts/y_r6lfAPOs0"
+    },
+    {
       "label": "How to do it",
       "creator": "Colossus Fitness",
       "url": "https://www.youtube.com/watch?v=8L6zjxBwVzM"

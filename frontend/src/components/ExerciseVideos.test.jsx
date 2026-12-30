@@ -49,6 +49,47 @@ it('covers every preset lift with one matching named file and distinct YouTube I
   }
 })
 
+it('covers all six PPL days with three distinct Shorts per lift and keeps the older guides', () => {
+  const s = { routines: [], week: {} }
+  switchTrainingPlan(s, 'ppl')
+  expect(s.routines).toHaveLength(6)
+  const ids = new Set(s.routines.flatMap(routine => routine.ex.map(entry => entry.id)))
+  expect(ids.size).toBe(33)
+  const shorts = new Set()
+  for (const id of ids) {
+    const videos = exerciseVideos(EXIDX[id])
+    expect(videos.slice(0, 3).map(clip => clip.kind)).toEqual(['form', 'mistakes', 'muscles'])
+    expect(videos[3].label).toBe('How to do it')
+    for (const clip of videos.slice(0, 3)) {
+      expect(clip.creator.trim()).toBeTruthy()
+      expect(clip.seconds).toBeGreaterThan(0)
+      expect(clip.seconds).toBeLessThanOrEqual(180)
+      shorts.add(clip.id)
+    }
+  }
+  expect(shorts.size).toBe(99)
+})
+
+it('loads the shoulder press mistakes Short only on play and keeps navigation within the lift', () => {
+  const active = structuredClone(useStore.getState().S.active)
+  mount(EXIDX['0405'])
+  act(() => host.querySelectorAll('.clip-shortcuts button')[1].click())
+  expect(host.textContent).toContain('Mistakes to avoid')
+  expect(host.textContent).toContain('Sam Johnston · 57s')
+  expect(host.textContent).toContain('Front delts')
+  expect(host.textContent).toContain('Keep your ribs down')
+  expect(host.querySelector('iframe')).toBeNull()
+  act(() => host.querySelector('.youtube-video button').click())
+  expect(host.querySelector('.is-short iframe').src).toContain('/embed/-QqSIOAofTw?')
+  click('Next video')
+  expect(host.querySelector('iframe')).toBeNull()
+  expect(host.textContent).toContain('Muscles in motion')
+  click('Previous video')
+  click('Previous video')
+  expect(host.textContent).toContain('Quick form')
+  expect(useStore.getState().S.active).toEqual(active)
+})
+
 it('steps through only the current lift, unmounts playback and leaves the workout unchanged', () => {
   const active = structuredClone(useStore.getState().S.active)
   mount(row)

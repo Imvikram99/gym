@@ -11,7 +11,7 @@ import { platformNow } from '../lib/platform-now.js'
 //
 // The iPhone app opens the video in YouTube instead: its page origin is capacitor://localhost,
 // which can't send a referrer at all.
-export default function YouTubeVideo({ videoId, compact, mini, label, creator }) {
+export default function YouTubeVideo({ videoId, compact, mini, label, creator, seconds, focus, cue }) {
   const [playing, setPlaying] = useState(false)
   useEffect(() => {
     if (!playing) return
@@ -22,9 +22,10 @@ export default function YouTubeVideo({ videoId, compact, mini, label, creator })
   const inline = platformNow() !== 'ios'
   const open = e => {
     e.stopPropagation()
-    window.open('https://www.youtube.com/watch?v=' + videoId, '_blank', 'noopener,noreferrer')
+    const path = seconds ? 'shorts/' : 'watch?v='
+    window.open('https://www.youtube.com/' + path + videoId, '_blank', 'noopener,noreferrer')
   }
-  return <div className={'youtube-video' + (compact ? ' compact' : '')} data-swipe-ignore>
+  return <div className={'youtube-video' + (compact ? ' compact' : '') + (seconds ? ' is-short' : '')} data-swipe-ignore>
     {playing ? <>
       <iframe title={(label || t('Watch video')) + ' · YouTube'}
         src={'https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1&playsinline=1'}
@@ -38,7 +39,9 @@ export default function YouTubeVideo({ videoId, compact, mini, label, creator })
       onClick={e => { if (inline) { e.stopPropagation(); setPlaying(true) } else open(e) }}>
       <span className="exlink-icon"><Icon name="play" /></span>
       <span className="exlink-meta"><span className="exlink-title">{label || t('Watch video')}</span>
-        {creator && <span className="exlink-sub">{creator}</span>}
+        {focus && <span className="short-focus">{focus}</span>}
+        {cue && <span className="short-cue">{cue}</span>}
+        {creator && <span className="exlink-sub">{creator}{seconds ? ' · ' + seconds + 's' : ''}</span>}
         {!mini && <span className="exlink-sub">{inline ? t('Plays from YouTube, and only once you tap') : t('Opens in YouTube')}</span>}</span>
       <Icon name="chevronRight" className="exlink-arr" />
     </button>}

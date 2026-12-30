@@ -4,6 +4,7 @@ import { useUI } from '../store/useUI.js'
 import { exerciseVideos, removeExerciseVideo, saveExerciseVideo } from '../lib/exercise-videos.js'
 import { exerciseNameFor, t } from '../lib/i18n.js'
 import { youtubeId } from '../lib/youtube.js'
+import { liftCoaching } from '../lib/push-pull-legs.js'
 import { offlineBuild } from '../lib/build-caps.js'
 import { mediaOf, cleanUrl } from '../lib/media-refs.js'
 import { mediaSourceOf } from '../lib/exercises.ts'
@@ -12,6 +13,8 @@ import YouTubeVideo from './YouTubeVideo.jsx'
 import Icon from './Icon.jsx'
 import { Button } from './ui.jsx'
 import './ExerciseVideos.css'
+
+const shortLabels = { form: 'Form', mistakes: 'Mistakes', muscles: 'Muscles' }
 
 function AddVideo({ ex, notes, onAdded, close }) {
   const [url, setUrl] = useState('')
@@ -63,6 +66,8 @@ export default function ExerciseVideos({ ex, notes, thumbnail, ...props }) {
   if (hasDemo) videos.unshift({ id: null, label: 'Demo' })
   const index = Math.max(0, videos.findIndex(clip => clip.id === selected))
   const clip = videos[index]
+  const shorts = videos.filter(video => video.kind)
+  const coaching = clip?.kind && liftCoaching(ex.id)
   const add = () => useUI.getState().openSheet(close =>
     <AddVideo ex={ex} notes={notes} close={close} onAdded={setSelected} />)
   const remove = () => {
@@ -74,9 +79,16 @@ export default function ExerciseVideos({ ex, notes, thumbnail, ...props }) {
     })
   }
   return <div className="exercise-videos">
+    {shorts.length > 0 && <div className="clip-shortcuts" data-swipe-ignore role="group" aria-label="YouTube Shorts">
+      {shorts.map(video => <button key={video.id} type="button" aria-pressed={video.id === clip.id}
+        onClick={() => setSelected(video.id)}>
+        {shortLabels[video.kind]} <span>{video.seconds}s</span>
+      </button>)}
+    </div>}
     {clip?.id
       ? <YouTubeVideo key={clip.id} videoId={clip.id} compact={props.compact || thumbnail}
-          label={clip.label} creator={clip.creator} />
+          label={clip.label} creator={clip.creator} seconds={clip.seconds}
+          focus={coaching?.focus} cue={clip.kind === 'mistakes' && coaching?.cue} />
       : !thumbnail && <Media ex={ex} {...props} />}
     <div data-swipe-ignore={videos.length > 1 || undefined} className="clip-nav" role="group" aria-label={exerciseNameFor(ex) + ' videos'}>
       {videos.length > 1 && <>

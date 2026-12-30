@@ -3,6 +3,27 @@
   "name": "barbell bench press",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "Andrew Kwong (DeltaBolic)",
+      "seconds": 16,
+      "url": "https://www.youtube.com/shorts/_FkbD0FhgVE"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "KC FITNESS",
+      "seconds": 8,
+      "url": "https://www.youtube.com/shorts/htO7ZjDGr1Q"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "Physical Exertion",
+      "seconds": 17,
+      "url": "https://www.youtube.com/shorts/yCTJND6jtSw"
+    },
+    {
       "label": "How to do it",
       "creator": "PureGym",
       "url": "https://www.youtube.com/watch?v=CjHIKDQ4RQo"

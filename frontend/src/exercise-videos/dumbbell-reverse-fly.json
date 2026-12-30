@@ -3,6 +3,27 @@
   "name": "dumbbell reverse fly",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "Andrew Kwong (DeltaBolic)",
+      "seconds": 11,
+      "url": "https://www.youtube.com/shorts/LsT-bR_zxLo"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "Crossrope Jump Ropes",
+      "seconds": 17,
+      "url": "https://www.youtube.com/shorts/3ab5egHsnRk"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "Muscle Science 3D",
+      "seconds": 20,
+      "url": "https://www.youtube.com/shorts/yWN8WyjQG3g"
+    },
+    {
       "label": "How to do it",
       "creator": "HybridFitness",
       "url": "https://www.youtube.com/watch?v=JoCRRZ3zRtI"

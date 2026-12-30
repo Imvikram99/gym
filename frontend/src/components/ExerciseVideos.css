@@ -29,6 +29,30 @@
 }
 .exercise-videos .youtube-video .exlink-sub { margin-top: 3px; text-align: center; white-space: normal; }
 .exercise-videos .youtube-video iframe { height: calc(var(--demo-height) - 52px); }
+.exercise-videos .youtube-video.is-short iframe {
+  width: min(100%, clamp(200px, 28svh, 270px));
+  height: auto;
+  aspect-ratio: 9 / 16;
+  margin-inline: auto;
+}
+.short-focus { color: var(--acc-ink); font-weight: 600; font-size: var(--fs-footnote); }
+.short-cue { max-width: 38ch; margin: 4px auto; font-size: var(--fs-subhead); line-height: 1.35; }
+.clip-shortcuts {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.clip-shortcuts button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--label);
+  font-size: var(--fs-footnote);
+  font-weight: 600;
+}
+.clip-shortcuts button span { font-size: var(--fs-caption); font-weight: 400; color: var(--label-2); }
+.clip-shortcuts button[aria-pressed="true"] { color: var(--acc-ink); background: var(--acc-soft); }
 .exercise-videos .exmedia { margin-bottom: 6px; }
 .clip-nav {
   display: flex;

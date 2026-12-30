@@ -3,6 +3,27 @@
   "name": "dumbbell incline bench press",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "Andrew Kwong (DeltaBolic)",
+      "seconds": 12,
+      "url": "https://www.youtube.com/shorts/8fXfwG4ftaQ"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "Rahul Pahalwani",
+      "seconds": 11,
+      "url": "https://www.youtube.com/shorts/5Kh4_f6G4x0"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "Muscle Science 3D",
+      "seconds": 30,
+      "url": "https://www.youtube.com/shorts/pNu9SwxRx_E"
+    },
+    {
       "label": "How to do it",
       "creator": "PureGym",
       "url": "https://www.youtube.com/watch?v=oZVCBM9f8Eo"

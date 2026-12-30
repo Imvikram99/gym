@@ -3,6 +3,27 @@
   "name": "lever seated leg curl",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "Andrew Kwong (DeltaBolic)",
+      "seconds": 18,
+      "url": "https://www.youtube.com/shorts/xdbEG3xGLI8"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "Red5 Performance",
+      "seconds": 35,
+      "url": "https://www.youtube.com/shorts/rhJ9pGgnjWI"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "Muscle Science 3D",
+      "seconds": 30,
+      "url": "https://www.youtube.com/shorts/mq_Ews88yjU"
+    },
+    {
       "label": "How to do it",
       "creator": "National Academy of Sports Medicine (NASM)",
       "url": "https://www.youtube.com/watch?v=G5iP_YcDQdE"

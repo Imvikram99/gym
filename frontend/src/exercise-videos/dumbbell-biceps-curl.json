@@ -3,6 +3,27 @@
   "name": "dumbbell biceps curl",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "Andrew Kwong (DeltaBolic)",
+      "seconds": 8,
+      "url": "https://www.youtube.com/shorts/MKWBV29S6c0"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "Sean Nalewanyj Shorts",
+      "seconds": 23,
+      "url": "https://www.youtube.com/shorts/803JIAWBj_c"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "Medico Kuldeep",
+      "seconds": 8,
+      "url": "https://www.youtube.com/shorts/VfMYbv_1z5Y"
+    },
+    {
       "label": "How to do it",
       "creator": "TheGymGroup",
       "url": "https://www.youtube.com/watch?v=zH35nk9IYY0"

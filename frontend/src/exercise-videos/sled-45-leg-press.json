@@ -3,6 +3,27 @@
   "name": "sled 45° leg press",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "Andrew Kwong (DeltaBolic)",
+      "seconds": 11,
+      "url": "https://www.youtube.com/shorts/EotSw18oR9w"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "Andrew Kwong (DeltaBolic)",
+      "seconds": 13,
+      "url": "https://www.youtube.com/shorts/QHnr8Rm53p0"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "Muscle Vision 3D",
+      "seconds": 30,
+      "url": "https://www.youtube.com/shorts/z38EBqFwgGQ"
+    },
+    {
       "label": "How to do it",
       "creator": "PureGym",
       "url": "https://www.youtube.com/watch?v=q4W4_VJbKW0"

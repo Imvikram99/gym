@@ -3,6 +3,27 @@
   "name": "barbell full squat",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "Andrew Kwong (DeltaBolic)",
+      "seconds": 10,
+      "url": "https://www.youtube.com/shorts/dW3zj79xfrc"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "Sam Johnston",
+      "seconds": 62,
+      "url": "https://www.youtube.com/shorts/4dVdlElUSg4"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "Evermora",
+      "seconds": 12,
+      "url": "https://www.youtube.com/shorts/lZFoym9S7v8"
+    },
+    {
       "label": "How to do it",
       "creator": "PureGym",
       "url": "https://www.youtube.com/watch?v=rrJIyZGlK8c"

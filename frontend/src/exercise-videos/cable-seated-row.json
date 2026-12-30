@@ -3,6 +3,27 @@
   "name": "cable seated row",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "Andrew Kwong (DeltaBolic)",
+      "seconds": 8,
+      "url": "https://www.youtube.com/shorts/qD1WZ5pSuvk"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "Andrew Kwong (DeltaBolic)",
+      "seconds": 8,
+      "url": "https://www.youtube.com/shorts/LyZH4UGdDTc"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "Muscle Science 3D",
+      "seconds": 65,
+      "url": "https://www.youtube.com/shorts/JqUkzNxzsoM"
+    },
+    {
       "label": "How to do it",
       "creator": "PureGym",
       "url": "https://www.youtube.com/watch?v=lJoozxC0Rns"

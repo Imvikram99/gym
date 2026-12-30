@@ -3,6 +3,27 @@
   "name": "dead bug",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "Aizah Fit",
+      "seconds": 16,
+      "url": "https://www.youtube.com/shorts/fzVzaIWOZUQ"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "Claire DeFitt",
+      "seconds": 13,
+      "url": "https://www.youtube.com/shorts/-8xqJ2xXs2A"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "Animated Strength and Conditioning",
+      "seconds": 103,
+      "url": "https://www.youtube.com/shorts/ly2LgxxJWc4"
+    },
+    {
       "label": "How to do it",
       "creator": "National Academy of Sports Medicine (NASM)",
       "url": "https://www.youtube.com/watch?v=bxn9FBrt4-A"

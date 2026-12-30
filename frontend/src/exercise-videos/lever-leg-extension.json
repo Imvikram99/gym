@@ -3,6 +3,27 @@
   "name": "lever leg extension",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "Andrew Kwong (DeltaBolic)",
+      "seconds": 9,
+      "url": "https://www.youtube.com/shorts/uM86QE59Tgc"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "Andrew Kwong (DeltaBolic)",
+      "seconds": 8,
+      "url": "https://www.youtube.com/shorts/b9i5mXA_qsk"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "Muscle Science 3D",
+      "seconds": 20,
+      "url": "https://www.youtube.com/shorts/6N-y7srMy6E"
+    },
+    {
       "label": "How to do it",
       "creator": "Physique Development",
       "url": "https://www.youtube.com/watch?v=o90ocSBDJis"

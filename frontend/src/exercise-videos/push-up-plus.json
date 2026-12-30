@@ -3,6 +3,27 @@
   "name": "push-up plus",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "The Movement Clinic",
+      "seconds": 13,
+      "url": "https://www.youtube.com/shorts/5469WE4AVjY"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "Fitness Guide",
+      "seconds": 26,
+      "url": "https://www.youtube.com/shorts/mjO31cIRJZE"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "WormFit3D",
+      "seconds": 23,
+      "url": "https://www.youtube.com/shorts/DIYaodyzp-U"
+    },
+    {
       "label": "How to do it",
       "creator": "National Academy of Sports Medicine (NASM)",
       "url": "https://www.youtube.com/watch?v=qw-9P3R37vU"

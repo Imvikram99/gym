@@ -13,7 +13,8 @@ export function exerciseVideos(ex, saved, notes) {
     const id = youtubeId(clip?.url)
     if (!id || seen.has(id)) return
     seen.add(id)
-    videos.push({ id, label: String(clip.label || 'Video'), creator: clip.creator, personal })
+    const short = !personal && clip.kind ? { kind: clip.kind, seconds: clip.seconds } : {}
+    videos.push({ id, label: String(clip.label || 'Video'), creator: clip.creator, personal, ...short })
   }
   if (!isCustomEx(ex)) {
     for (const clip of videoBundles.get(ex.id)?.videos || []) include(clip)

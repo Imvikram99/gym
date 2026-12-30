@@ -3,6 +3,27 @@
   "name": "lever standing calf raise",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "FIT Sisters - Lucy & Rosie",
+      "seconds": 8,
+      "url": "https://www.youtube.com/shorts/fZYTVO9-Ggk"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "Fitonomy - Get Fit at Home",
+      "seconds": 6,
+      "url": "https://www.youtube.com/shorts/sNqa1ad2qIQ"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "Muscle Science 3D",
+      "seconds": 30,
+      "url": "https://www.youtube.com/shorts/fxP_NC60B2w"
+    },
+    {
       "label": "How to do it",
       "creator": "Anytime Fitness Ashfield",
       "url": "https://www.youtube.com/watch?v=30ygzcJw4v4"

@@ -3,6 +3,27 @@
   "name": "dumbbell hammer curl",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "TylerPath",
+      "seconds": 19,
+      "url": "https://www.youtube.com/shorts/lmIo_gVE8T4"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "Acoustic Biceps",
+      "seconds": 59,
+      "url": "https://www.youtube.com/shorts/UyGZf0n9jBo"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "Muscle Science 3D",
+      "seconds": 28,
+      "url": "https://www.youtube.com/shorts/HgpTNoK8wfA"
+    },
+    {
       "label": "How to do it",
       "creator": "PureGym",
       "url": "https://www.youtube.com/watch?v=B4RznoFvTl4"

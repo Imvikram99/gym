@@ -22,7 +22,9 @@ The design takes inspiration from [j4velin’s Pedometer](https://github.com/j4v
 
 In a workout, use the numbered buttons to change exercises. **Back** and **Next** below the demo or thumbnail switch videos for the same exercise. Tap a video to load it from YouTube. Use **+** to save a YouTube or Shorts link with an optional label. Personal links follow the exercise across plans. Guest links stay in this browser.
 
-The four preset plans cover 36 exercises. Each has a YouTube form guide alongside the original demo. Barbell Bent Over Row also has a common mistakes video and Hindi instruction. These are a mix of video formats. Check playback and coaching content before release.
+The four preset plans cover 36 exercises. Each has a YouTube form guide alongside the original demo. Barbell Bent Over Row also has a common mistakes video and Hindi instruction.
+
+The six Push / Pull / Legs workouts share 33 exercises. Each has three YouTube Shorts. **Form** shows the movement, **Mistakes** pairs a correction video with the plan’s coaching cue, and **Muscles** shows the target anatomy. Select a category, then tap play. For example, [seated dumbbell shoulder press](frontend/src/exercise-videos/dumbbell-seated-shoulder-press.json) includes [Sam Johnston’s shoulder press mistakes](https://www.youtube.com/shorts/-QqSIOAofTw). The catalogue records the creator, duration in seconds and kind (`form`, `mistakes` or `muscles`) for each Short. YouTube metadata and embedding checks support the initial selection. Review the actual coaching and device playback before release.
 
 To add shared videos, edit the exercise’s JSON file in [the video catalogue](frontend/src/exercise-videos). For a new exercise, follow [barbell-bent-over-row.json](frontend/src/exercise-videos/barbell-bent-over-row.json). Match the catalogue name and stable exercise ID, including leading zeros. Array order determines playback order. The app discovers these files automatically, so every plan uses the same list.
 

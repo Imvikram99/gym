@@ -3,6 +3,27 @@
   "name": "dumbbell lateral raise",
   "videos": [
     {
+      "kind": "form",
+      "label": "Quick form",
+      "creator": "Andrew Kwong (DeltaBolic)",
+      "seconds": 8,
+      "url": "https://www.youtube.com/shorts/Kl3LEzQ5Zqs"
+    },
+    {
+      "kind": "mistakes",
+      "label": "Mistakes to avoid",
+      "creator": "Sam Johnston",
+      "seconds": 63,
+      "url": "https://www.youtube.com/shorts/g49CPRU4br0"
+    },
+    {
+      "kind": "muscles",
+      "label": "Muscles in motion",
+      "creator": "Muscle Science 3D",
+      "seconds": 20,
+      "url": "https://www.youtube.com/shorts/UylM-fV3Arc"
+    },
+    {
       "label": "How to do it",
       "creator": "ScottHermanFitness",
       "url": "https://www.youtube.com/watch?v=3VcKaXpzqRo"

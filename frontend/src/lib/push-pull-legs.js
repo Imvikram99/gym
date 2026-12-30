@@ -38,6 +38,10 @@ const lifts = {
   '0276': { main: ['Core'], side: true, focus: 'Trunk stability', cue: 'Exhale and reach with the opposite arm and leg. Shorten the reach if your lower back lifts.' },
 }
 
+export function liftCoaching(id) {
+  return lifts[id]
+}
+
 // ID, working sets, minimum reps, maximum reps, rest in seconds. For
 // unilateral work the prescription below is per side, the app stores totals.
 export const pushPullLegs = {
