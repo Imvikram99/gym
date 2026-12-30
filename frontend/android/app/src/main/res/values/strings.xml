@@ -1,9 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">openGym</string>
-    <string name="title_activity_main">openGym</string>
-    <string name="package_name">ch.duartesantos.opengym</string>
-    <string name="custom_url_scheme">ch.duartesantos.opengym</string>
+    <string name="app_name">Gym PPL</string>
+    <string name="title_activity_main">Gym PPL</string>
+    <string name="package_name">com.imvikram99.gym</string>
+    <string name="custom_url_scheme">com.imvikram99.gym</string>
+    <string name="steps_channel">Daily steps</string>
+    <string name="steps_today">%1$,d steps today</string>
+    <string name="steps_progress">Counting on this phone · Goal %1$,d</string>
+    <string name="steps_pause">Pause</string>
     <string name="rest_countdown_channel_name">Rest countdown</string>
     <string name="rest_channel_name">Rest timer</string>
     <string name="rest_quiet_channel_name">Rest timer, without vibration</string>

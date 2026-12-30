@@ -30,10 +30,18 @@ describe('Android backup rules', () => {
     expect(legacy).not.toMatch(/<include/)
     expect(modern).not.toMatch(/<include/)
     // Device transfer takes everything but the pairing, the gym reminder's places and the
-    // health file (with its next copy, #1694).
+    // health file (with its next copy, #1694) and phone step data.
     const transfer = modern.match(/<device-transfer>([\s\S]*?)<\/device-transfer>/)?.[1] || ''
     expect(transfer).not.toMatch(EXCLUDE)
-    expect(transfer.match(/<exclude/g)).toHaveLength(4)
+    expect(transfer.match(/<exclude/g)).toHaveLength(5)
+  })
+
+  it('keeps the hardware step baseline and history off backups and device transfers', () => {
+    const steps = /<exclude\s+domain="sharedpref"\s+path="gym_pedometer\.xml"\s*\/>/
+    expect(legacy).toMatch(steps)
+    for (const tag of ['cloud-backup', 'device-transfer']) {
+      expect(modern.split('<' + tag + '>')[1].split('</' + tag + '>')[0]).toMatch(steps)
+    }
   })
 
   it('the gym reminder\'s places (#614) never leave the phone: out of every backup and transfer', () => {

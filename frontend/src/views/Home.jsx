@@ -1,5 +1,6 @@
 import TrainerNotice from '../components/TrainerNotice.jsx'
 import { TrainingPlanPicker, TrainingRoutines } from '../components/TrainingPlan.jsx'
+import StepsCard from '../components/StepsCard.jsx'
 import { lookOnStart } from '../components/WhatsNew.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -166,6 +167,7 @@ export default function Home() {
       <button className="iconbtn" data-tour="settings-gear" onClick={() => nav('/settings')} aria-label={trouble ? t('Settings') + ', ' + t('Connection problem') : t('Settings')}><Icon name="gear" />{trouble && <span className="tab-dot" aria-hidden="true" />}</button>
     </div>
     <TrainerNotice />
+    <StepsCard />
     <TrainingPlanPicker S={S} onChange={() => setWeekOffset(0)} />
 
     <div className="card">

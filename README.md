@@ -2,6 +2,16 @@
 
 This personal workout tracker starts from [openGym 1.4.7](https://github.com/DuarteSantos8/openGym/tree/1160bc003c7f568482331a089dcba18e6a472036) by Duarte Santos and contributors. The imported app already supports guest workouts, routines, set logging, rest timers, exercise demonstrations and history. Choose a training plan on Home to change the dashboard and schedule.
 
+## Android step counter
+
+On Home, choose **Steps today → Start** and grant physical activity and notification access. The first sensor reading sets the starting point. Carry the phone while walking. The ongoing **Daily steps** notification shows progress even with the screen off. Tap **Pause** there or on Home to stop counting. Use **Resume** on Home to start again without including steps taken during the break.
+
+Open **Last 7 days & daily goal** to see daily totals or change the initial 8,000-step goal. The phone keeps its own counts locally, separate from Health Connect and watch totals. The counter uses no GPS. It needs a hardware step counter or step detector. Android can batch readings, so updates may arrive late. A batch spanning midnight goes to the date of its last step.
+
+The app tries to resume active tracking when Android restarts. A force-stop or battery restriction can interrupt it. If that happens, reopen Home and tap **Start**. A paused counter stays paused after a restart.
+
+The design takes inspiration from [j4velin’s Pedometer](https://github.com/j4velin/Pedometer) and uses [Android’s step sensor](https://developer.android.com/health-and-fitness/guides/basic-fitness-app/read-step-count-data) with a [health foreground service](https://developer.android.com/develop/background-work/services/fgs/service-types#health).
+
 ## Exercise videos
 
 In a workout, use the numbered buttons to change exercises. **Back** and **Next** below the demo or thumbnail switch videos for the same exercise. Tap a video to load it from YouTube. Use **+** to save a YouTube or Shorts link with an optional label. Personal links follow the exercise across plans. Guest links stay in this browser.
@@ -30,7 +40,7 @@ This noncommercial fork retains the [AGPL license](LICENSE) and [third-party not
 
 The [Gym visual media](catalogue/media/NOTICE.md) is retained unchanged under the noncommercial fork terms. Replace or separately license it before commercial use. Upstream's app-store exception applies only to its original publisher. Resolve distribution rights and use independent app identifiers before store release.
 
-## Product requirements · v1.3 · 29 December 2026
+## Product requirements · v1.4 · 30 December 2026
 
 Choose a plan and open a routine, see what you lifted last time, check technique in a short video, and record each set without leaving the exercise. The following requirements describe the target experience for this fork.
 

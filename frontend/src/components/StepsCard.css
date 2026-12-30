@@ -1,0 +1,28 @@
+.phone-steps { font-size: var(--fs-subhead); font-variant-numeric: tabular-nums; }
+.steps-head, .phone-steps form { display: flex; gap: 12px; align-items: center; }
+.steps-ring { width: 54px; flex: none; fill: var(--acc-ink); }
+.steps-ring circle { fill: none; stroke: var(--surface-3); stroke-width: 5; }
+.steps-ring circle + circle { stroke: var(--acc); stroke-linecap: round; }
+.steps-metric { flex: 1; min-width: 0; color: var(--label-2); }
+.steps-metric > span { color: var(--label); font-weight: 600; }
+.steps-metric strong { font-size: var(--fs-title2); color: var(--label); letter-spacing: -.025em; }
+.phone-steps p, .steps-metric small { font-size: var(--fs-footnote); color: var(--label-2); line-height: 1.45; }
+.phone-steps p { margin: 10px 0 0; }
+.phone-steps summary, .steps-link { cursor: pointer; color: var(--acc-ink); font-weight: 550; padding-block: 12px; }
+.phone-steps details { margin: 10px 0 -9px; border-top: var(--hair) solid var(--sep); }
+.phone-steps details[open] { padding-bottom: 10px; }
+.steps-button { padding: 0 14px; min-height: 44px; background: var(--acc-soft); color: var(--acc-ink); font-weight: 600; border-radius: var(--r); }
+.steps-button:disabled { opacity: .5; }
+.steps-week { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 3px; font-size: var(--fs-caption2, 11px); text-align: center; }
+.steps-week span { display: block; overflow-wrap: anywhere; }
+.steps-track { height: 60px; width: 40%; margin: 6px auto; background: var(--surface-3); display: flex; align-items: end; border-radius: 6px; overflow: hidden; }
+.steps-track i { width: 100%; background: var(--acc); border-radius: 6px; }
+.steps-week > :last-child { font-weight: 650; color: var(--acc-ink); }
+.phone-steps form { align-items: flex-end; margin-top: 16px; }
+.phone-steps label { display: grid; flex: 1; gap: 5px; min-width: 0; }
+.phone-steps input { width: 100%; min-height: 44px; min-width: 0; }
+@media (max-width: 360px) {
+  .steps-ring { width: 40px; }
+  .steps-head { gap: 8px; }
+  .steps-button { padding-inline: 10px; }
+}

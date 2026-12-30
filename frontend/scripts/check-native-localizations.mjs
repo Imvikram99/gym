@@ -6,6 +6,10 @@ const frontend = join(dirname(fileURLToPath(import.meta.url)), '..')
 const androidRoot = join(frontend, 'android/app/src/main/res')
 const iosRoot = join(frontend, 'ios/App/App')
 const androidEnglish = {
+  steps_channel: 'Daily steps',
+  steps_today: '%1$,d steps today',
+  steps_progress: 'Counting on this phone · Goal %1$,d',
+  steps_pause: 'Pause',
   rest_countdown_channel_name: 'Rest countdown',
   rest_channel_name: 'Rest timer',
   rest_quiet_channel_name: 'Rest timer, without vibration',
