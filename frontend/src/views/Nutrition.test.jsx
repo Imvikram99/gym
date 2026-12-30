@@ -31,7 +31,7 @@ it('uses distinct adult references with activity-specific energy and fibre', () 
 })
 
 it('keeps portions, recipe codes, images and nutrients aligned', () => {
-  expect(new Set(foods.map(f => f.id)).size).toBe(12)
+  expect(new Set(foods.map(f => f.id)).size).toBe(20)
   for (const [i, food] of foods.entries()) {
     expect(food.tile).toBe(i)
     expect(Object.keys(food.values)).toEqual(Object.keys(foods[0].values))
@@ -99,4 +99,56 @@ it('leaves unreadable records untouched and warns when an edit cannot be saved',
   click('[aria-label="Quick add Boiled egg"]')
   expect(host.querySelector('[role="alert"]').textContent).toContain('Storage unavailable')
   expect(localStorage.getItem(key)).toBe('{invalid')
+})
+
+it('opens a pre-water diary and keeps water separate from meals and Coke across dates', () => {
+  const key = 'gym_food_diary_v1_guest'
+  localStorage.setItem(key, JSON.stringify({ days: { [localDay()]: [{ id: 'ASC056', qty: 1, meal: 'Breakfast' }] },
+    group: 'women', activity: 'Moderate', custom: {} }))
+  render()
+  const water = () => host.querySelector('.nd-water small').textContent
+  expect(energy()).toBe('68')
+  expect(water()).toBe('0 ml')
+  click('[aria-label="Add 250 ml water"]')
+  click('[aria-label="Add 500 ml water"]')
+  expect(water()).toBe('750 ml')
+  expect(energy()).toBe('68')
+  click('[aria-label="Quick add Coke"]')
+  expect(energy()).toBe('156')
+  expect(water()).toBe('750 ml')
+  click('[aria-label="Previous day"]')
+  expect(water()).toBe('0 ml')
+  click('[aria-label="Add 250 ml water"]')
+  click('[aria-label="Next day"]')
+  click('[aria-label="Water intake details"]')
+  click('[aria-label="Remove water entry 1"]')
+  expect(water()).toBe('500 ml')
+  click('.nd-toast button')
+  expect(water()).toBe('750 ml')
+  expect(JSON.parse(localStorage.getItem(key)).days[localDay()]).toHaveLength(2)
+  render('other')
+  expect(water()).toBe('0 ml')
+  render()
+  expect(water()).toBe('750 ml')
+})
+
+it('scales regular Coke in millilitres and keeps calories out of water totals', () => {
+  render()
+  click('[aria-label="Choose portion for Coke"]')
+  click('.nd-sheet .nd-toggle button:last-child')
+  expect(host.querySelector('.nd-dish').textContent).toContain('35 g added sugar')
+  click('.nd-primary')
+  expect(energy()).toBe('145')
+  expect(host.querySelector('.nd-water small').textContent).toBe('0 ml')
+  click('.nd-tabs button:last-child')
+  expect(host.querySelector('.nd-meal').textContent).toContain('330 ml')
+})
+
+it('finds all four sweets and all three parathas by their catalogue tags', () => {
+  render()
+  click('.nd-tools .nd-toggle button:last-child')
+  expect(host.querySelectorAll('.nd-grid article')).toHaveLength(4)
+  click('[aria-label="Quick add Kaju katli"]')
+  expect(energy()).toBe('122')
+  expect(foods.filter(f => f.unit === 'paratha')).toHaveLength(3)
 })

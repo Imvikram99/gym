@@ -8,7 +8,8 @@ The first goal is to log a familiar meal without typing a recipe. The next is to
 2. Tap the egg’s **+** twice and choose **Wheat roti → 2 servings → Lunch**. Each plus adds a single serving using the time of day to suggest the meal.
 3. Tap **Chicken curry → Grams**, enter 100 and add it to Lunch. **Food log** lets you change amounts, move a food to another meal, or remove it. **Undo** reverses the last change.
 4. Open **Daily RDA** to compare protein, fibre, calcium, iron, magnesium, zinc and vitamin C with the selected reference. Change the date to review an earlier day. Each date keeps its own entries.
-5. Try **Veg** or **Non-veg**, or search by familiar terms like *anda*, *chapati*, *chawal* and *sabzi*.
+5. Use **Sweets** for mithai, or search for *paratha* to see plain, aloo and paneer versions. Choose **Coke** for a 200 ml glass, 300 ml, 330 ml or a custom volume. The portion editor shows added sugar for that drink.
+6. Use **+250 ml** or **+500 ml** on the Water card. Tap **Water** to enter a custom amount or remove an entry. Set an optional daily water goal in **Targets**. Plain water has its own dated log. Adding or removing a drink of water leaves calories and meal counts unchanged. Coke contributes to food totals only.
 
 The standalone HTML opens with an editable sample diary. **Use my own diary** switches to a separate blank diary on first use. The integrated app starts empty. Food logs are stored per profile in this browser and stay separate from the openNutrition integration, trainer access, Health Connect and workout sync. Clearing the browser’s data removes these entries. Guest users of the same browser share a diary.
 
@@ -34,6 +35,15 @@ Portion estimates come from [Anuvaad Solutions’ Indian Nutrient Databank](http
 | Fish curry | 1 bowl, 150 g | ASC246 |
 | Masala dosa | 1 dosa, about 210 g | ASC146 |
 | Poha | 55 g | BFP044 |
+| Plain paratha | 1 paratha, 56 g | ASC097 |
+| Aloo paratha | 1 paratha, 93 g | ASC098 |
+| Paneer paratha | 1 paratha, 85 g | ASC105 |
+| Gulab jamun with milk powder | 1 piece, 30 g | BFP386 |
+| Besan ladoo | 1 piece, 35 g | ASC343 |
+| Kaju katli | 1 piece, 29 g | ASC339 |
+| Gajar halwa | 1 small bowl, 100 g | ASC295 |
+
+For Coke, the app uses [Coca-Cola India's Original label](https://www.coca-cola.com/in/en/brands/coca-cola/products-coca-cola) with 44 kcal, 10.9 g carbohydrate and 10.6 g added sugars per 100 ml. The default is 200 ml. Nutrients missing from the label contribute no credit toward the displayed RDA percentages.
 
 The 150 g bowl is a quick-entry convention. A home katori, recipe, cut of meat and amount of oil can substantially change these estimates. Weigh the cooked portion for a closer match. Each source recipe has a stable ID in [the food catalogue](../frontend/src/lib/indian-foods.json).
 

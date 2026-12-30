@@ -1,4 +1,4 @@
-// Per portion from Anuvaad's Indian Nutrient Databank, November 2024.
+// Per portion from Anuvaad's Indian Nutrient Databank, November 2024, and Coca-Cola India.
 // The id is the source recipe code. See docs/NUTRITION.md for serving sizes.
 import foods from './indian-foods.json'
 export { foods }
@@ -41,10 +41,15 @@ export function localDay(date = new Date(), offset = 0) {
 }
 
 export function loadDiary(key) {
-  const blank = { days: {}, group: 'men', activity: 'Sedentary', custom: {} }
+  const blank = { days: {}, water: {}, group: 'men', activity: 'Sedentary', custom: {} }
   try {
     const data = JSON.parse(localStorage.getItem(key))
     if (!data) return blank
+    data.water ??= {}
+    if (typeof data.water !== 'object' || Array.isArray(data.water) ||
+        !Object.values(data.water).every(list => Array.isArray(list) && list.every(ml => Number.isSafeInteger(ml) && ml > 0))) {
+      throw new Error('Invalid water log')
+    }
     if (!['men', 'women'].includes(data.group) || !['Sedentary', 'Moderate', 'Heavy'].includes(data.activity)
       || !data.days || !data.custom || !Object.values(data.days).every(rows => Array.isArray(rows)
         && rows.every(r => r && Object.hasOwn(byId, r.id) && meals.includes(r.meal) && Number.isFinite(r.qty) && r.qty > 0))) {

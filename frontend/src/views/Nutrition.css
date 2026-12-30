@@ -46,6 +46,18 @@
 .nd-track i { display: block; height: 100%; background: #4aa57b; border-radius: inherit; transition: width .28s; }
 .nd-summary .nd-track { background: #396359; }
 .nd-summary .nd-track i { background: var(--lime); }
+.nd-water { --water-text: #92d8ff; --water-bg: #143547; margin-top: 12px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 17px; }
+:root[data-theme="light"] .nd-water { --water-text: #116087; --water-bg: #e2f4fd; }
+.nd-water .nd-row { gap: 6px; }
+.nd-water .nd-water-details { flex: 1; justify-content: start; text-align: left; gap: 6px; }
+.nd-water-details .icn:first-child { width: 23px; height: 27px; color: var(--water-text); }
+.nd-water-details .icn:last-child { color: var(--label-2); font-size: .88rem; }
+.nd-water-details small { display: block; font-size: .76rem; }
+.nd-water-add { background: var(--water-bg); color: var(--water-text); padding: 0 10px; font-size: .81rem; font-weight: 620; border-radius: 12px; white-space: nowrap; }
+.nd-water .nd-track { margin: 9px 2px 1px; }
+.nd-water .nd-track i { background: #35a8d8; }
+.nd-drink { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 6px; }
+.nd-drink button { color: var(--label-2); font-size: .85rem; }
 .nd-rda, .nd-meal, .nd-empty { background: var(--surface); border: 1px solid var(--line); margin-top: 16px; border-radius: 20px; padding: 0 20px; }
 .nd-rda summary { display: flex; align-items: center; justify-content: space-between; padding: 17px 0; list-style: none; cursor: pointer; }
 .nd-rda summary::-webkit-details-marker { display: none; }
@@ -71,6 +83,7 @@
 .nd-grid article { position: relative; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 3px 6px #102b2110; }
 .nd .nd-food { display: block; text-align: left; width: 100%; height: 100%; border-radius: inherit; }
 .nd-photo { display: block; aspect-ratio: 1; background: #f8efe1 url(../assets/indian-meals.webp) no-repeat; background-size: 400% 300%; }
+.nd-photo.nd-extra { background-image: url(../assets/parathas-sweets.webp); background-size: 400% 200%; }
 .nd-food .nd-photo { width: 100%; border-radius: 17px 17px 0 0; }
 .nd-caption { display: block; padding: 12px 11px 13px; }
 .nd-caption b, .nd-caption small, .nd-meal small { display: block; }
@@ -134,15 +147,20 @@ body:has(.nd-sheet[open]) { overflow: hidden; }
   .nd-add .icn { width: 28px; height: 28px; padding: 4px; }
 }
 @media (max-width: 480px) {
+  .nd-water { padding: 6px 10px; margin-top: 9px; }
+  .nd-water-add { padding: 0 8px; }
   .nd-grid { gap: 8px; }
   .nd-caption { padding: 9px 6px; }
   .nd-caption b { font-size: .805rem; letter-spacing: -.03em; }
   .nd-caption small { font-size: .685rem; letter-spacing: -.015em; }
   .nd-search { padding: 0 8px; }
   .nd-search input { font-size: .9rem; }
-  .nd-tools .nd-toggle button { padding: 0 8px; }
+  .nd-tools .nd-toggle button { padding: 0 7px; }
+  .nd-search input::placeholder { font-size: .79rem; }
 }
 @media (max-width: 379px) {
+  .nd-water-add { padding: 0 6px; font-size: .77rem; }
+  .nd-water-details .icn:last-child { display: none; }
   .nd-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .nd-tools { flex-wrap: wrap; }
   .nd-tools > * { flex: 1 1 100%; }
