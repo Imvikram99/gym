@@ -18,6 +18,11 @@ export function youtubeId(value) {
   } catch { return null }
 }
 
+export function openYouTubeVideo(id, seconds) {
+  const path = seconds ? 'shorts/' : 'watch?v='
+  window.open('https://www.youtube.com/' + path + id, '_blank', 'noopener,noreferrer')
+}
+
 export function youtubeLinks(notes = '') {
   return [...new Map((String(notes).match(/https?:\/\/[^\s<>";]+/g) || [])
     .map(url => [youtubeId(url), url]).filter(([id]) => id)).values()]

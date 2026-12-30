@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { afterEach, beforeEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { EXIDX } from '../lib/exercises.ts'
 import { switchTrainingPlan } from '../lib/training-plans.js'
 import { exerciseVideos, videoBundles, saveExerciseVideo, removeExerciseVideo } from '../lib/exercise-videos.js'
@@ -80,11 +80,15 @@ it('loads the shoulder press mistakes Short only on play and keeps navigation wi
   expect(host.textContent).toContain('Keep your ribs down')
   expect(host.querySelector('iframe')).toBeNull()
   act(() => host.querySelector('.youtube-video button').click())
-  expect(host.querySelector('.is-short iframe').src).toContain('/embed/-QqSIOAofTw?')
+  const mistakes = host.querySelector('.is-short iframe')
+  expect(mistakes.src).toContain('/embed/-QqSIOAofTw?')
   click('Next video')
-  expect(host.querySelector('iframe')).toBeNull()
+  expect(mistakes.isConnected).toBe(false)
+  expect(host.querySelectorAll('iframe')).toHaveLength(1)
+  expect(host.querySelector('iframe').src).toContain('/embed/40-9pvdcEc0?autoplay=1')
   expect(host.textContent).toContain('Muscles in motion')
   click('Previous video')
+  expect(host.querySelector('iframe')).toBeNull()
   click('Previous video')
   expect(host.textContent).toContain('Quick form')
   expect(useStore.getState().S.active).toEqual(active)
@@ -94,16 +98,16 @@ it('steps through only the current lift, unmounts playback and leaves the workou
   const active = structuredClone(useStore.getState().S.active)
   mount(row)
   expect(button('Previous video').disabled).toBe(true)
+  expect(host.querySelector('iframe')).toBeNull()
   click('Next video')
   expect(host.textContent).toContain('How to do it')
-  expect(host.querySelector('iframe')).toBeNull()
-  act(() => host.querySelector('.youtube-video button').click())
-  expect(host.querySelector('iframe').src).toContain('/embed/FsK19s8eGFs')
+  expect(host.querySelector('iframe').src).toContain('/embed/FsK19s8eGFs?autoplay=1')
   click('Next video')
-  expect(host.querySelector('iframe')).toBeNull()
+  expect(host.querySelector('iframe').src).toContain('/embed/h6vWhjv91vI?autoplay=1')
   expect(host.textContent).toContain('Common mistakes')
   click('Next video')
   expect(host.textContent).toContain('In Hindi')
+  expect(host.querySelector('iframe').src).toContain('/embed/DR7ul8u8Ods?autoplay=1')
   expect(button('Next video').disabled).toBe(true)
   click('Previous video')
   expect(host.textContent).toContain('Common mistakes')
@@ -111,6 +115,36 @@ it('steps through only the current lift, unmounts playback and leaves the workou
   mount(EXIDX['0025'])
   expect(host.textContent).toContain('Demo')
   expect(host.textContent).not.toContain('Common mistakes')
+})
+
+it('plays Next inline on Android and stays closed after a re-render', () => {
+  vi.stubGlobal('Capacitor', { getPlatform: () => 'android' })
+  try {
+    mount(EXIDX['0405'])
+    click('Next video')
+    click('Next video')
+    expect(host.querySelector('iframe').src).toContain('/embed/-QqSIOAofTw?autoplay=1&playsinline=1')
+    act(() => host.querySelector('.youtube-actions button').click())
+    mount(EXIDX['0405'])
+    expect(host.querySelector('iframe')).toBeNull()
+    expect(host.textContent).toContain('Mistakes to avoid')
+  } finally { vi.unstubAllGlobals() }
+})
+
+it('opens the next Short directly on iPhone with no embedded player', () => {
+  vi.stubGlobal('Capacitor', { getPlatform: () => 'ios' })
+  const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+  try {
+    mount(EXIDX['0405'])
+    expect(open).not.toHaveBeenCalled()
+    click('Next video')
+    expect(open).toHaveBeenCalledExactlyOnceWith('https://www.youtube.com/shorts/k6tzKisR3NY', '_blank', 'noopener,noreferrer')
+    expect(host.querySelector('iframe')).toBeNull()
+    expect(host.textContent).toContain('Quick form')
+  } finally {
+    vi.unstubAllGlobals()
+    open.mockRestore()
+  }
 })
 
 it('rejects malformed and duplicate links, then adds, removes and restores a personal Short', () => {
@@ -137,6 +171,7 @@ it('rejects malformed and duplicate links, then adds, removes and restores a per
   save()
   expect(host.querySelector('form')).toBeNull()
   expect(host.querySelector('.clip-position').textContent).toContain('Grip setup')
+  expect(host.querySelector('iframe')).toBeNull()
   click('Remove video')
   expect(useStore.getState().S.exerciseVideos[row.id].videos).toHaveLength(0)
   act(() => useUI.getState().toastAction.run())

@@ -20,7 +20,7 @@ The design takes inspiration from [j4velin’s Pedometer](https://github.com/j4v
 
 ## Exercise videos
 
-In a workout, use the numbered buttons to change exercises. **Back** and **Next** below the demo or thumbnail switch videos for the same exercise. Tap a video to load it from YouTube. Use **+** to save a YouTube or Shorts link with an optional label. Personal links follow the exercise across plans. Guest links stay in this browser.
+In a workout, use the numbered buttons to change exercises. Tap **Next ▶** below the video to play the next YouTube clip for the same exercise. The iPhone app opens it in YouTube or Safari. **Back** returns to the previous preview. Use **+** to save a YouTube or Shorts link with an optional label. Personal links follow the exercise across plans. Guest links stay in this browser.
 
 The four preset plans cover 36 exercises. Each has a YouTube form guide alongside the original demo. Barbell Bent Over Row also has a common mistakes video and Hindi instruction.
 

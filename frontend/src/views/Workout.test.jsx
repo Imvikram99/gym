@@ -2895,6 +2895,7 @@ describe('exercise chips at the top of the workout (#323)', () => {
     const sets = structuredClone(mocks.S.active.entries[0].sets)
     await click(container.querySelector('[aria-label="Next video"]'))
     await click(container.querySelector('[aria-label="Next video"]'))
+    expect(container.querySelector('iframe').getAttribute('src')).toContain('/embed/h6vWhjv91vI?autoplay=1')
     expect(container.querySelector('.clip-position').textContent).toContain('Common mistakes')
     expect(chip(1).getAttribute('aria-current')).toBe('step')
     expect(mocks.S.active.cur).toBe(0)
@@ -2903,6 +2904,7 @@ describe('exercise chips at the top of the workout (#323)', () => {
     await rerender()
     expect(mocks.S.active.cur).toBe(1)
     expect(container.querySelector('.clip-position').textContent).toContain('Demo')
+    expect(container.querySelector('iframe')).toBeNull()
     expect(container.querySelector('.clip-nav').getAttribute('aria-label')).toContain('bench press')
   })
 

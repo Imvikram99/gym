@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { t } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
 import { platformNow } from '../lib/platform-now.js'
+import { openYouTubeVideo } from '../lib/youtube.js'
 
 // No iframe, thumbnail or YouTube request until the user chooses to watch. The card says where the
 // video comes from, because that tap is the moment Google sees the phone's address
@@ -11,8 +12,10 @@ import { platformNow } from '../lib/platform-now.js'
 //
 // The iPhone app opens the video in YouTube instead: its page origin is capacitor://localhost,
 // which can't send a referrer at all.
-export default function YouTubeVideo({ videoId, compact, mini, label, creator, seconds, focus, cue }) {
-  const [playing, setPlaying] = useState(false)
+export default function YouTubeVideo({ videoId, compact, mini, label, creator, seconds, focus, cue, autoPlay = false }) {
+  // ExerciseVideos keys this player by clip. Only an explicit Next tap starts
+  // it on mount, so closing the player survives later set edits and re-renders.
+  const [playing, setPlaying] = useState(autoPlay)
   useEffect(() => {
     if (!playing) return
     const stop = () => { if (document.hidden) setPlaying(false) }
@@ -22,8 +25,7 @@ export default function YouTubeVideo({ videoId, compact, mini, label, creator, s
   const inline = platformNow() !== 'ios'
   const open = e => {
     e.stopPropagation()
-    const path = seconds ? 'shorts/' : 'watch?v='
-    window.open('https://www.youtube.com/' + path + videoId, '_blank', 'noopener,noreferrer')
+    openYouTubeVideo(videoId, seconds)
   }
   return <div className={'youtube-video' + (compact ? ' compact' : '') + (seconds ? ' is-short' : '')} data-swipe-ignore>
     {playing ? <>
