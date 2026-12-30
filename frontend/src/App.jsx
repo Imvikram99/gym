@@ -376,6 +376,20 @@ function Shell() {
   const noTabs = inWorkout || loc.pathname === '/coach' || needsMobileOnboarding || permSteps
 
   const authed = user || isGuest
+  // Change or clear the active notification profile even when Nutrition is closed.
+  const healthOwner = user?.id != null ? String(user.id) : isGuest ? 'guest' : ''
+  useEffect(() => {
+    if (!ready || !MOBILE || globalThis.Capacitor?.getPlatform?.() !== 'android') return
+    let closed = false
+    const refresh = () => {
+      if (!document.hidden || !healthOwner) import('./lib/daily-health.js').then(m => {
+        if (!closed) return m.syncHealth(healthOwner)
+      }).catch(() => {})
+    }
+    refresh()
+    document.addEventListener('visibilitychange', refresh)
+    return () => { closed = true; document.removeEventListener('visibilitychange', refresh) }
+  }, [ready, healthOwner])
   // The first setup is through (sign-in or "Use on this device", and the phone's permission
   // steps): "Want a 1-minute tour?" once, on a profile with nothing logged yet, or "Finish the
   // tour?" once after one was closed halfway (lib/tour.js). In the first idle moment after the
@@ -412,7 +426,7 @@ function Shell() {
       <Route path="/plan/prog/:id" element={<ProgrammeEdit />} />
       <Route path="/workout" element={<Workout />} />
       <Route path="/stats" element={<Stats />} />
-      <Route path="/nutrition" element={<Nutrition key={user?.id ?? 'guest'} owner={user?.id ?? 'guest'} />} />
+      <Route path="/nutrition" element={<Nutrition key={healthOwner} owner={healthOwner} openAlerts={l.search === '?notifications'} />} />
       <Route path="/history" element={<History />} />
       <Route path="/library" element={<Library />} />
       <Route path="/muscles" element={<Muscles />} />

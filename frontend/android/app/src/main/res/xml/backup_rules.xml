@@ -16,4 +16,5 @@
     <exclude domain="file" path="opengym-health.next.json" />
     <exclude domain="sharedpref" path="opengym_gym_reminder.xml" />
     <exclude domain="sharedpref" path="gym_pedometer.xml" />
+    <exclude domain="sharedpref" path="gym_daily_health.xml" />
 </full-backup-content>

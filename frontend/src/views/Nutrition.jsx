@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
+import { AlertSettings, MedicineRow, useDailyHealth } from './DailyHealth.jsx'
 import { byId, foods, labels, loadDiary, localDay, mealNow, meals, reference, sumDay, units } from '../lib/food-log.js'
 import './Nutrition.css'
 
@@ -240,13 +241,15 @@ function Log({ rows, edit, browse }) {
   })
 }
 
-export default function Nutrition({ owner = 'guest' }) {
+export default function Nutrition({ owner = 'guest', openAlerts = false }) {
   const key = 'gym_food_diary_v1_' + owner
   const [diary, setDiary] = useState(() => loadDiary(key))
   const [today, setToday] = useState(localDay)
   const [past, setPast] = useState(null)
   const [showLog, setShowLog] = useState(false)
-  const [dialog, setDialog] = useState(null)
+  const [dialog, setDialog] = useState(openAlerts ? { alerts: true } : null)
+  const health = useDailyHealth(owner, diary, today)
+  const editAlerts = () => { setUndo(null); setDialog({ alerts: true }) }
   const [undo, setUndo] = useState(null)
   const [warning, setWarning] = useState('')
   const day = past || today
@@ -288,7 +291,11 @@ export default function Nutrition({ owner = 'guest' }) {
   const label = dateOf(day).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', ...(day === today ? {} : { year: 'numeric' }) })
   return <div className="nd">
     <header className="nd-row">
-      <h1>Nutrition</h1>
+      <div className="nd-heading"><h1>Nutrition</h1>
+        <button className="nd-bell" onClick={editAlerts} aria-label="Daily notifications" disabled={!health.state}>
+          <Icon name="bell" /><span>Notifications</span>
+        </button>
+      </div>
       <div className="nd-date">
         <button aria-label="Previous day" onClick={() => go(localDay(dateOf(day), -1))}><Icon name="chevronLeft" /></button>
         <label>{day === today ? 'Today, ' : ''}{label}
@@ -300,9 +307,13 @@ export default function Nutrition({ owner = 'guest' }) {
     </header>
     {past && <button className="nd-today" onClick={() => go(today)}>Return to today</button>}
     {(warning || diary.unavailable) && <p role="alert">{warning || 'Could not open saved data. This session is temporary.'}</p>}
+    {health.error && !dialog && <p role="alert">{health.error}</p>}
+    {health.state?.allowed === false && (health.state.keep || health.state.name) &&
+      <button className="nd-settings-link" onClick={health.settings}>Android notifications are off. Open settings</button>}
     <div className="nd-columns">
       <Summary total={sumDay(rows)} diary={diary} edit={() => setDialog({ targets: true })}>
         <Water amounts={diary.water[day] || []} goal={diary.custom.water} add={addWater} open={() => setDialog({ water: true, day })} />
+        {day === today && <MedicineRow health={health} edit={editAlerts} />}
       </Summary>
       <div className="nd-main">
         <div className="nd-tabs">
@@ -319,6 +330,9 @@ export default function Nutrition({ owner = 'guest' }) {
       <button onClick={() => update(undo.before, null, undo.date, undo.field)}>Undo</button>
     </div>}
     {dialog?.targets && <Targets diary={diary} close={() => setDialog(null)} save={settings => persist({ ...diary, ...settings })} />}
+    {dialog?.alerts && health.state && <Sheet title="Daily notifications" close={() => setDialog(null)}>
+      <AlertSettings health={health} owner={owner} diary={diary} today={today} close={() => setDialog(null)} />
+    </Sheet>}
     {dialog?.water && <WaterLog amounts={diary.water[dialog.day] || []} close={() => setDialog(null)}
       add={ml => addWater(ml, dialog.day)}
       remove={index => update(diary.water[dialog.day].filter((_, i) => i !== index), 'Water entry removed', dialog.day, 'water')} />}

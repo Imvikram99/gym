@@ -940,6 +940,10 @@ export default function Settings({ page = null, find = null, via = null, entryKe
 
     reminders: () => <>
       <NotificationsCard S={S} update={update} toast={toast} />
+      <Section title="Daily health">
+        <Row icon="bell" iconTint="var(--green)" title={t('Notifications')} subtitle="Daily protein, water and medication"
+          accessory="chevron" onClick={() => nav('/nutrition?notifications')} />
+      </Section>
       {MOBILE && gymReminder && <Section footer={t('A nudge when you walk into your gym.')}>
         <Row icon="mapPin" iconTint="var(--green)" title={t('Gym reminder')} value={gymOn ? t('On') : t('Off')} accessory="chevron" onClick={() => nav('/settings/gym')} />
       </Section>}

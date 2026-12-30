@@ -33,11 +33,11 @@ describe('Android backup rules', () => {
     // health file (with its next copy, #1694) and phone step data.
     const transfer = modern.match(/<device-transfer>([\s\S]*?)<\/device-transfer>/)?.[1] || ''
     expect(transfer).not.toMatch(EXCLUDE)
-    expect(transfer.match(/<exclude/g)).toHaveLength(5)
+    expect(transfer.match(/<exclude/g)).toHaveLength(6)
   })
 
-  it('keeps the hardware step baseline and history off backups and device transfers', () => {
-    const steps = /<exclude\s+domain="sharedpref"\s+path="gym_pedometer\.xml"\s*\/>/
+  it.each(['gym_pedometer', 'gym_daily_health'])('keeps %s off backups and device transfers', name => {
+    const steps = new RegExp('<exclude domain="sharedpref" path="' + name + '[.]xml" />')
     expect(legacy).toMatch(steps)
     for (const tag of ['cloud-backup', 'device-transfer']) {
       expect(modern.split('<' + tag + '>')[1].split('</' + tag + '>')[0]).toMatch(steps)

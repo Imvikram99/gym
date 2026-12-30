@@ -1,6 +1,14 @@
-# Nutrition tab · browser preview
+# Nutrition and daily notifications
 
-The first goal is to log a familiar meal without typing a recipe. The next is to see how that meal changed the day's intake. This preview adds a local diary to Gym PPL. Android packaging is deferred until the preview has been reviewed.
+The local diary tracks meals and plain water by date. In the Android app, the step notification includes today's protein and water. The browser preview can demonstrate the reminder interaction inside the page.
+
+## Daily notifications
+
+Open the bell beside **Nutrition**, or go to **Settings → Reminders → Daily health → Notifications**. Set personal protein and water goals in **Targets**. The Android option to show progress when steps are off uses a separate notification when the step counter is paused or unavailable.
+
+Save a name to enable a single daily medication reminder. Use **Mark taken** after taking it. A green confirmation replaces the reminder briefly. Open the bell to see today's status or undo an accidental completion. Changing the name starts a new reminder. Clearing the name removes it. No medicine is selected automatically.
+
+The reminder returns on the next local calendar day. Android can defer the midnight update during battery restrictions or after a force-stop. Reopening the app refreshes it. It is a daily checklist without a guaranteed alarm time. Android notification permission is required. The medication notification requests secret lock-screen visibility. The app stores the reminder locally for the active profile and omits its native preferences from cloud backup and transfer.
 
 ## Try it in a minute
 

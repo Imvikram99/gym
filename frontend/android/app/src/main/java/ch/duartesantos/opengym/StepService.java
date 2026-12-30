@@ -99,6 +99,7 @@ public class StepService extends Service implements SensorEventListener {
         prefs(c).edit().putBoolean("enabled", false).putString("problem", problem)
                 .remove("raw").remove("timestamp").apply();
         c.stopService(new Intent(c, StepService.class));
+        DailyNotifications.refresh(c);
         PedometerPlugin.changed();
     }
 
@@ -150,6 +151,7 @@ public class StepService extends Service implements SensorEventListener {
             else registerReceiver(clock, times);
             registered = true;
             active = this;
+            DailyNotifications.refresh(this);
             PedometerPlugin.changed();
             return START_STICKY;
         } catch (RuntimeException e) {
@@ -209,10 +211,13 @@ public class StepService extends Service implements SensorEventListener {
         PendingIntent open = PendingIntent.getActivity(this, ID, new Intent(this, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), flags);
         PendingIntent pause = PendingIntent.getService(this, ID, new Intent(this, StepService.class).setAction(PAUSE), flags);
+        String daily = DailyNotifications.progress(this);
+        String details = getString(R.string.steps_progress, goal);
         return new NotificationCompat.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_steps).setContentIntent(open)
                 .setContentTitle(getString(R.string.steps_today, count))
-                .setContentText(getString(R.string.steps_progress, goal))
+                .setContentText(daily.isEmpty() ? details : daily)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(daily.isEmpty() ? details : daily + "\n" + details))
                 .setProgress(goal, (int)Math.min(count, goal), false)
                 .setPriority(NotificationCompat.PRIORITY_LOW).setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
@@ -232,6 +237,7 @@ public class StepService extends Service implements SensorEventListener {
     @Override public void onDestroy() {
         if (active == this) save();
         detach();
+        DailyNotifications.refresh(this);
         PedometerPlugin.changed();
         super.onDestroy();
     }

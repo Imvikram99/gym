@@ -173,3 +173,34 @@ body:has(.nd-sheet[open]) { overflow: hidden; }
   .nd-caption { padding: 8px; }
   .nd-caption small { font-size: .7rem; }
 }
+.nd-heading, .nd-medicine { display: flex; align-items: center; gap: 10px; }
+.nd .nd-bell { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding-inline: 12px; color: var(--ink); font-weight: 590; font-size: .85rem; }
+.nd-medicine { background: var(--surface); border: 1px solid var(--line); padding: 10px 12px; border-radius: 16px; margin-top: 10px; }
+.nd-medicine > .icn { color: var(--orange-ink, var(--orange)); }
+.nd-medicine > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.nd-medicine small { display: block; font-size: .75rem; }
+.nd-medicine button { background: var(--wash); border-radius: 12px; color: var(--ink); font-size: .82rem; font-weight: 620; padding-inline: 10px; }
+.nd-medicine .nd-edit-med { background: transparent; padding-inline: 5px; color: var(--label-2); }
+.nd-taken { background: #d5f8dd; border-color: #69c888; color: #095232; }
+.nd-taken > .icn, .nd-taken small, .nd-taken .nd-edit-med { color: #095232; }
+.nd-preview-line { background: var(--pine); border-radius: 15px; display: grid; gap: 6px; padding: 16px; color: #fff; margin-top: 10px; }
+.nd-preview-line span { font-size: .88rem; color: #d5f8dd; }
+.nd-sheet .nd-keep { display: flex; align-items: center; gap: 10px; }
+.nd-keep input { width: 20px; height: 20px; min-height: 20px; padding: 0; margin: 0; accent-color: #146548; }
+.nd-settings-link { color: var(--ink); text-decoration: underline; }
+@media (max-width: 650px) {
+  .nd .nd-bell { width: 39px; min-height: 39px; padding: 0; border-radius: 50%; }
+  .nd-bell span { display: none; }
+  .nd-heading { gap: 7px; }
+  .nd-medicine { padding: 6px 8px; gap: 6px; }
+  .nd-medicine button { padding-inline: 8px; }
+}
+@media (max-width: 359px) {
+  .nd header { gap: 2px; justify-content: space-between; }
+  .nd-heading { gap: 4px; }
+  .nd .nd-bell { width: 32px; min-height: 34px; }
+  .nd h1 { font-size: 1.22rem; }
+  .nd-date label { min-width: 83px; font-size: .75rem; }
+  .nd-date button { width: 29px; }
+  .nd-medicine > .icn { display: none; }
+}
