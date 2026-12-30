@@ -2,6 +2,10 @@
 
 This personal workout tracker starts from [openGym 1.4.7](https://github.com/DuarteSantos8/openGym/tree/1160bc003c7f568482331a089dcba18e6a472036) by Duarte Santos and contributors. The imported app already supports guest workouts, routines, set logging, rest timers, exercise demonstrations and history. Choose a training plan on Home to change the dashboard and schedule.
 
+## Nutrition · browser preview
+
+Open **Nutrition** to log foods against a daily energy goal and compare seven nutrients with Indian adult reference values. Use **+** for one serving or tap a picture to adjust the amount and meal. See the [preview plan, portion guide and research sources](docs/NUTRITION.md). The diary stays in this browser.
+
 ## Android step counter
 
 On Home, choose **Steps today → Start** and grant physical activity and notification access. The first sensor reading sets the starting point. Carry the phone while walking. The ongoing **Daily steps** notification shows progress even with the screen off. Tap **Pause** there or on Home to stop counting. Use **Resume** on Home to start again without including steps taken during the break.

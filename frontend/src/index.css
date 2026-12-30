@@ -773,6 +773,9 @@ h4.sec{
    fades it as one shape — and it does that for every icon, not just this one. */
 #tabbar button .icn{font-size:1.5625rem;--icon-stroke:1.65;color:var(--label)}
 #tabbar button.on{color:var(--acc-ink)}
+@media (max-width: 365px) {
+  #tabbar button { font-size: .625rem; min-width: 0; }
+}
 #tabbar button.on .icn{--icon-stroke:2;color:inherit;opacity:1}
 /* A connection problem while the banner is switched off (Settings → Show connection status):
    a dot on the Home tab and on the Settings gear. */

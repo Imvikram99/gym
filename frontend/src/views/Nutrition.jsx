@@ -1,0 +1,278 @@
+import { useEffect, useRef, useState } from 'react'
+import Icon from '../components/Icon.jsx'
+import { byId, foods, labels, loadDiary, localDay, mealNow, meals, reference, sumDay, units } from '../lib/food-log.js'
+import './Nutrition.css'
+
+const fmt = value => value.toLocaleString('en-IN', { maximumFractionDigits: 1 })
+const kcal = value => Math.round(value).toLocaleString('en-IN')
+const pct = (v, goal) => Math.round(v / goal * 100)
+const portion = (food, qty = 1) => fmt(qty) + ' ' + food.unit + (qty > 1 ? 's' : '')
+const dateOf = day => new Date(day + 'T12:00:00')
+
+function Photo({ food }) {
+  return <span aria-hidden="true" className="nd-photo" style={{
+    backgroundPosition: (food.tile % 4) * 100 / 3 + '% ' + Math.floor(food.tile / 4) * 50 + '%',
+  }} />
+}
+
+function Sheet({ title, close, children }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const dialog = ref.current
+    dialog.showModal()
+    return () => dialog.close()
+  }, [])
+  return <dialog className="nd-sheet" ref={ref} aria-labelledby="nd-title" onCancel={close}
+    onClick={e => { if (e.target === ref.current) close() }}>
+    <div className="nd-inner">
+      <div className="nd-row"><h2 id="nd-title">{title}</h2>
+        <button className="nd-icon" aria-label="Close" onClick={close}><Icon name="xmark" /></button>
+      </div>
+      {children}
+    </div>
+  </dialog>
+}
+
+function Targets({ diary, save, close }) {
+  const [group, setGroup] = useState(diary.group)
+  const [activity, setActivity] = useState(diary.activity)
+  const [custom, setCustom] = useState(diary.custom)
+  const ref = reference(group, activity)
+  return <Sheet title="Daily targets" close={close}>
+    <form onSubmit={e => {
+      e.preventDefault()
+      save({ group, activity, custom: Object.fromEntries(Object.entries(custom)
+        .filter(([, n]) => n !== '').map(([k, n]) => [k, Number(n)])) })
+    }}>
+      <p>Choose an ICMR–NIN reference for healthy adults. These general values exclude pregnancy and breastfeeding.</p>
+      <label>Reference group<select value={group} onChange={e => setGroup(e.target.value)}>
+        <option value="men">Adult men · 65 kg reference</option>
+        <option value="women">Adult women · 55 kg reference</option>
+      </select></label>
+      <label>Daily activity<select value={activity} onChange={e => setActivity(e.target.value)}>
+        {['Sedentary', 'Moderate', 'Heavy'].map(a => <option key={a}>{a}</option>)}
+      </select></label>
+      <div className="nd-pair">
+        {['kcal', 'protein'].map(k => <label key={k}>{k === 'kcal' ? 'Energy (kcal)' : 'Protein (g)'}
+          <input type="number" min="1" max={k === 'kcal' ? 20000 : 1000} step={k === 'kcal' ? 1 : 0.1}
+            placeholder={String(ref[k])} value={custom[k] ?? ''} onChange={e => setCustom({ ...custom, [k]: e.target.value })} />
+        </label>)}
+      </div>
+      <p>Leave the fields blank to use the reference values. Custom goals apply across dates. The RDA table always uses the selected reference group.</p>
+      <button type="submit" className="nd-primary">Save targets</button>
+    </form>
+  </Sheet>
+}
+
+function Portion({ entry, editing, save, remove, close }) {
+  const food = byId[entry.id]
+  const [grams, setGrams] = useState(!!entry.weighed)
+  const [value, setValue] = useState(grams ? Math.round(entry.qty * food.grams) : entry.qty)
+  const [meal, setMeal] = useState(entry.meal)
+  const qty = Number(value) / (grams ? food.grams : 1)
+  const valid = Number.isFinite(qty) && qty <= 50 && (grams
+    ? Number.isInteger(Number(value)) && qty > 0 : qty >= 0.01)
+  const nutrients = sumDay([{ id: food.id, qty: valid ? qty : 0 }])
+  const step = grams ? 25 : 0.5
+  function switchUnit(next) {
+    if (next === grams) return
+    setValue(next ? Math.max(1, Math.round(qty * food.grams)) : Math.max(0.01, +qty.toFixed(2)))
+    setGrams(next)
+  }
+  return <Sheet title={food.name} close={close}>
+    <div className="nd-dish"><Photo food={food} />
+      <div><strong>{kcal(nutrients.kcal)} kcal</strong>
+        <p>{fmt(nutrients.protein)} g protein · {fmt(nutrients.carbs)} g carbs · {fmt(nutrients.fat)} g fat</p>
+      </div>
+    </div>
+    <form onSubmit={e => { e.preventDefault(); if (valid) save({ id: food.id, qty, meal, weighed: grams }) }}>
+      <div className="nd-row"><b>Portion</b>
+        {food.grams && <div className="nd-toggle">
+          <button type="button" aria-pressed={!grams} onClick={() => switchUnit(false)}>Servings</button>
+          <button type="button" aria-pressed={grams} onClick={() => switchUnit(true)}>Grams</button>
+        </div>}
+      </div>
+      <div className="nd-step">
+        <button type="button" aria-label="Decrease portion" onClick={() => setValue(Math.max(step, +value - step))} disabled={+value <= step}><Icon name="minus" /></button>
+        <input aria-label={grams ? 'Grams' : 'Servings'} type="number" inputMode={grams ? 'numeric' : 'decimal'}
+          min={grams ? 1 : 0.01} max={grams ? 50 * food.grams : 50} step={grams ? 1 : 'any'}
+          value={value} onChange={e => setValue(e.target.value)} required />
+        <button type="button" aria-label="Increase portion" onClick={() => setValue(+((+value || 0) + step).toFixed(2))}><Icon name="plus" /></button>
+      </div>
+      <p className="nd-center">{portion(food)}{food.grams ? ' ≈ ' + food.grams + ' g' : ' · hard boiled'}{food.id === 'BFP241' && ' · with coconut'}</p>
+      <label>Meal<select value={meal} onChange={e => setMeal(e.target.value)}>
+        {meals.map(item => <option key={item}>{item}</option>)}
+      </select></label>
+      <button type="submit" disabled={!valid} className="nd-primary">{editing ? 'Save changes' : 'Add to ' + meal.toLowerCase()}</button>
+      {editing && <button type="button" className="nd-remove" onClick={remove}><Icon name="trash" />Remove entry</button>}
+    </form>
+  </Sheet>
+}
+
+function Summary({ total, diary, edit }) {
+  const ref = reference(diary.group, diary.activity)
+  const goal = { ...ref, ...diary.custom }
+  const diff = Math.round(goal.kcal - total.kcal)
+  return <aside>
+    <section className="nd-summary">
+      <div className="nd-row"><h2>Daily energy</h2>
+        <button onClick={edit}><Icon name="target" />Targets</button>
+      </div>
+      <div className="nd-energy">
+        <div className="nd-ring" style={{ '--fill': Math.min(100, total.kcal / goal.kcal * 100) + '%' }}>
+          <div><strong>{kcal(total.kcal)}</strong><span>kcal eaten</span></div>
+        </div>
+        <div><strong>{kcal(Math.abs(diff))}</strong>
+          <span>{diff < 0 ? 'kcal over goal' : 'kcal remaining'}</span>
+          <small>Goal · {kcal(goal.kcal)} kcal</small>
+        </div>
+      </div>
+      <div className="nd-macros">
+        {['protein', 'carbs', 'fat'].map((key, i) => <div key={key}>
+          <span><i />{['Protein', 'Carbs', 'Fat'][i]}</span>
+          <b>{fmt(total[key])} g</b>
+        </div>)}
+      </div>
+      <div className="nd-protein"><span>Protein goal · {fmt(goal.protein)} g</span><b>{pct(total.protein, goal.protein)}%</b></div>
+      <div className="nd-track"><i style={{ width: Math.min(100, total.protein / goal.protein * 100) + '%' }} /></div>
+    </section>
+    <details className="nd-rda" open={typeof window !== 'undefined' && window.innerWidth >= 1000}>
+      <summary><div><h2>Daily RDA</h2><small>Adult {diary.group} · {diary.activity} · ICMR–NIN</small></div><Icon name="chevronDown" /></summary>
+      {Object.entries(labels).map(([key, label]) => <div key={key} className="nd-nutrient">
+        <div className="nd-row"><b>{label}</b><span>{fmt(total[key])} / {fmt(ref[key])} {units(key)}</span>
+          <strong>{pct(total[key], ref[key])}%</strong></div>
+        <div className="nd-track"><i style={{ width: Math.min(100, total[key] / ref[key] * 100) + '%' }} /></div>
+      </div>)}
+      <p>RDA means recommended dietary allowance. These are general daily references. Energy is an estimate. A single day below 100% does not indicate a deficiency.</p>
+      <p><a href="https://www.fssai.gov.in/upload/advisories/2021/08/6109077a384adDirection_RDA_02_08_2021.pdf#page=2" target="_blank" rel="noreferrer">Nutrient tables</a> · <a href="https://www.nin.res.in/rdabook/brief_note.pdf#page=4" target="_blank" rel="noreferrer">Energy references</a></p>
+    </details>
+  </aside>
+}
+
+function Library({ open, add }) {
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState('All')
+  const list = foods.filter(f => (filter === 'All' || f.veg === (filter === 'Veg'))
+    && (f.name + ' ' + f.keywords).toLowerCase().includes(query.trim().toLowerCase()))
+  return <>
+    <div className="nd-tools">
+      <div className="nd-search"><Icon name="magnifier" /><input type="search" placeholder="Search foods" aria-label="Search foods"
+        value={query} onChange={e => setQuery(e.target.value)} /></div>
+      <div className="nd-toggle">{['All', 'Veg', 'Non-veg'].map(f => <button key={f} aria-pressed={f === filter} onClick={() => setFilter(f)}>{f}</button>)}</div>
+    </div>
+    <div className="nd-grid">
+      {list.map(food => <article key={food.id}>
+        <button className="nd-food" aria-label={'Choose portion for ' + food.name} onClick={() => open(food)}>
+          <Photo food={food} />
+          <span className="nd-caption"><b>{food.name}</b>
+            <small>{food.unit === 'portion' || food.unit === 'serving' ? food.grams + ' g' : portion(food)} · {kcal(food.values.kcal)} kcal</small>
+          </span>
+        </button>
+        <button className="nd-add" aria-label={'Quick add ' + food.name} onClick={() => add(food)}><Icon name="plus" /></button>
+      </article>)}
+    </div>
+    {!list.length && <div className="nd-empty"><b>No matching foods</b><button onClick={() => { setQuery(''); setFilter('All') }}>Show all foods</button></div>}
+    <p>Tap a dish to adjust the portion or + to log one serving. Estimates use the <a href="https://www.anuvaad.org.in/indian-nutrient-databank/" target="_blank" rel="noreferrer">Indian Nutrient Databank</a>. Oil, recipes and bowl sizes vary.</p>
+  </>
+}
+
+function Log({ rows, edit, browse }) {
+  if (!rows.length) return <div className="nd-empty"><Icon name="apple" size={42} /><b>No food logged for this day</b>
+    <button onClick={browse}>Choose a food</button></div>
+  return meals.map(meal => {
+    const group = rows.map((row, index) => ({ ...row, index })).filter(row => row.meal === meal)
+    if (!group.length) return null
+    return <section className="nd-meal" key={meal}>
+      <div className="nd-row"><h2>{meal}</h2><b>{kcal(sumDay(group).kcal)} kcal</b></div>
+      {group.map(({ id, qty, index, weighed }) => <button key={index} onClick={() => edit(index)}>
+        <Photo food={byId[id]} />
+        <span><b>{byId[id].name}</b><small>{weighed ? Math.round(qty * byId[id].grams) + ' g' : portion(byId[id], qty)} · {kcal(qty * byId[id].values.kcal)} kcal</small></span>
+        <Icon name="pencil" />
+      </button>)}
+    </section>
+  })
+}
+
+export default function Nutrition({ owner = 'guest' }) {
+  const key = 'gym_food_diary_v1_' + owner
+  const [diary, setDiary] = useState(() => loadDiary(key))
+  const [today, setToday] = useState(localDay)
+  const [past, setPast] = useState(null)
+  const [showLog, setShowLog] = useState(false)
+  const [dialog, setDialog] = useState(null)
+  const [undo, setUndo] = useState(null)
+  const [warning, setWarning] = useState('')
+  const day = past || today
+  const rows = diary.days[day] || []
+  useEffect(() => {
+    const refresh = () => setToday(localDay())
+    const timer = setInterval(refresh, 30000)
+    window.addEventListener('focus', refresh)
+    return () => { clearInterval(timer); window.removeEventListener('focus', refresh) }
+  }, [])
+  useEffect(() => {
+    if (!undo) return
+    const timer = setTimeout(() => setUndo(null), 4800)
+    return () => clearTimeout(timer)
+  }, [undo])
+  function persist(data) {
+    setDiary(data)
+    setDialog(null)
+    try {
+      if (data.unavailable) throw new Error()
+      localStorage.setItem(key, JSON.stringify(data))
+      setWarning('')
+    } catch { setWarning('Storage unavailable. Changes will be lost when you leave this tab.') }
+  }
+  function update(next, message, date = day) {
+    setUndo(message ? { message, before: diary.days[date] || [], date } : null)
+    persist({ ...diary, days: { ...diary.days, [date]: next } })
+  }
+  function add(row, date = day) {
+    update([...(diary.days[date] || []), row], byId[row.id].name + ' added to ' + row.meal.toLowerCase(), date)
+  }
+  function go(date) {
+    setPast(date === today ? null : date)
+    setUndo(null)
+  }
+  const label = dateOf(day).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', ...(day === today ? {} : { year: 'numeric' }) })
+  return <div className="nd">
+    <header className="nd-row">
+      <h1>Nutrition</h1>
+      <div className="nd-date">
+        <button aria-label="Previous day" onClick={() => go(localDay(dateOf(day), -1))}><Icon name="chevronLeft" /></button>
+        <label>{day === today ? 'Today, ' : ''}{label}
+          <input type="date" aria-label="Log date" max={today} value={day}
+            onChange={e => { if (e.target.value && e.target.value <= today) go(e.target.value) }} />
+        </label>
+        <button aria-label="Next day" disabled={day >= today} onClick={() => go(localDay(dateOf(day), 1))}><Icon name="chevronRight" /></button>
+      </div>
+    </header>
+    {past && <button className="nd-today" onClick={() => go(today)}>Return to today</button>}
+    {(warning || diary.unavailable) && <p role="alert">{warning || 'Could not open saved data. This session is temporary.'}</p>}
+    <div className="nd-columns">
+      <Summary total={sumDay(rows)} diary={diary} edit={() => setDialog({ targets: true })} />
+      <div className="nd-main">
+        <div className="nd-tabs">
+          <button aria-pressed={!showLog} onClick={() => setShowLog(false)}><Icon name="grid" />Add food</button>
+          <button aria-pressed={showLog} onClick={() => setShowLog(true)}><Icon name="list" />Food log <span>{rows.length}</span></button>
+        </div>
+        {showLog ? <Log rows={rows} edit={index => setDialog({ index, entry: rows[index], day })} browse={() => setShowLog(false)} />
+          : <Library open={food => setDialog({ entry: { id: food.id, qty: 1, meal: mealNow() }, day })}
+              add={food => add({ id: food.id, qty: 1, meal: mealNow() })} />}
+        <p>Saved on this device only. Separate from openNutrition.</p>
+      </div>
+    </div>
+    {undo && <div className="nd-toast" role="status">{undo.message}
+      <button onClick={() => update(undo.before, null, undo.date)}>Undo</button>
+    </div>}
+    {dialog?.targets && <Targets diary={diary} close={() => setDialog(null)} save={settings => persist({ ...diary, ...settings })} />}
+    {dialog?.entry && <Portion entry={dialog.entry} editing={dialog.index != null} close={() => setDialog(null)}
+      remove={() => update(diary.days[dialog.day].filter((_, i) => i !== dialog.index), 'Entry removed', dialog.day)}
+      save={row => {
+        const original = diary.days[dialog.day] || []
+        if (dialog.index == null) add(row, dialog.day)
+        else update(original.map((r, i) => i === dialog.index ? row : r), 'Entry updated', dialog.day)
+      }} />}
+  </div>
+}
