@@ -1,6 +1,6 @@
 # openGym · Training plans
 
-This personal workout tracker starts from [openGym 1.4.7](https://github.com/DuarteSantos8/openGym/tree/1160bc003c7f568482331a089dcba18e6a472036) by Duarte Santos and contributors. The imported app already supports guest workouts, routines, set logging, rest timers, exercise demonstrations and history. Choose a training plan on Home to change the dashboard and schedule.
+This personal workout tracker starts from [openGym 1.4.7](https://github.com/DuarteSantos8/openGym/tree/1160bc003c7f568482331a089dcba18e6a472036) by Duarte Santos and contributors. The imported app already supports guest workouts, routines, set logging, rest timers, exercise demonstrations and history. Choose a preset on **Home** or **Plan** to fill the weekly schedule automatically. Tap any weekday to change it. Original openGym and Custom plan keep their own schedules. If a preset has no assignments, use **Restore weekly schedule** to put its routines back on their usual days.
 
 ## Nutrition and daily notifications
 

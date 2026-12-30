@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { currentPlan, switchTrainingPlan, trainingPlans } from '../lib/training-plans.js'
+import { currentPlan, needsPresetWeek, switchTrainingPlan, trainingPlans } from '../lib/training-plans.js'
 import { DAYN, exCount, weekOrder, weekStartOf } from '../lib/format.ts'
 import { t, exerciseNameFor } from '../lib/i18n.js'
 import { EXIDX } from '../lib/exercises.ts'
@@ -12,12 +12,12 @@ import MiniBodyMap from './MiniBodyMap.jsx'
 import Icon from './Icon.jsx'
 import './TrainingPlan.css'
 
-export function TrainingPlanPicker({ S, onChange }) {
+export function TrainingPlanPicker({ S, onChange, inPlan = false }) {
   const current = currentPlan(S)
   const update = useStore(s => s.update)
   const [expanded, setExpanded] = useState(false)
-  if (S.active) return null
-  if (S.trainingPlan === 'original' && !expanded) {
+  if (S.active) return inPlan ? <p className="small muted">{current.name} · Finish your workout to switch plans.</p> : null
+  if (!inPlan && S.trainingPlan === 'original' && S.routines.length && !expanded) {
     return <button className="training-reopen" onClick={() => setExpanded(true)}>
       <Icon name="swap" /> Change training plan
     </button>
@@ -37,8 +37,15 @@ export function TrainingPlanPicker({ S, onChange }) {
       </label>
     ))}
     <div className="training-notes small" aria-live="polite">
-      <p><b>Benefit</b> {current.benefit}</p>
-      <p><b>Trade-off</b> {current.tradeoff}</p>
+      {inPlan
+        ? <p>Choose a preset to fill your week automatically. Tap a day to customize it.</p>
+        : <>
+          <p><b>Benefit</b> {current.benefit}</p>
+          <p><b>Trade-off</b> {current.tradeoff}</p>
+        </>}
+      {needsPresetWeek(S, current) && <button className="training-edit" onClick={() => select(current.id)}>
+        Restore weekly schedule
+      </button>}
       {expanded && current.id === 'original' &&
         <button className="training-edit" onClick={() => setExpanded(false)}>Close</button>}
     </div>

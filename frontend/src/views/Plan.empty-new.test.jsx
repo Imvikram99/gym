@@ -37,6 +37,31 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove() })
 
 describe('Plan with no routines', () => {
+  it('fills the week directly from the preset picker and keeps the original week separate', () => {
+    const render = () => act(() => root.render(<Plan />))
+    const select = id => {
+      act(() => host.querySelector('input[value="' + id + '"]').click())
+      render()
+    }
+    const days = () => [1, 2, 3, 4, 5, 6, 0].map(day =>
+      host.querySelector('.plan-day[data-day="' + day + '"] .tt')?.textContent)
+    render()
+    expect(host.querySelector('.plan-week')).toBeNull()
+    select('ppl')
+    expect(days()).toEqual(['Push A', 'Pull A', 'Legs A', 'Push B', 'Pull B', 'Legs B', 'Rest day'])
+    select('arnold')
+    expect(days()).toEqual(['Chest & back', 'Shoulders & arms', 'Legs & calves',
+      'Chest & back', 'Shoulders & arms', 'Legs & calves', 'Rest day'])
+    select('ronnie')
+    expect(days()).toEqual(['Back & biceps', 'Chest & triceps', 'Legs', 'Shoulders',
+      'Back & biceps', 'Chest & triceps', 'Rest day'])
+    select('modern')
+    expect(days()).toEqual(['Push A', 'Pull A', 'Rest day', 'Push B', 'Pull B', 'Rest day', 'Rest day'])
+    select('original')
+    expect(host.querySelector('.plan-empty')).toBeTruthy()
+    expect(mocks.S.routines).toEqual([])
+  })
+
   it('offers New routine right in the empty state, and it opens the new routine\'s editor', () => {
     act(() => root.render(<Plan />))
     const empty = host.querySelector('.plan-empty')

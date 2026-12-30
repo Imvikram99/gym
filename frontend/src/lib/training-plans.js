@@ -70,13 +70,41 @@ function newSchedule(plan) {
 const fields = ['routines', 'week', 'weekApart', 'dayPlan', 'dayPlanIds', 'scheduleMode',
   'rotation', 'queue', 'programmes', 'programme']
 
+// Only repair a completely unassigned preset. A single scheduled session
+// already represents a custom week, and rotations manage their own days.
+export function needsPresetWeek(s, plan = currentPlan(s)) {
+  if (!plan.rows.length || s.scheduleMode === 'rotation' || s.queue || s.programme) return false
+  const routines = s.routines || []
+  const assigned = new Set(Object.values(s.week || {}).flat())
+  if (routines.some(r => assigned.has(r.id))) return false
+  return !routines.length || plan.rows.some(([name]) => routines.some(r => r.name === name))
+}
+
+function fillPresetWeek(s, plan) {
+  if (!needsPresetWeek(s, plan)) return
+  if (!s.routines?.length) {
+    const { routines, week } = newSchedule(plan)
+    s.routines = routines
+    s.week = week
+    return
+  }
+  // Reuse the edited routines and their IDs. Leave unrelated routines alone.
+  s.week = {}
+  for (const [name, , days] of plan.rows) {
+    const routine = s.routines.find(r => r.name === name)
+    if (routine) for (const day of days) s.week[day] = [routine.id]
+  }
+}
+
 export function switchTrainingPlan(s, id) {
   const current = currentPlan(s)
   const target = trainingPlans.find(p => p.id === id)
-  if (!target || id === current.id || s.active) return
+  if (!target || s.active) return
+  if (id === current.id) return fillPresetWeek(s, target)
 
   const saved = s.savedTrainingPlans || {}
   const next = saved[id] || newSchedule(target)
+  if (saved[id]) fillPresetWeek(next, target)
   const slot = { unit: s.unit || 'kg' }
   for (const key of fields) {
     if (key in s) slot[key] = s[key]

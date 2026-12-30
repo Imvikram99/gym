@@ -50,6 +50,27 @@ it('keeps edits per plan through a reload, and restores an existing rotation wit
   expect(s.dayPlan).toEqual({})
 })
 
+it('repairs an empty preset on selection and keeps edits when restoring a blank week', () => {
+  const s = { routines: [], week: {}, savedTrainingPlans: { ppl: { routines: [], week: {} } } }
+  switchTrainingPlan(s, 'ppl')
+  expect(s.routines).toHaveLength(6)
+  const original = structuredClone(s.week)
+  s.routines[0].ex[0].sets = 5
+  s.week = {}
+  switchTrainingPlan(s, 'arnold')
+  switchTrainingPlan(s, 'ppl')
+  expect(s.week).toEqual(original)
+  expect(s.routines[0].ex[0].sets).toBe(5)
+  s.week = { 0: original[1] }
+  switchTrainingPlan(s, 'arnold')
+  switchTrainingPlan(s, 'ppl')
+  expect(s.week).toEqual({ 0: original[1] })
+  s.week = {}
+  s.scheduleMode = 'rotation'
+  switchTrainingPlan(s, 'ppl')
+  expect(s.week).toEqual({})
+})
+
 it('protects a running session and converts a saved routine when units changed', () => {
   const s = { unit: 'kg', routines: [{ id: 'a', ex: [{ id: '0025', weight: 80 }] }], week: {}, active: { id: 'live' } }
   switchTrainingPlan(s, 'arnold')
