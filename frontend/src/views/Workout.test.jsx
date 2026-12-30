@@ -157,7 +157,8 @@ function workout(entries, cur = 0, overrides = {}) {
   const { active: activeOverrides = {}, ...stateOverrides } = overrides
   return {
     unit: 'kg', restSec: 90, sound: false, effort: 'none', gifSize: 'full',
-    workouts: [], exWeights: {}, routines: [],
+    // Exercise the optional plan line and progression controls in this suite.
+    workouts: [], exWeights: {}, routines: [], wc: { coaching: true },
     active: { id: 'active', name: 'Test workout', start: Date.now(), cur, entries, ...activeOverrides },
     ...stateOverrides,
   }

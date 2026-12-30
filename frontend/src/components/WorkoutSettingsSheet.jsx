@@ -61,6 +61,10 @@ export function WorkoutSettings({ close }) {
           options={[{ value: 'cards', label: t('Cards') }, { value: 'list', label: t('List') }, { value: 'compact', label: t('Compact') }]}
           value={layout} onChange={v => update(s => { s.workoutView = v; if (s.active) delete s.active.workoutView })} />
       </Row>
+      <Row icon="lightbulb" iconTint="var(--orange)" title={t('Routine tips')}>
+        <Switch aria-label={t('Routine tips')} checked={workoutControls(S).coaching}
+          onChange={v => update(s => { s.wc = { ...workoutControls(s), coaching: v } })} />
+      </Row>
       <Row icon="gauge" iconTint="var(--purple)" title={t('Effort per set')}>
         <Segmented className="seg-inline"
           options={[{ value: 'none', label: t('Off') }, { value: 'rir', label: t('RIR') }, { value: 'rpe', label: t('RPE') }]}

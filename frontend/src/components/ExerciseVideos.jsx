@@ -53,7 +53,7 @@ function AddVideo({ ex, notes, onAdded, close }) {
 
 // Keyed by exercise at both call sites. Only the selected player is mounted,
 // and the exercise index and set inputs always belong to the parent workout.
-export default function ExerciseVideos({ ex, notes, thumbnail, ...props }) {
+export default function ExerciseVideos({ ex, notes, thumbnail, showCoaching = true, ...props }) {
   const [selected, setSelected] = useState(null)
   const size = useStore(s => s.S.gifSize)
   const saved = useStore(s => s.S.exerciseVideos?.[ex.id])
@@ -67,7 +67,7 @@ export default function ExerciseVideos({ ex, notes, thumbnail, ...props }) {
   const index = Math.max(0, videos.findIndex(clip => clip.id === selected))
   const clip = videos[index]
   const shorts = videos.filter(video => video.kind)
-  const coaching = clip?.kind && liftCoaching(ex.id)
+  const coaching = showCoaching && clip?.kind && liftCoaching(ex.id)
   const add = () => useUI.getState().openSheet(close =>
     <AddVideo ex={ex} notes={notes} close={close} onAdded={setSelected} />)
   const remove = () => {

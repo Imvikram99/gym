@@ -688,6 +688,11 @@ export default function Settings({ page = null, find = null, via = null, entryKe
             options={[{ value: 'cards', label: t('Cards') }, { value: 'list', label: t('List') }, { value: 'compact', label: t('Compact') }, { value: 'focus', label: t('Focus') }]}
             value={layout} onChange={v => update(s => { s.workoutView = v })} />
         </Row>
+        <Row icon="lightbulb" iconTint="var(--orange)" title={t('Routine tips')}
+          subtitle="Routine instructions, exercise details and progression tips">
+          <Switch aria-label={t('Routine tips')} checked={workoutControls(S).coaching}
+            onChange={v => update(s => { s.wc = { ...workoutControls(s), coaching: v } })} />
+        </Row>
         {/* The saved side of the Layout menu's "Collapse completed exercises" (#241): on here, every
             session starts with it, and the menu still flips it for one session. Setting it here
             also drops a running session's own choice, so the switch does what it says right away. */}

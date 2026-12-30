@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Workout from './Workout.jsx'
+import { switchTrainingPlan } from '../lib/training-plans.js'
 import { DEF, useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 
@@ -15,8 +16,9 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const clone = v => JSON.parse(JSON.stringify(v))
 let root, container
 const entry = (id, rid) => ({ id, rid, target: { sets: 1, reps: 5, weight: 60 }, sets: [{ w: 60, r: 5, done: false }] })
-function mount({ entries, routines, editing = false, view = 'list' }) {
+function mount({ entries, routines, editing = false, view = 'list', coaching = true }) {
   const S = clone(DEF)
+  if (coaching) S.wc.coaching = true
   S.weighIn = false
   S.routines = routines
   S.active = { id: 's', d: '2026-12-08', start: Date.now() - 600_000, routineIds: routines.map(r => r.id), name: 'Push', bw: null, cur: 0, workoutView: view,
@@ -30,6 +32,29 @@ afterEach(() => { act(() => root.unmount()); container.remove(); useUI.getState(
 const cards = () => [...container.querySelectorAll('[data-routine-note]')]
 
 describe('the routine note in a workout (#1742)', () => {
+  it.each(['cards', 'list', 'compact', 'focus'])('keeps Legs A coaching out of the default %s workout', view => {
+    const s = { routines: [], week: {} }
+    switchTrainingPlan(s, 'ppl')
+    const legs = s.routines.find(r => r.name === 'Legs A')
+    const squat = { ...entry('0043', legs.id), target: legs.ex[0] }
+    mount({ routines: [legs], entries: [squat], view, coaching: false })
+    expect(container.textContent).not.toContain('Warm up with lighter sets')
+    expect(container.textContent).not.toContain('Set the safety pins')
+    expect(container.querySelector('.progline, .planline, .focus-guidance')).toBeNull()
+    expect(container.textContent).toContain('Add exercise')
+    expect(container.textContent).toContain('Add session note')
+    if (view === 'cards' || view === 'list') {
+      expect(container.querySelector('.setrow')).toBeTruthy()
+      act(() => container.querySelectorAll('.clip-shortcuts button')[1].click())
+      expect(container.textContent).toContain('Mistakes to avoid')
+      expect(container.querySelector('.short-cue, .short-focus')).toBeNull()
+      act(() => useStore.getState().update(draft => { draft.wc.coaching = true }))
+      expect(container.textContent).toContain('Warm up with lighter sets')
+      expect(container.textContent).toContain('Set the safety pins')
+      expect(useStore.getState().S.active.entries[0].sets).toEqual(squat.sets)
+    }
+  })
+
   const push = { id: 'push', name: 'Push', ex: [], note: 'Strict rests.\nDrop the last set if short.' }
   const core = { id: 'core', name: 'Core', ex: [] }
   const arms = { id: 'arms', name: 'Arms', ex: [], note: 'Squeeze at the top' }
