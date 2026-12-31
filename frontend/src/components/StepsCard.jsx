@@ -26,7 +26,7 @@ function PhoneSteps() {
       if (native && !document.hidden) native.status().then(update).catch(() => {})
     }
     async function connect() {
-      native = await phoneSteps()
+      native = (await phoneSteps()).plugin
       if (closed || !native) return
       subscription = await native.addListener('change', update)
       if (closed) return subscription.remove()

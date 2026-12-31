@@ -1,12 +1,13 @@
-let native
+// Wrap the Capacitor proxy so Promise resolution never invokes Pedometer.then().
+let bridge
 export async function phoneSteps() {
   const { registerPlugin, Capacitor } = await import('@capacitor/core')
-  if (!Capacitor.isPluginAvailable('Pedometer')) return null
-  native ??= registerPlugin('Pedometer')
-  return native
+  if (!Capacitor.isPluginAvailable('Pedometer')) return { plugin: null }
+  bridge ??= { plugin: registerPlugin('Pedometer') }
+  return bridge
 }
 
 export async function startPhoneSteps() {
-  const steps = await phoneSteps()
+  const { plugin: steps } = await phoneSteps()
   return steps?.autoStart()
 }

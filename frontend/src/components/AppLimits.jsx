@@ -14,7 +14,7 @@ function Controls() {
     async function refresh() {
       if (closed || document.hidden) return
       try {
-        const plugin = await phoneSteps()
+        const { plugin } = await phoneSteps()
         const next = await plugin.focusStatus()
         if (closed) return
         setData(next)
@@ -26,7 +26,7 @@ function Controls() {
       } catch { if (!closed) setError('Update Gym PPL to use app limits.') }
     }
     refresh()
-    phoneSteps().then(async plugin => {
+    phoneSteps().then(async ({ plugin }) => {
       if (!plugin || closed) return
       subscription = await plugin.addListener('change', refresh)
       if (closed) subscription.remove()
@@ -45,7 +45,7 @@ function Controls() {
     setBusy(true)
     setError('')
     try {
-      const plugin = await phoneSteps()
+      const { plugin } = await phoneSteps()
       if (!clear && !daily && !data.steps) {
         const status = await plugin.begin()
         if (!status.running && !status.starting) {

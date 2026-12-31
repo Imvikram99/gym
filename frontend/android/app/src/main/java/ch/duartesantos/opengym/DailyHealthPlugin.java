@@ -94,12 +94,25 @@ public class DailyHealthPlugin extends Plugin {
     }
 
     @PluginMethod public void settings(PluginCall call) {
-        Context c = getContext();
-        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                Uri.parse("package:" + c.getPackageName()));
-        if (Build.VERSION.SDK_INT >= 26) intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                .putExtra(Settings.EXTRA_APP_PACKAGE, c.getPackageName());
-        try { getActivity().startActivity(intent); call.resolve(); }
-        catch (RuntimeException e) { call.reject("Open notification settings for Gym PPL."); }
+        getActivity().runOnUiThread(() -> {
+            String app = getContext().getPackageName();
+            if (Build.VERSION.SDK_INT >= 26) {
+                try {
+                    getActivity().startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, app));
+                    call.resolve();
+                    return;
+                } catch (RuntimeException ignored) {
+                    // Some Android variants expose only the app details screen.
+                }
+            }
+            try {
+                getActivity().startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + app)));
+                call.resolve();
+            } catch (RuntimeException e) {
+                call.reject("Open Settings → Apps → Gym PPL → Notifications on your phone.");
+            }
+        });
     }
 }

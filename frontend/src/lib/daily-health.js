@@ -5,10 +5,12 @@ import { DEFAULT_WATER_GOAL, labels, loadDiary, localDay, reference, sumDay } fr
 // Share one registration and let Retry reconnect if the first load failed.
 let bridge
 async function plugin() {
-  if (platformNow() !== 'android') return null
+  if (platformNow() !== 'android') return { native: null }
   bridge ??= import('@capacitor/core').then(({ registerPlugin, Capacitor }) => {
     if (!Capacitor.isPluginAvailable('DailyHealth')) throw new Error('Update Gym PPL to use Android daily notifications.')
-    return registerPlugin('DailyHealth')
+    // The Capacitor proxy also fabricates a .then method. Resolving a promise
+    // with the bare proxy calls DailyHealth.then() and never settles.
+    return { native: registerPlugin('DailyHealth') }
   }).catch(error => {
     bridge = undefined
     throw error
@@ -40,18 +42,18 @@ function webState(owner) {
 }
 
 export async function syncHealth(owner, diary) {
-  const native = await plugin()
+  const { native } = await plugin()
   if (!native) return webState(owner)
   return native.sync(dailyTotals(owner, diary || loadDiary('gym_food_diary_v1_' + owner)))
 }
 
 export async function listenHealth(callback) {
-  const native = await plugin()
+  const { native } = await plugin()
   return native?.addListener('change', callback)
 }
 
 export async function configureHealth(owner, name, waterAlerts, proteinAlerts) {
-  const native = await plugin()
+  const { native } = await plugin()
   if (native) return native.configure({ owner: String(owner), name, waterAlerts, proteinAlerts })
   const current = webState(owner)
   const data = { ...current, name, waterAlerts, proteinAlerts }
@@ -64,7 +66,7 @@ export async function configureHealth(owner, name, waterAlerts, proteinAlerts) {
 }
 
 export async function setTaken(state, taken, date) {
-  const native = await plugin()
+  const { native } = await plugin()
   if (native) return native.taken({ revision: state.revision, taken, date })
   const data = webState(state.owner)
   if (!data.name || data.revision !== state.revision || date !== localDay())
@@ -75,12 +77,12 @@ export async function setTaken(state, taken, date) {
 }
 
 export async function testHealthAlerts(owner) {
-  const native = await plugin()
+  const { native } = await plugin()
   if (!native) throw new Error('Open the Android app to check notifications.')
   return native.testIntake({ owner: String(owner) })
 }
 
 export async function notificationSettings() {
-  const native = await plugin()
+  const { native } = await plugin()
   return native?.settings()
 }

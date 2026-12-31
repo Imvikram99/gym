@@ -186,7 +186,7 @@ function ReminderForm({ health, owner, diary, today, close }) {
       </label>
       <p>Enter a name to enable the reminder. Clear it and save to remove it. Mark it taken to hide it until tomorrow.</p>
       {name.trim() !== state.name && health.done && name.trim() && <p>Changing the name starts a new reminder for today.</p>}
-      {android && !blocked && result && <button type="button" className="nd-settings-link" onClick={health.settings}>Open Android notification settings</button>}
+      {android && !blocked && <button type="button" className="nd-settings-link" onClick={health.settings}>Open Android notification settings</button>}
       {error && <p role="alert">{error}</p>}
       <button className="nd-primary" type="submit" disabled={busy}>Save notifications</button>
     </form>
