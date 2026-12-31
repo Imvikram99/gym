@@ -209,3 +209,9 @@ body:has(.nd-sheet[open]) { overflow: hidden; }
 .nd-alert-access span { flex: 1 0 100%; font-weight: 650; }
 .nd-alert-access button { min-height: 40px; }
 .nd-alert-access button:not(.nd-settings-link) { background: #146548; color: white; padding: 8px 14px; border-radius: 12px; font-weight: 650; }
+
+.nd .nd-reminders { display: flex; width: 100%; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; margin: 6px 0 12px; font-size: .86rem; background: var(--wash); color: var(--ink); border-radius: 14px; text-align: left; }
+.nd-reminders span { flex: 1; font-weight: 600; }
+.nd-reminders b { font-size: .78rem; white-space: nowrap; }
+.nd-reminders .icn { width: 17px; height: 17px; }
+.nd .nd-test { padding: 10px 12px; background: var(--wash); color: var(--ink); font-weight: 600; min-height: 44px; border-radius: 12px; }

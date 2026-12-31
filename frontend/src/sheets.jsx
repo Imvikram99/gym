@@ -31,6 +31,7 @@ import { nav, closeThenNav, navToWorkout } from './lib/nav.js'
 import { buildStarterPlan, starterPlanDays, starterPlanOptions, AWAY_PLANS } from './lib/starter.js'
 import OwnExerciseMedia from './components/OwnExerciseMedia.jsx'
 import Media, { Thumb } from './components/Media.jsx'
+import { equipmentAlternatives } from './lib/equipment-swaps.js'
 import ExerciseVideos from './components/ExerciseVideos.jsx'
 import CustomMediaField from './components/CustomMediaField.jsx'
 import WorkoutMediaSection, { workoutMediaCount } from './components/WorkoutMedia.jsx'
@@ -2279,7 +2280,7 @@ export const exercisePicker = (onPick, { title, like, actionIcon, backups, askCo
 
 /** Start a safe swap for one exact active-workout occurrence. */
 // `opts.askCoach`: offered at the top of the picker when the Coach can answer (#1003).
-export function swapActiveWorkoutExercise(index, { askCoach } = {}) {
+export function swapActiveWorkoutExercise(index, { askCoach, equipmentId, fromId } = {}) {
   const active = S().active
   if (!active?.entries?.[index]) return
 
@@ -2299,6 +2300,12 @@ export function swapActiveWorkoutExercise(index, { askCoach } = {}) {
   const freeSwap = ex => {
     const cur = S().active?.entries?.[index]
     return freeSwapConfig(cur ? { ...plannedConfigOf(cur), id: cur.id } : null, ex.id, S())
+  }
+  if (equipmentId) {
+    const ex = EXIDX[equipmentId]
+    if (!ex || active.entries[index].id !== fromId || !equipmentAlternatives(fromId).includes(equipmentId)) return
+    commitActiveSwap(index, ex, asBackup(ex) || freeSwap(ex))
+    return
   }
   const picker = exercisePicker((ex, quick) => quick ? swapTo(ex, asBackup(ex) || freeSwap(ex)) : exConfigSheet(ex, null, cfg => swapTo(ex, cfg), null, null, asBackup(ex) || freeSwap(ex), null, t('Use in this workout'), { freestyle: (S().routines || []).some(r => r.id === active.entries[index].rid) ? false : 'add' }), { title: t('Swap exercise'), like: active.entries[index].id, backups: active.entries[index].target?.subs, askCoach })
   function swapTo(ex, cfg) {

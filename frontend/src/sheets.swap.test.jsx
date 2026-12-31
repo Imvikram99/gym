@@ -220,3 +220,28 @@ describe('a free swap keeps the slot\'s sets, reps and rest (Discord)', () => {
     expect(useStore.getState().S.active.entries[1].target).toMatchObject({ mode: 'time', sec: 45 })
   })
 })
+
+it('swaps a dumbbell press to a machine and back, preserving the plan without copying weights', () => {
+  const state = clone(useStore.getState().S)
+  state.active.entries[1] = entry('0405')
+  state.active.entries[1].target = { mode: 'reps', sets: 3, reps: 8, weight: 40, restSec: 75 }
+  useStore.setState({ S: state })
+  swapActiveWorkoutExercise(1, { fromId: '0405', equipmentId: '1454' })
+  const machine = useStore.getState().S.active.entries[1]
+  expect(machine.id).toBe('1454')
+  expect(machine.target).toMatchObject({ sets: 3, reps: 8, restSec: 75 })
+  expect(machine.sets[0].w).not.toBe(40)
+  swapActiveWorkoutExercise(1, { fromId: '1454', equipmentId: '0405' })
+  expect(useStore.getState().S.active.entries[1].id).toBe('0405')
+  swapActiveWorkoutExercise(1, { fromId: '0405', equipmentId: '0585' })
+  expect(useStore.getState().S.active.entries[1].id).toBe('0405')
+})
+
+it('confirms a machine swap before replacing an entry with completed sets', () => {
+  const state = clone(useStore.getState().S)
+  state.active.entries[1] = entry('0405', true)
+  useStore.setState({ S: state })
+  swapActiveWorkoutExercise(1, { fromId: '0405', equipmentId: '1454' })
+  expect(useStore.getState().S.active.entries[1].id).toBe('0405')
+  expect(renderTop().textContent).toContain('Logged sets stay')
+})

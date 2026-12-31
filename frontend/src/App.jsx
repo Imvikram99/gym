@@ -410,7 +410,13 @@ function Shell() {
     if (!setupDone || DEMO || sync?.held) return
     const store = useStore.getState()
     const setup = trainingPlanSetup(store.S)
-    if (setup) store.update(setup)
+    if (setup || !store.S.demoSizeInitialized) store.update(s => {
+      if (setup) setup(s)
+      if (!s.demoSizeInitialized) {
+        if (s.gifSize === 'mini') s.gifSize = 'full'
+        s.demoSizeInitialized = true
+      }
+    })
   }, [setupDone, healthOwner, sync?.held, S.trainingPlan])
   // Google Play: the one-time offer of sharper animations, once set up and not mid-workout.
   useAnimOffer(setupDone && !inWorkout)

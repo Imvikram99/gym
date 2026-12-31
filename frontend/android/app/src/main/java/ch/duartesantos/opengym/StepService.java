@@ -247,10 +247,12 @@ public class StepService extends Service implements SensorEventListener {
         PendingIntent pause = PendingIntent.getService(this, ID, new Intent(this, StepService.class).setAction(PAUSE), flags);
         String details = walkLeft > 0 ? walkLeft + " more steps to unlock your apps"
                 : getString(R.string.steps_progress, goal);
+        String intake = DailyNotifications.stepSummary(this);
         return new NotificationCompat.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_steps).setContentIntent(open)
                 .setContentTitle(getString(R.string.steps_today, count))
-                .setContentText(details)
+                .setContentText(intake.isEmpty() || walkLeft > 0 ? details : intake.replace("\n", "  ·  "))
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(intake.isEmpty() ? details : details + "\n" + intake))
                 .setProgress(goal, (int)Math.min(count, goal), false)
                 .setPriority(NotificationCompat.PRIORITY_LOW).setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)

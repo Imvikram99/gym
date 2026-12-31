@@ -152,3 +152,15 @@ it('finds all four sweets and all three parathas by their catalogue tags', () =>
   expect(energy()).toBe('122')
   expect(foods.filter(f => f.unit === 'paratha')).toHaveLength(3)
 })
+
+it('opens all seven RDA rows on a phone and updates them with the diary', () => {
+  const width = window.innerWidth
+  try {
+    window.happyDOM.setInnerWidth(375)
+    render()
+    expect(host.querySelector('.nd-rda').open).toBe(true)
+    expect(host.querySelectorAll('.nd-rda .nd-nutrient')).toHaveLength(7)
+    click('[aria-label="Quick add Boiled egg"]')
+    expect(host.querySelector('.nd-rda .nd-nutrient').textContent).toContain('6.7 / 54 g')
+  } finally { window.happyDOM.setInnerWidth(width) }
+})

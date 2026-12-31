@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import { platformNow } from '../lib/platform-now.js'
-import { configureHealth, dailyTotals, listenHealth, notificationSettings, setTaken, syncHealth } from '../lib/daily-health.js'
+import { configureHealth, dailyTotals, listenHealth, notificationSettings, setTaken, syncHealth, testHealthAlerts } from '../lib/daily-health.js'
 
 export function useDailyHealth(owner, diary, today) {
   const [state, setState] = useState(null)
@@ -90,6 +90,20 @@ export function AlertAccess({ health }) {
 export function AlertSettings({ health, owner, diary, today, close }) {
   const { state, busy, error, save } = health
   const [name, setName] = useState(state.name)
+  const [checking, setChecking] = useState(false)
+  const [result, setResult] = useState('')
+  async function test() {
+    setChecking(true)
+    setResult('')
+    try {
+      const posted = await testHealthAlerts(owner)
+      const missing = [state.waterAlerts && !posted.water && 'Water',
+        state.proteinAlerts && !posted.protein && 'Protein'].filter(Boolean)
+      setResult(missing.length ? 'Missing · ' + missing.join(' and ') + '. Check Android notification settings.'
+        : 'Android confirmed the notifications. Pull down to see today’s progress.')
+    } catch (e) { setResult(e.message || 'Could not check notifications.') }
+    finally { setChecking(false) }
+  }
   const [water, setWater] = useState(state.waterAlerts)
   const [protein, setProtein] = useState(state.proteinAlerts)
   const totals = dailyTotals(owner, diary, today)
@@ -112,6 +126,12 @@ export function AlertSettings({ health, owner, diary, today, close }) {
           onChange={e => setWater(e.target.checked)} />Water reminders</label>
         <label className="nd-keep"><input type="checkbox" checked={protein}
           onChange={e => setProtein(e.target.checked)} />Protein reminders</label>
+        {(water || protein) && (water !== state.waterAlerts || protein !== state.proteinAlerts
+          ? <p>Save your changes to update Android notifications.</p>
+          : !blocked && <button type="button" className="nd-test" onClick={test} disabled={busy || checking}>
+            {checking ? 'Checking…' : 'Test notifications now'}
+          </button>)}
+        {result && <p role="status">{result}</p>}
       </>}
       <label>Daily medication reminder
         <input value={name} placeholder="Medication name" maxLength={64} autoComplete="off"
@@ -120,7 +140,7 @@ export function AlertSettings({ health, owner, diary, today, close }) {
       <p>Enter a name to enable the reminder. Clear it and save to remove it. Mark it taken to hide it until tomorrow.</p>
       {name.trim() !== state.name && health.done && name.trim() && <p>Changing the name starts a new reminder for today.</p>}
       {!android && <p>Browser preview only. You can try marking a reminder taken here. System notifications require the updated Android app.</p>}
-      {blocked && <button type="button" className="nd-settings-link" onClick={health.settings}>Open Android notification settings</button>}
+      {android && (blocked || result) && <button type="button" className="nd-settings-link" onClick={health.settings}>Open Android notification settings</button>}
       {error && <p role="alert">{error}</p>}
       <button className="nd-primary" type="submit" disabled={busy}>Save notifications</button>
     </form>

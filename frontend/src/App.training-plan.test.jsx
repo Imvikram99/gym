@@ -18,12 +18,16 @@ it('starts a guest on PPL, with the picker only in Settings and a working link f
   localStorage.setItem('gym_guest', '1')
   window.scrollTo = vi.fn()
   window.location.hash = '#/home'
-  useStore.setState({ S: freshState(), user: null, ready: true, boot: vi.fn() })
+  const legacy = { ...freshState(), gifSize: 'mini' }
+  delete legacy.demoSizeInitialized
+  useStore.setState({ S: legacy, user: null, ready: true, boot: vi.fn() })
   const picker = () => host.querySelector('input[name="training-plan"]:checked')
   const click = async el => act(async () => el.click())
   try {
     await act(async () => root.render(<App />))
     expect(useStore.getState().S.trainingPlan).toBe('ppl')
+    expect(useStore.getState().S.gifSize).toBe('full')
+    act(() => useStore.getState().update(s => { s.gifSize = 'mini' }))
     expect(host.textContent).toContain('Legs · Hamstrings & glutes')
     expect(picker()).toBeNull()
     await click([...host.querySelectorAll('#tabbar button')].find(b => b.textContent === 'Plan'))
@@ -38,6 +42,7 @@ it('starts a guest on PPL, with the picker only in Settings and a working link f
     expect(picker()?.value).toBe('ppl')
     await click(host.querySelector('input[value="ronnie"]'))
     expect(useStore.getState().S.routines[0].name).toBe('Back & biceps')
+    expect(useStore.getState().S.gifSize).toBe('mini')
     expect(picker()?.value).toBe('ronnie')
   } finally {
     act(() => root.unmount())

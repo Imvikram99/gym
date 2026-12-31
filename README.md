@@ -4,7 +4,7 @@ This personal workout tracker starts from [openGym 1.4.7](https://github.com/Dua
 
 ## Nutrition and daily notifications
 
-Open **Nutrition** to log food and water, set goals and compare seven nutrients with Indian adult reference values. Use **+** for one serving or tap a picture to adjust the amount and meal. The [portion guide](docs/NUTRITION.md) lists the recipe sources.
+Open **Nutrition** to log food and water, set goals and compare seven nutrients with Indian adult reference values. Use **+** for one serving or tap a picture to adjust the amount and meal. Daily RDA opens expanded on phones. Tap **Water & protein reminders → Test notifications now** to see whether Android posted each enabled card. Expand the Steps notification for intake totals and the Protein notification for daily reference percentages. The [portion guide](docs/NUTRITION.md) lists the recipe sources.
 
 On Android, water and protein each have a progress notification, even when Steps is off. Tap one to open **Nutrition**. Reminders run every two hours from 8 AM through 8 PM local time until each goal is reached. Android may delay delivery. Use **Targets** to change the water goal (initially 2,000 ml) or protein goal. Open the bell on **Nutrition** to manage either reminder or add a daily medication reminder. The reminder is off until you save a name. Choose **Mark taken** to show a green confirmation and hide it until the next local day. Use the bell to undo a mistaken tap, rename the reminder or clear it. In a browser, the same controls work on the Nutrition page only.
 
@@ -37,11 +37,13 @@ The design takes inspiration from [j4velin’s Pedometer](https://github.com/j4v
 
 ## Exercise videos
 
+Workout demos open at full size. Use **Minimize** to return to thumbnails. For supported movements, tap **Swap to machine** or **Swap to dumbbells** and choose an exercise. Swaps apply to this workout. The new movement uses its own loading history. If sets were already logged, confirm to keep them with the original exercise.
+
 In a workout, use the numbered buttons to change exercises. Tap **Next ▶** below the video to play the next YouTube clip for the same exercise. The iPhone app opens it in YouTube or Safari. **Back** returns to the previous preview. Use **+** to save a YouTube or Shorts link with an optional label. Personal links follow the exercise across plans. Guest links stay in this browser.
 
 The four preset plans cover 36 exercises. Each has a YouTube form guide alongside the original demo. Barbell Bent Over Row also has a common mistakes video and Hindi instruction.
 
-The six Push / Pull / Legs workouts share 33 exercises. Each has three YouTube Shorts. **Form** shows the movement, **Mistakes** shows common errors, and **Muscles** shows the target anatomy. Select a category, then tap play. In a workout, routine instructions, coaching cues and progression explanations are hidden by default. Turn on **Workout settings → Routine tips** to see them.
+The six Push / Pull / Legs workouts share 33 exercises. Each has three YouTube Shorts. **Form** shows the movement, **Mistakes** shows common errors, and **Muscles** shows the target anatomy. Use Back and Next to move between them. In a workout, routine instructions, coaching cues and progression explanations are hidden by default. Turn on **Workout settings → Routine tips** to see them.
 
 For example, [seated dumbbell shoulder press](frontend/src/exercise-videos/dumbbell-seated-shoulder-press.json) includes [Sam Johnston’s shoulder press mistakes](https://www.youtube.com/shorts/-QqSIOAofTw). The catalogue records the creator, duration in seconds and kind (`form`, `mistakes` or `muscles`) for each Short. YouTube metadata and embedding checks support the initial selection. Review the actual coaching and device playback before release.
 

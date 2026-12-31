@@ -15,8 +15,6 @@ import Icon from './Icon.jsx'
 import { Button } from './ui.jsx'
 import './ExerciseVideos.css'
 
-const shortLabels = { form: 'Form', mistakes: 'Mistakes', muscles: 'Muscles' }
-
 function AddVideo({ ex, notes, onAdded, close }) {
   const [url, setUrl] = useState('')
   const [label, setLabel] = useState('')
@@ -76,7 +74,6 @@ export default function ExerciseVideos({ ex, notes, thumbnail, showCoaching = tr
     if (external) openYouTubeVideo(next.id, next.seconds)
     setSelection({ id: next.id, autoPlay: !external })
   }
-  const shorts = videos.filter(video => video.kind)
   const coaching = showCoaching && clip?.kind && liftCoaching(ex.id)
   const add = () => useUI.getState().openSheet(close =>
     <AddVideo ex={ex} notes={notes} close={close} onAdded={select} />)
@@ -89,12 +86,6 @@ export default function ExerciseVideos({ ex, notes, thumbnail, showCoaching = tr
     })
   }
   return <div className="exercise-videos">
-    {shorts.length > 0 && <div className="clip-shortcuts" data-swipe-ignore role="group" aria-label="YouTube Shorts">
-      {shorts.map(video => <button key={video.id} type="button" aria-pressed={video.id === clip.id}
-        onClick={() => select(video.id)}>
-        {shortLabels[video.kind]} <span>{video.seconds}s</span>
-      </button>)}
-    </div>}
     {clip?.id
       ? <YouTubeVideo key={clip.id} videoId={clip.id} compact={props.compact || thumbnail}
           autoPlay={selection.id === clip.id && selection.autoPlay}

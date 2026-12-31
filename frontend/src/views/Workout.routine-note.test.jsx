@@ -13,6 +13,7 @@ vi.mock('../lib/sound.js', () => ({ prepareAudio: vi.fn(), beep: vi.fn(), chime:
 vi.mock('../lib/api.js', () => ({ api: vi.fn(() => Promise.resolve({})), appBase: () => '/' }))
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
+window.happyDOM.settings.disableIframePageLoading = true
 const clone = v => JSON.parse(JSON.stringify(v))
 let root, container
 const entry = (id, rid) => ({ id, rid, target: { sets: 1, reps: 5, weight: 60 }, sets: [{ w: 60, r: 5, done: false }] })
@@ -32,6 +33,13 @@ afterEach(() => { act(() => root.unmount()); container.remove(); useUI.getState(
 const cards = () => [...container.querySelectorAll('[data-routine-note]')]
 
 describe('the routine note in a workout (#1742)', () => {
+  it('offers equipment alternatives by the demo in both directions', () => {
+    mount({ routines: [], entries: [entry('0405')], view: 'cards', coaching: false })
+    expect(container.querySelector('.equipment-swap').textContent).toContain('Swap to machine')
+    act(() => useStore.getState().update(s => { s.active.entries[0].id = '1454' }))
+    expect(container.querySelector('.equipment-swap').textContent).toContain('Swap to dumbbells')
+  })
+
   it.each(['cards', 'list', 'compact', 'focus'])('keeps Legs · Quads & glutes coaching out of the default %s workout', view => {
     const s = { routines: [], week: {} }
     switchTrainingPlan(s, 'ppl')
@@ -45,7 +53,8 @@ describe('the routine note in a workout (#1742)', () => {
     expect(container.textContent).toContain('Add session note')
     if (view === 'cards' || view === 'list') {
       expect(container.querySelector('.setrow')).toBeTruthy()
-      act(() => container.querySelectorAll('.clip-shortcuts button')[1].click())
+      expect(container.querySelector('.clip-shortcuts')).toBeNull()
+      for (let i = 0; i < 2; i++) act(() => container.querySelector('[aria-label="Next video"]').click())
       expect(container.textContent).toContain('Mistakes to avoid')
       expect(container.querySelector('.short-cue, .short-focus')).toBeNull()
       act(() => useStore.getState().update(draft => { draft.wc.coaching = true }))

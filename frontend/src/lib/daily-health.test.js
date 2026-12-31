@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { configureHealth, dailyTotals, setTaken, syncHealth } from './daily-health.js'
+import { configureHealth, dailyTotals, setTaken, syncHealth, testHealthAlerts } from './daily-health.js'
 import { localDay } from './food-log.js'
 
-const mock = vi.hoisted(() => ({ android: false, sync: vi.fn(), configure: vi.fn(), taken: vi.fn() }))
+const mock = vi.hoisted(() => ({ android: false, sync: vi.fn(), configure: vi.fn(), taken: vi.fn(), testIntake: vi.fn() }))
 vi.mock('./platform-now.js', () => ({ platformNow: () => mock.android ? 'android' : null }))
 vi.mock('@capacitor/core', () => ({
   Capacitor: { isPluginAvailable: name => name === 'DailyHealth' },
@@ -24,10 +24,18 @@ describe('daily notification bridge', () => {
   it('sends the current day without exposing food details', () => {
     expect(dailyTotals('guest', diary, 'today')).toEqual({
       owner: 'guest', date: 'today', protein: 134, goal: 900, water: 575, waterGoal: 2200,
+      rda: expect.stringMatching(/^Protein 29% .*Fibre .*Calcium .*\nIron .*Magnesium .*\nZinc .*Vitamin C /),
     })
     expect(dailyTotals('guest', { ...diary, custom: {} }, 'tomorrow'))
       .toMatchObject({ protein: 0, goal: 460, water: 0, waterGoal: 2000 })
     expect(dailyTotals('', diary, 'today')).toEqual({ owner: '', date: 'today' })
+  })
+
+  it('checks both actual Android cards for the active profile', async () => {
+    mock.android = true
+    mock.testIntake.mockResolvedValue({ water: true, protein: false })
+    expect(await testHealthAlerts('guest')).toEqual({ water: true, protein: false })
+    expect(mock.testIntake).toHaveBeenCalledWith({ owner: 'guest' })
   })
 
   it('saves the two notification preferences independently of steps', async () => {

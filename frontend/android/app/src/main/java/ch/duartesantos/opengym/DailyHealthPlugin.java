@@ -40,8 +40,23 @@ public class DailyHealthPlugin extends Plugin {
             Context c = getContext();
             DailyNotifications.sync(c, call.getString("owner", ""), call.getString("date", ""),
                     call.getInt("protein", 0), call.getInt("goal", 0),
-                    call.getInt("water", 0), call.getInt("waterGoal", 0));
+                    call.getInt("water", 0), call.getInt("waterGoal", 2000), call.getString("rda", ""));
             call.resolve(DailyNotifications.state(c));
+        });
+    }
+
+    @PluginMethod public void testIntake(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            Context c = getContext();
+            String key = call.getString("owner", "");
+            if (key.isEmpty() || !key.equals(DailyNotifications.state(c).optString("owner"))) {
+                call.reject("Reopen Nutrition and try again.");
+                return;
+            }
+            DailyNotifications.testIntake(c);
+            // Android enqueues notifications asynchronously. Check what the system actually posted.
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() ->
+                    call.resolve(DailyNotifications.postedIntake(c)), 1000);
         });
     }
 

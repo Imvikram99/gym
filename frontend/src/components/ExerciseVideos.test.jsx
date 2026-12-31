@@ -70,10 +70,13 @@ it('covers all six PPL days with three distinct Shorts per lift and keeps the ol
   expect(shorts.size).toBe(99)
 })
 
-it('loads the shoulder press mistakes Short only on play and keeps navigation within the lift', () => {
+it('opens shoulder press mistakes via Next and keeps navigation within the lift', () => {
   const active = structuredClone(useStore.getState().S.active)
   mount(EXIDX['0405'])
-  act(() => host.querySelectorAll('.clip-shortcuts button')[1].click())
+  expect(host.querySelector('.clip-shortcuts')).toBeNull()
+  click('Next video')
+  click('Next video')
+  act(() => host.querySelector('.youtube-actions button').click())
   expect(host.textContent).toContain('Mistakes to avoid')
   expect(host.textContent).toContain('Sam Johnston · 57s')
   expect(host.textContent).toContain('Front delts')

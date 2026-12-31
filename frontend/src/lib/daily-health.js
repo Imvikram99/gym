@@ -1,5 +1,5 @@
 import { platformNow } from './platform-now.js'
-import { DEFAULT_WATER_GOAL, loadDiary, localDay, reference, sumDay } from './food-log.js'
+import { DEFAULT_WATER_GOAL, labels, loadDiary, localDay, reference, sumDay } from './food-log.js'
 
 let bridge
 async function plugin() {
@@ -17,10 +17,14 @@ async function plugin() {
 export function dailyTotals(owner, diary, date = localDay()) {
   if (!owner || diary.unavailable) return { owner: '', date }
   const { group, activity, custom, days, water } = diary
+  const total = sumDay(days[date] || [])
+  const ref = reference(group, activity)
+  const rda = Object.entries(labels).map(([key, label]) => label + ' ' + Math.round(100 * total[key] / ref[key]) + '%')
   return {
     owner: String(owner), date,
-    protein: Math.round(sumDay(days[date] || []).protein * 10),
-    goal: Math.round((custom.protein || reference(group, activity).protein) * 10),
+    rda: rda.slice(0, 3).join(' · ') + '\n' + rda.slice(3, 5).join(' · ') + '\n' + rda.slice(5).join(' · '),
+    protein: Math.round(total.protein * 10),
+    goal: Math.round((custom.protein || ref.protein) * 10),
     water: (water[date] || []).reduce((total, amount) => total + amount, 0),
     waterGoal: custom.water || DEFAULT_WATER_GOAL,
   }
@@ -64,6 +68,12 @@ export async function setTaken(state, taken, date) {
   data.takenDay = taken ? date : ''
   localStorage.setItem('gym_daily_v1_' + state.owner, JSON.stringify(data))
   return data
+}
+
+export async function testHealthAlerts(owner) {
+  const native = await plugin()
+  if (!native) throw new Error('Open the Android app to check notifications.')
+  return native.testIntake({ owner: String(owner) })
 }
 
 export async function notificationSettings() {

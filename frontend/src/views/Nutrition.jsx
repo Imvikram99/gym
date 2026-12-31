@@ -184,7 +184,7 @@ function Summary({ total, diary, edit, children }) {
       <div className="nd-track"><i style={{ width: Math.min(100, total.protein / goal.protein * 100) + '%' }} /></div>
     </section>
     {children}
-    <details className="nd-rda" open={typeof window !== 'undefined' && window.innerWidth >= 1000}>
+    <details className="nd-rda" open>
       <summary><div><h2>Daily RDA</h2><small>Adult {diary.group} · {diary.activity} · ICMR–NIN</small></div><Icon name="chevronDown" /></summary>
       {Object.entries(labels).map(([key, label]) => <div key={key} className="nd-nutrient">
         <div className="nd-row"><b>{label}</b><span>{fmt(total[key])} / {fmt(ref[key])} {units(key)}</span>
@@ -309,6 +309,11 @@ export default function Nutrition({ owner = 'guest', openAlerts = false }) {
     {(warning || diary.unavailable) && <p role="alert">{warning || 'Could not open saved data. This session is temporary.'}</p>}
     {health.error && !dialog && <p role="alert">{health.error}</p>}
     <AlertAccess health={health} />
+    {health.state?.permission != null && <button className="nd-reminders" onClick={editAlerts}>
+      <Icon name="bell" /><span>Water &amp; protein reminders</span>
+      <b>{health.state.waterAlerts && health.state.proteinAlerts && health.state.waterAllowed && health.state.proteinAllowed
+        ? 'Every 2h' : 'Manage'}</b><Icon name="chevronRight" />
+    </button>}
     <div className="nd-columns">
       <Summary total={sumDay(rows)} diary={diary} edit={() => setDialog({ targets: true })}>
         <Water amounts={diary.water[day] || []} goal={diary.custom.water || DEFAULT_WATER_GOAL} add={addWater} open={() => setDialog({ water: true, day })} />

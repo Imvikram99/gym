@@ -5,6 +5,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { AlertAccess, AlertSettings } from './DailyHealth.jsx'
 
 vi.mock('../lib/platform-now.js', () => ({ platformNow: () => 'android' }))
+const testIntake = vi.hoisted(() => vi.fn())
+vi.mock('@capacitor/core', () => ({
+  Capacitor: { isPluginAvailable: () => true }, registerPlugin: () => ({ testIntake }),
+}))
 let host, root, health
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -52,4 +56,15 @@ it('offers permission when disabled and identifies a blocked channel on return',
   health.state.proteinAlerts = false
   act(() => root.render(<AlertAccess health={health} />))
   expect(host.textContent).toBe('')
+})
+
+it('checks delivery immediately and names the missing Android card', async () => {
+  const diary = { group: 'men', activity: 'Sedentary', custom: {}, days: {}, water: {} }
+  act(() => root.render(<AlertSettings owner="guest" health={health} diary={diary} today="today" close={vi.fn()} />))
+  testIntake.mockResolvedValueOnce({ water: true, protein: false }).mockResolvedValueOnce({ water: true, protein: true })
+  await act(async () => host.querySelector('.nd-test').click())
+  expect(host.textContent).toContain('Missing · Protein')
+  expect(host.textContent).toContain('Open Android notification settings')
+  await act(async () => host.querySelector('.nd-test').click())
+  expect(host.textContent).toContain('Android confirmed')
 })

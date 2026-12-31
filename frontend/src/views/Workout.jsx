@@ -10,6 +10,7 @@ import { askLayout, shouldAskLayout } from '../components/LayoutPick.jsx'
 import { workoutControls } from '../lib/workout-controls.js'
 import { useUI } from '../store/useUI.js'
 import { autoHoldsFor, forecastHolds, nextAutoHold } from '../lib/auto-holds.js'
+import { equipmentAlternatives } from '../lib/equipment-swaps.js'
 import { EXIDX, exOr, betterWeight, isAssisted } from '../lib/exercises.ts'
 import { bestsFor, lastRowFor, oddValues } from '../lib/typo-check.js'
 import { usesBar } from '../lib/bar.ts'
@@ -219,7 +220,7 @@ function LadderNext ({ entry, next }) {
   </div>
 }
 
-function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, onToggleSide, onField, onAddSet, onRemoveSet, onAddWarmup, onKeepWarmups, onAskCoach, onRemoveSetAt, onCopySetAt, onStartTimed, onPairPrev, onPairNext, onSetRowRef, onProgressionSettings, onRest, onNoProg, routineUpdate, onSwap, onSwapBackup, onMoveUp, onMoveDown, canMoveUp, canMoveDown, onRemoveExercise, busy }) {
+function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, onToggleSide, onField, onAddSet, onRemoveSet, onAddWarmup, onKeepWarmups, onAskCoach, onRemoveSetAt, onCopySetAt, onStartTimed, onPairPrev, onPairNext, onSetRowRef, onProgressionSettings, onRest, onNoProg, routineUpdate, onSwap, onEquipmentSwap, onSwapBackup, onMoveUp, onMoveDown, canMoveUp, canMoveDown, onRemoveExercise, busy }) {
   // The block reads the state as its exercise sees it (lib/ex-unit.js): in the exercise's own
   // weight unit when it has one (#657), so its rows, steppers, plates, owned weights, "last time"
   // and records all speak that unit. Every change goes through inEntryUnit or the parent's
@@ -986,6 +987,15 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
       {row}
     </SwipeRow>
   }
+  const alternatives = equipmentAlternatives(entry.id).map(id => EXIDX[id]).filter(Boolean)
+  const swapLabel = ex.eq === 'dumbbell' ? 'Swap to machine' : 'Swap to dumbbells'
+  const chooseEquipment = () => menuSheet({
+    title: swapLabel,
+    sections: [{ items: alternatives.map(alt => ({
+      icon: 'swap', label: exerciseNameFor(alt), sub: t('Use in this workout'),
+      onClick: () => onEquipmentSwap(entry.id, alt.id),
+    })) }],
+  })
   const videoPanel = !dense && <ExerciseVideos key={entry.id} ex={ex} notes={entry.target?.notes}
     compact={compact} minimizable thumbnail={thumb} sayAs={exSay} showCoaching={wc.coaching} />
   return <>
@@ -1002,6 +1012,10 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
       </div>
     </div>
     {thumb && videoPanel}
+    {onEquipmentSwap && alternatives.length > 0 && <button type="button" className="equipment-swap"
+      disabled={busy} onClick={chooseEquipment}>
+      <Icon name="swap" />{swapLabel}<Icon name="chevronRight" />
+    </button>}
     {/* Kept out of progression: by hand for this session (the ⋯ menu, with its undo right here),
         or by a deload or rehab routine, which owns that choice and offers no undo. On in every
         view, compact included: it changes what the next session is built from. */}
@@ -1905,6 +1919,10 @@ function ActiveWorkout() {
   const blockProps = idx => ({
     editing,
     onSwap: () => swapExercise(idx),
+    onEquipmentSwap: (fromId, equipmentId) => {
+      if (focusMode) focusPointerEpoch.current++
+      swapActiveWorkoutExercise(idx, { fromId, equipmentId })
+    },
     onSwapBackup: id => {
       if (focusMode) focusPointerEpoch.current++
       swapActiveWorkoutToBackup(idx, id)
