@@ -312,7 +312,7 @@ public class GymReminderPlugin extends Plugin {
         }
     }
 
-    private static Location lastKnown(LocationManager lm) {
+    static Location lastKnown(LocationManager lm) {
         Location best = null;
         try {
             for (String p : lm.getProviders(true)) {
@@ -325,7 +325,40 @@ public class GymReminderPlugin extends Plugin {
         return best;
     }
 
-    private static void answer(PluginCall call, Location loc) {
+    @Override protected void handleOnResume() {
+        HomeBrightness.resume(getContext(), false);
+    }
+
+    @PluginMethod public void homeBrightness(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            Context c = getContext();
+            switch (call.getString("action", "state")) {
+                case "enable":
+                    currentPosition(call);
+                    return;
+                case "disable":
+                    HomeBrightness.disable(c);
+                    break;
+                case "calibrate":
+                    if (!HomeBrightness.calibrate(c)) {
+                        call.reject("Set the brightness slider to 25% and try again.");
+                        return;
+                    }
+                    break;
+                case "retry":
+                    HomeBrightness.resume(c, true);
+                    break;
+            }
+            call.resolve(HomeBrightness.state(c));
+        });
+    }
+
+    private void answer(PluginCall call, Location loc) {
+        if ("homeBrightness".equals(call.getMethodName())) {
+            if (HomeBrightness.enable(getContext(), loc)) call.resolve(HomeBrightness.state(getContext()));
+            else call.reject("Could not set home. Check precise location, background access and notifications, then retry.");
+            return;
+        }
         JSObject r = new JSObject();
         r.put("lat", loc.getLatitude());
         r.put("lng", loc.getLongitude());

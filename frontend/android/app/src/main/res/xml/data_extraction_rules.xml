@@ -15,6 +15,7 @@
         <exclude domain="sharedpref" path="opengym_gym_reminder.xml" />
         <exclude domain="sharedpref" path="gym_pedometer.xml" />
         <exclude domain="sharedpref" path="gym_daily_health.xml" />
+        <exclude domain="sharedpref" path="gym_home_brightness.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="opengym-remote.json" />
@@ -23,5 +24,6 @@
         <exclude domain="sharedpref" path="opengym_gym_reminder.xml" />
         <exclude domain="sharedpref" path="gym_pedometer.xml" />
         <exclude domain="sharedpref" path="gym_daily_health.xml" />
+        <exclude domain="sharedpref" path="gym_home_brightness.xml" />
     </device-transfer>
 </data-extraction-rules>

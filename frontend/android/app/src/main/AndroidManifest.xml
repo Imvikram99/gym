@@ -292,6 +292,7 @@
 
         <!-- Gym reminder (#614): the platform's proximity alert for a gym fires this (GymReminder).
              Explicit, not exported: nothing but that alert's own PendingIntent reaches it. -->
+        <receiver android:name=".HomeBrightness" android:exported="false" />
         <receiver
             android:name=".GymReminderReceiver"
             android:exported="false" />

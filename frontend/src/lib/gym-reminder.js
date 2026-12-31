@@ -369,3 +369,10 @@ export function onGymLeft(cb) {
 }
 
 export function _resetGymReminder() { pluginP = null; lastStatus = ''; lastServer = null; memory = null }
+
+// Android keeps the home coordinates in private preferences. Only status comes back to the UI.
+export async function homeBrightness(action = 'state') {
+  const p = await gymPlugin()
+  if (p?.platform !== 'android') throw new Error('Home brightness needs the updated Android app.')
+  return p.GymReminder.homeBrightness({ action })
+}

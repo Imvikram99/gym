@@ -8,6 +8,14 @@ Open **Nutrition** to log food and water, set goals and compare seven nutrients 
 
 On Android, water and protein each have a progress notification, even when Steps is off. Tap one to open **Nutrition**. Reminders run every two hours from 8 AM through 8 PM local time until each goal is reached. Android may delay delivery. Use **Targets** to change the water goal (initially 2,000 ml) or protein goal. Open the bell on **Nutrition** to manage either reminder or add a daily medication reminder. The reminder is off until you save a name. Choose **Mark taken** to show a green confirmation and hide it until the next local day. Use the bell to undo a mistaken tap, rename the reminder or clear it. In a browser, the same controls work on the Nutrition page only.
 
+## Home brightness on Android
+
+At home, open **Settings → Reminders → Home brightness → Set current location as home**. Allow precise location, background location and notifications. The phone saves one location locally, excluded from backup and device transfer. **Turn off and forget home** removes it.
+
+Android uses a 100 m radius, so a nearby street can count as home. At 25% brightness or higher, a notification opens Display settings. It clears when brightness drops below the threshold or the phone leaves the zone. The app never changes brightness. Location updates and background checks can be delayed. When the app process is alive it observes brightness changes near home. A non-waking 15-minute alarm provides a fallback.
+
+On phones that show an estimated percentage, move the system slider to 25%, then tap **Calibrate 25% threshold** to use that setting as the cutoff. Adaptive brightness can change the reading.
+
 ## Android step counter
 
 On Home, choose **Steps today → Start** and grant physical activity and notification access. The first sensor reading sets the starting point. Carry the phone while walking. The ongoing **Daily steps** notification shows progress even with the screen off. Tap **Pause** there or on Home to stop counting. Use **Resume** on Home to start again without including steps taken during the break.
