@@ -16,14 +16,11 @@ Android uses a 100 m radius, so a nearby street can count as home. At 25% bright
 
 On phones that show an estimated percentage, move the system slider to 25%, then tap **Calibrate 25% threshold** to use that setting as the cutoff. Adaptive brightness can change the reading.
 
-## App limits on Android
+## Standard Android build
 
-On Home expand **Steps today → App limits · Walk to unlock**, or open **Settings → Reminders → App limits**. Pick apps, save and enable **Gym PPL app limits** in Android Accessibility. Limits apply to the listed Android apps, including the entire YouTube app. Browser sites and cloned apps with other package names are outside the selection.
+This branch does not use Android Accessibility, read the app in the foreground or block other apps. For an optional break, go to **Home → Steps today → Start timer**. A 10-minute countdown appears in the step notification. At the end, a reminder starts a 1,000-step walking goal. Earlier steps do not count. Cancel the reminder from Home. Pausing the step counter cancels a pending countdown. Android may delay notifications while the phone sleeps.
 
-- **Walk to unlock** is the default. A direct switch between selected apps continues one 10-minute timer. Leaving the selected group or turning the screen off resets an unfinished session. At 10 minutes the phone returns to Home. Reopening any selected app sends you Home until the phone counts 1,000 new steps. Previous steps do not count. The walking requirement persists across midnight and restarts. The next session starts fresh.
-- **Daily timer** is an alternative. It allows each selected app 10 minutes of cumulative use until local midnight. It does not require a walk.
-
-The Accessibility service uses window package names and Android’s Home action. It does not request window contents, gestures, keystrokes or usage history. Selections, timers and remaining steps stay in private device storage excluded from backup. Use **Turn off app limits** or disable the service in Accessibility at any time. A device that restricts sideloaded Accessibility services may prevent this feature from running. This is a voluntary app timer. Android can delay window or sensor events, and an interrupted service cannot enforce limits.
+For daily app limits, use [Android Digital Wellbeing](https://support.google.com/android/answer/9346420?hl=en). Its timers reset at midnight independently of Gym PPL.
 
 ## Android step counter
 

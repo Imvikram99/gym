@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { platformNow } from '../lib/platform-now.js'
 import { phoneSteps } from '../lib/phone-steps.js'
-import AppLimits from './AppLimits.jsx'
 import './StepsCard.css'
 
 // Phone totals stay separate from Health Connect, which may already include
@@ -12,6 +11,18 @@ const number = n => n.toLocaleString()
 export default function StepsCard() {
   if (platformNow() !== 'android') return null
   return <PhoneSteps />
+}
+
+function Countdown({ ms }) {
+  const [left, setLeft] = useState(Math.ceil(ms / 1000))
+  useEffect(() => {
+    const end = Date.now() + ms
+    const update = () => setLeft(Math.max(0, Math.ceil((end - Date.now()) / 1000)))
+    update()
+    const timer = setInterval(update, 1000)
+    return () => clearInterval(timer)
+  }, [ms])
+  return <strong>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')} until your walk</strong>
 }
 
 function PhoneSteps() {
@@ -85,8 +96,8 @@ function PhoneSteps() {
     {!started && <p>Allow physical activity and notifications to count steps in the background, even with the screen off. No GPS needed.</p>}
     {running && <p>{count >= goal ? 'Daily goal reached' : number(goal - count) + ' steps to your goal'} · {Math.floor(fraction * 100)}%</p>}
     {data.walkLeft > 0 && <div className="focus-walk" role="status">
-      <strong>{number(data.walkLeft)} steps left to unlock your apps</strong>
-      <progress aria-label="Walk to unlock" max="1000" value={1000 - data.walkLeft} />
+      <strong>{number(data.walkLeft)} steps left in your walk</strong>
+      <progress aria-label="Walk progress" max="1000" value={1000 - data.walkLeft} />
     </div>}
     {problem && <div role="status">
       {problem === 'permission' ? <>
@@ -95,7 +106,14 @@ function PhoneSteps() {
       </> : <p>{problem === 'sensor' ? 'The step sensor did not respond.' : 'Android interrupted step tracking.'} Tap Start to try again.</p>}
     </div>}
     {error && <p role="alert">{error}</p>}
-    <AppLimits />
+    {(running || data.walkLeft > 0) && <div className="walk-break">
+      {data.walkMs > 0 ? <Countdown ms={data.walkMs} /> : data.walkLeft > 0
+        ? <span>1,000-step walk</span> : <span>Walk reminder<small>10 minutes, then 1,000 new steps</small></span>}
+      <button type="button" className="steps-button" disabled={busy}
+        onClick={() => run('walkTimer', { cancel: Boolean(data.walkLeft || data.walkMs) })}>
+        {data.walkLeft || data.walkMs ? 'Cancel' : 'Start timer'}
+      </button>
+    </div>}
     <details>
       <summary>Last 7 days &amp; daily goal</summary>
       <div className="steps-week">

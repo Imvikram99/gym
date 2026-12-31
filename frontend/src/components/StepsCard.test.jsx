@@ -8,7 +8,7 @@ const mock = vi.hoisted(() => ({
   platform: 'android', remove: vi.fn(),
   plugin: {
     status: vi.fn(), addListener: vi.fn(), begin: vi.fn(), pauseCounting: vi.fn(),
-    setGoal: vi.fn(), openSettings: vi.fn(),
+    setGoal: vi.fn(), openSettings: vi.fn(), walkTimer: vi.fn(), autoStart: vi.fn(),
   },
 }))
 vi.mock('../lib/platform-now.js', () => ({ platformNow: () => mock.platform }))
@@ -45,7 +45,7 @@ async function mount(data = initial) {
 const button = label => [...host.querySelectorAll('button')].find(b => b.textContent === label)
 const click = async label => act(async () => { button(label).click() })
 
-it('requires opt-in, follows the live sensor and respects pauses from the notification', async () => {
+it('leaves startup to the app, follows the live sensor and respects pauses from the notification', async () => {
   await mount()
   expect(mock.plugin.begin).not.toHaveBeenCalled()
   const active = { ...initial, running: true, started: true }
@@ -104,4 +104,26 @@ it.each([null, 'ios'])('does not present Android totals on %s', async platform =
   await mount()
   expect(host.textContent).toBe('')
   expect(mock.plugin.status).not.toHaveBeenCalled()
+})
+
+it('starts the automatic counter through the app bridge without monitoring other apps', async () => {
+  const { startPhoneSteps } = await import('../lib/phone-steps.js')
+  await startPhoneSteps()
+  expect(mock.plugin.autoStart).toHaveBeenCalledOnce()
+})
+
+it('starts a voluntary timer, shows walk progress and cancels', async () => {
+  const active = { ...initial, started: true, running: true, walkMs: 0, walkLeft: 0 }
+  await mount(active)
+  mock.plugin.walkTimer.mockResolvedValue({ ...active, walkMs: 600000 })
+  await click('Start timer')
+  expect(mock.plugin.walkTimer).toHaveBeenCalledWith({ cancel: false })
+  expect(host.textContent).toContain('10:00 until your walk')
+  act(() => change({ ...active, walkLeft: 675 }))
+  expect(host.textContent).toContain('675 steps left in your walk')
+  expect(host.querySelector('progress').value).toBe(325)
+  mock.plugin.walkTimer.mockResolvedValue(active)
+  await click('Cancel')
+  expect(mock.plugin.walkTimer).toHaveBeenLastCalledWith({ cancel: true })
+  expect(button('Start timer')).toBeTruthy()
 })

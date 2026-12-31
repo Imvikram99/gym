@@ -15,8 +15,6 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import java.lang.ref.WeakReference;
-import java.util.HashSet;
-import com.getcapacitor.JSArray;
 
 @CapacitorPlugin(name = "Pedometer", permissions = {
         @Permission(alias = "motion", strings = {Manifest.permission.ACTIVITY_RECOGNITION}),
@@ -53,6 +51,7 @@ public class PedometerPlugin extends Plugin {
         for (String day : week) days.put(day, p.getLong(day, 0));
         state.put("days", days);
         state.put("today", week[6]);
+        state.put("walkMs", StepService.timerLeft());
         state.put("walkLeft", StepService.remaining(c));
         state.put("goal", p.getInt("goal", StepService.DEFAULT_GOAL));
         state.put("supported", StepService.supported(c));
@@ -89,30 +88,15 @@ public class PedometerPlugin extends Plugin {
         begin(call);
     }
 
-    @PluginMethod public void focusStatus(PluginCall call) {
-        getActivity().runOnUiThread(() -> call.resolve(FocusService.status(getContext())));
-    }
-
-    @PluginMethod public void configureFocus(PluginCall call) {
-        JSArray list = call.getArray("selected");
-        if (list == null) { call.reject("Select apps first."); return; }
-        HashSet<String> selected = new HashSet<>();
-        for (int i = 0; i < list.length(); i++) {
-            String name = list.optString(i);
-            if (!FocusRules.APPS.containsKey(name)) { call.reject("Unsupported app."); return; }
-            selected.add(name);
-        }
+    @PluginMethod public void walkTimer(PluginCall call) {
         getActivity().runOnUiThread(() -> {
-            FocusService.configure(getContext(), selected, call.getBoolean("daily", false));
-            call.resolve(FocusService.status(getContext()));
+            if (call.getBoolean("cancel", false)) StepService.clearWalk(getContext());
+            else if (!StepService.startTimer()) {
+                call.reject("Resume the step counter before starting a timer.");
+                return;
+            }
+            call.resolve(snapshot());
         });
-    }
-
-    @PluginMethod public void focusAccess(PluginCall call) {
-        try {
-            getActivity().startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-            call.resolve();
-        } catch (RuntimeException e) { call.reject("Open Android Accessibility settings."); }
     }
 
     @PluginMethod public void begin(PluginCall call) {

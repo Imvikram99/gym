@@ -4,22 +4,12 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 public class FocusRulesTest {
-    @Test public void tenContinuousMinutesAcrossSelectedApps() {
-        FocusRules.Session s = new FocusRules.Session();
-        s.foreground(true, 1000);
-        s.foreground(true, 310000);
-        assertEquals(1, s.remaining(600999));
-        assertEquals(0, s.remaining(601000));
-        assertEquals(0, s.remaining(701000));
-    }
-
-    @Test public void leavingOrScreenOffBreaksAnUnfinishedSession() {
-        FocusRules.Session s = new FocusRules.Session();
-        s.foreground(true, 0);
-        s.foreground(false, 599999);
-        s.foreground(true, 600000);
-        assertEquals(600000, s.remaining(600000));
-        assertEquals(0, s.remaining(1200000));
+    @Test public void walkStartsAfterTenMinutesAndNeverHasNegativeTime() {
+        long end = 1234L + FocusRules.LIMIT;
+        assertEquals(600000L, FocusRules.remaining(end, 1234L));
+        assertEquals(1L, FocusRules.remaining(end, 601233L));
+        assertEquals(0L, FocusRules.remaining(end, 601234L));
+        assertEquals(0L, FocusRules.remaining(end, 701234L));
     }
 
     @Test public void pastStepsAndBatchesStraddlingTheLockAreNotBanked() {
@@ -51,16 +41,4 @@ public class FocusRulesTest {
         }
     }
 
-    @Test public void dailyModeCapsTotalsAndSplitsAtLocalMidnight() {
-        assertEquals(300500, FocusRules.dailyUsed(300000, 500, 450000));
-        assertEquals(600000, FocusRules.dailyUsed(599000, 5000, 600000));
-        assertEquals(3000, FocusRules.dailyUsed(0, 10000, 3000));
-    }
-
-    @Test public void cannotSelectSystemSettingsPhoneOrGym() {
-        assertEquals("Instagram", FocusRules.APPS.get("com.instagram.android"));
-        assertFalse(FocusRules.APPS.containsKey("com.android.settings"));
-        assertFalse(FocusRules.APPS.containsKey("com.android.dialer"));
-        assertFalse(FocusRules.APPS.containsKey("com.imvikram99.gym"));
-    }
 }

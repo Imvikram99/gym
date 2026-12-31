@@ -14,6 +14,4 @@
     <string name="rest_channel_desc">Rest between sets, in the notification shade. The lock screen shows it only when notifications are allowed there.</string>
     <string name="workout_channel_name">Workout in progress</string>
     <string name="workout_channel_desc">The workout you are doing right now: the next set, the rest and Log set, without opening the app.</string>
-    <string name="focus_label">Gym PPL app limits</string>
-    <string name="focus_description">Checks which app is open to time the apps you select. Returns you to Home when your limit is reached. No screen contents, typed text or usage history are sent anywhere. Turn this off anytime in Accessibility.</string>
 </resources>

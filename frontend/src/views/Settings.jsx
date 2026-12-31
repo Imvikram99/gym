@@ -114,7 +114,6 @@ import { isOn, presetOf } from '../lib/modules.js'
 import { presetCopy } from '../lib/modules-copy.js'
 import { reportSheet } from '../components/ReportSheet.jsx'
 import { csvExportSheet } from '../components/CsvExportSheet.jsx'
-import AppLimits from '../components/AppLimits.jsx'
 import HomeBrightness from './HomeBrightness.jsx'
 import GymReminderPage, { GymEditPage, GymFindPage } from './GymReminder.jsx'
 import { readGymConfig } from '../lib/gym-reminder.js'
@@ -953,7 +952,6 @@ export default function Settings({ page = null, find = null, via = null, entryKe
         <Row icon="bell" iconTint="var(--green)" title={t('Notifications')} subtitle="Daily protein, water and medication"
           accessory="chevron" onClick={() => nav('/nutrition?notifications')} />
       </Section>
-      {MOBILE && android && <div className="card"><AppLimits /></div>}
       {MOBILE && android && gymReminder && <HomeBrightness />}
       {MOBILE && gymReminder && <Section footer={t('A nudge when you walk into your gym.')}>
         <Row icon="mapPin" iconTint="var(--green)" title={t('Gym reminder')} value={gymOn ? t('On') : t('Off')} accessory="chevron" onClick={() => nav('/settings/gym')} />
