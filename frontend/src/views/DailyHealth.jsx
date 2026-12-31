@@ -7,28 +7,43 @@ export function useDailyHealth(owner, diary, today) {
   const [state, setState] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [confirmed, setConfirmed] = useState('')
   useEffect(() => {
-    let closed = false, sub
+    let closed = false, sub, timeout
     function update(next) {
-      if (closed || next.owner !== String(owner)) return
+      if (closed || next?.owner !== String(owner)) return
+      clearTimeout(timeout)
       setState(next)
       setError('')
     }
-    const fail = () => { if (!closed) setError('Could not load daily notifications. Reopen Nutrition to try again.') }
-    const refresh = () => { if (!document.hidden) syncHealth(owner, diary).then(update).catch(fail) }
+    const fail = () => {
+      if (closed) return
+      clearTimeout(timeout)
+      setError('Could not load reminder settings. Try again.')
+    }
+    const refresh = () => {
+      if (closed || document.hidden) return
+      clearTimeout(timeout)
+      timeout = setTimeout(fail, 5000)
+      syncHealth(owner, diary).then(next => {
+        if (next?.owner !== String(owner)) fail()
+        else update(next)
+      }).catch(fail)
+    }
     listenHealth(update).then(listener => {
       if (closed) listener?.remove()
       else sub = listener
-    }).catch(fail)
+    }).catch(() => {}) // The initial read and resume refresh work without a live listener.
     refresh()
     document.addEventListener('visibilitychange', refresh)
     return () => {
       closed = true
+      clearTimeout(timeout)
       sub?.remove()
       document.removeEventListener('visibilitychange', refresh)
     }
-  }, [owner, diary, today])
+  }, [owner, diary, today, attempt])
   useEffect(() => {
     if (!confirmed) return
     const timer = setTimeout(() => setConfirmed(''), 3200)
@@ -50,7 +65,8 @@ export function useDailyHealth(owner, diary, today) {
     if (await run(() => setTaken(state, taken, today))) setConfirmed(taken ? today : '')
   }
   const save = (name, water, protein) => run(() => configureHealth(owner, name, water, protein))
-  return { state, error, busy, mark, save, settings: () => run(notificationSettings),
+  const retry = () => { setError(''); setAttempt(value => value + 1) }
+  return { state, error, busy, mark, save, retry, settings: () => run(notificationSettings),
     done: state?.takenDay === today, flash: confirmed === today && state?.takenDay === today }
 }
 
@@ -74,6 +90,24 @@ function blockedAlerts(state) {
   ].filter(Boolean)
 }
 
+export function ReminderEntry({ health, open }) {
+  const { state, error } = health
+  const blocked = blockedAlerts(state)
+  const subtitle = error ? 'Check reminder settings'
+    : !state ? 'Open settings'
+    : platformNow() !== 'android' ? 'Preview · Every 2 hours'
+    : blocked.length ? 'Notifications off · Tap to enable'
+    : !state.waterAlerts && !state.proteinAlerts ? 'Off · Tap to enable'
+    : state.waterAlerts && state.proteinAlerts ? 'Every 2 hours · 8 AM to 8 PM'
+    : (state.waterAlerts ? 'Water' : 'Protein') + ' only · Every 2 hours'
+  return <button type="button" className="nd-reminders" onClick={open}
+    aria-haspopup="dialog" aria-label="Water & protein reminders">
+    <Icon name="bell" />
+    <span><b>Water &amp; protein reminders</b><small>{subtitle}</small></span>
+    <Icon name="chevronRight" />
+  </button>
+}
+
 export function AlertAccess({ health }) {
   const { state, busy, save, settings } = health
   const blocked = blockedAlerts(state)
@@ -87,7 +121,18 @@ export function AlertAccess({ health }) {
   </div>
 }
 
-export function AlertSettings({ health, owner, diary, today, close }) {
+export function AlertSettings(props) {
+  const { health } = props
+  if (!health.state) return <div className="nd-reminder-load">
+    <p role={health.error ? 'alert' : 'status'}>{health.error || 'Loading reminder settings…'}</p>
+    <button type="button" className="nd-test" onClick={health.retry}>Retry</button>
+    {platformNow() === 'android' && <button type="button" className="nd-settings-link"
+      onClick={health.settings}>Open Android notification settings</button>}
+  </div>
+  return <ReminderForm {...props} />
+}
+
+function ReminderForm({ health, owner, diary, today, close }) {
   const { state, busy, error, save } = health
   const [name, setName] = useState(state.name)
   const [checking, setChecking] = useState(false)
@@ -116,16 +161,18 @@ export function AlertSettings({ health, owner, diary, today, close }) {
       <span>Protein {totals.protein / 10} / {totals.goal / 10} g · {totals.protein >= totals.goal ? 'Goal reached' : (totals.goal - totals.protein) / 10 + ' g left'}</span>
     </div>}
     <p>Every 2 hours from 8 AM to 8 PM. Each reminder stops when you reach its goal for the day. Change goals in Targets.</p>
+    {android ? <AlertAccess health={health} /> :
+      <p>Preview only. System notifications are available in the Android app.</p>}
     <MedicineRow health={health} manage />
     <form onSubmit={async e => {
       e.preventDefault()
       if (await save(name.trim(), water, protein)) close()
     }}>
+      <label className="nd-keep"><input type="checkbox" checked={water}
+        onChange={e => setWater(e.target.checked)} />Water reminders</label>
+      <label className="nd-keep"><input type="checkbox" checked={protein}
+        onChange={e => setProtein(e.target.checked)} />Protein reminders</label>
       {android && <>
-        <label className="nd-keep"><input type="checkbox" checked={water}
-          onChange={e => setWater(e.target.checked)} />Water reminders</label>
-        <label className="nd-keep"><input type="checkbox" checked={protein}
-          onChange={e => setProtein(e.target.checked)} />Protein reminders</label>
         {(water || protein) && (water !== state.waterAlerts || protein !== state.proteinAlerts
           ? <p>Save your changes to update Android notifications.</p>
           : !blocked && <button type="button" className="nd-test" onClick={test} disabled={busy || checking}>
@@ -139,8 +186,7 @@ export function AlertSettings({ health, owner, diary, today, close }) {
       </label>
       <p>Enter a name to enable the reminder. Clear it and save to remove it. Mark it taken to hide it until tomorrow.</p>
       {name.trim() !== state.name && health.done && name.trim() && <p>Changing the name starts a new reminder for today.</p>}
-      {!android && <p>Browser preview only. You can try marking a reminder taken here. System notifications require the updated Android app.</p>}
-      {android && (blocked || result) && <button type="button" className="nd-settings-link" onClick={health.settings}>Open Android notification settings</button>}
+      {android && !blocked && result && <button type="button" className="nd-settings-link" onClick={health.settings}>Open Android notification settings</button>}
       {error && <p role="alert">{error}</p>}
       <button className="nd-primary" type="submit" disabled={busy}>Save notifications</button>
     </form>

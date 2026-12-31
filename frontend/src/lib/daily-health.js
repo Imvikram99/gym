@@ -1,14 +1,18 @@
 import { platformNow } from './platform-now.js'
 import { DEFAULT_WATER_GOAL, labels, loadDiary, localDay, reference, sumDay } from './food-log.js'
 
+// App startup, the Nutrition page and the Android event listener can connect at once.
+// Share one registration and let Retry reconnect if the first load failed.
 let bridge
 async function plugin() {
   if (platformNow() !== 'android') return null
-  if (!bridge) {
-    const { registerPlugin, Capacitor } = await import('@capacitor/core')
+  bridge ??= import('@capacitor/core').then(({ registerPlugin, Capacitor }) => {
     if (!Capacitor.isPluginAvailable('DailyHealth')) throw new Error('Update Gym PPL to use Android daily notifications.')
-    bridge ??= registerPlugin('DailyHealth')
-  }
+    return registerPlugin('DailyHealth')
+  }).catch(error => {
+    bridge = undefined
+    throw error
+  })
   return bridge
 }
 

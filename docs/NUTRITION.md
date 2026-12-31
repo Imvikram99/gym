@@ -4,7 +4,7 @@ The local diary tracks meals and plain water by date. In the Android app, water 
 
 ## Daily notifications
 
-Open the bell beside **Nutrition**, or go to **Settings → Reminders → Daily health → Notifications**. Set personal protein and water goals in **Targets**. Both progress notifications are on by default. Use **Enable reminders** and allow notifications if prompted. Each card shows intake, target and how much is left. Tap the card to open Nutrition. Turn either reminder off individually with the bell.
+Open **Nutrition** and tap **Water & protein reminders** just above **Daily energy**. You can also use the bell beside Nutrition or go to **Settings → Reminders → Daily health → Notifications**. If the phone cannot load the reminder settings, use **Retry** in the same panel. Set personal protein and water goals in **Targets**. Both progress notifications are on by default. Use **Enable reminders** and allow notifications if prompted. Each card shows intake, target and how much is left. Tap the card to open Nutrition. Turn either reminder off individually with the bell.
 
 Reminders are scheduled for 8 AM, 10 AM, noon, 2 PM, 4 PM, 6 PM and 8 PM in the device time zone. Logging updates the cards silently. Each goal stops its own alerts when reached and resets at local midnight. Removing an entry or raising a goal can resume reminders. Android may delay delivery to save battery. Alerts delayed by an hour or more are skipped.
 

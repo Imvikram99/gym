@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
-import { AlertAccess, AlertSettings, MedicineRow, useDailyHealth } from './DailyHealth.jsx'
+import { ReminderEntry, AlertSettings, MedicineRow, useDailyHealth } from './DailyHealth.jsx'
 import { DEFAULT_WATER_GOAL, byId, foods, labels, loadDiary, localDay, mealNow, meals, reference, sumDay, units } from '../lib/food-log.js'
 import './Nutrition.css'
 
@@ -292,7 +292,7 @@ export default function Nutrition({ owner = 'guest', openAlerts = false }) {
   return <div className="nd">
     <header className="nd-row">
       <div className="nd-heading"><h1>Nutrition</h1>
-        <button className="nd-bell" onClick={editAlerts} aria-label="Daily notifications" disabled={!health.state}>
+        <button className="nd-bell" onClick={editAlerts} aria-label="Daily notifications" aria-haspopup="dialog">
           <Icon name="bell" /><span>Notifications</span>
         </button>
       </div>
@@ -305,15 +305,10 @@ export default function Nutrition({ owner = 'guest', openAlerts = false }) {
         <button aria-label="Next day" disabled={day >= today} onClick={() => go(localDay(dateOf(day), 1))}><Icon name="chevronRight" /></button>
       </div>
     </header>
+    <ReminderEntry health={health} open={editAlerts} />
     {past && <button className="nd-today" onClick={() => go(today)}>Return to today</button>}
     {(warning || diary.unavailable) && <p role="alert">{warning || 'Could not open saved data. This session is temporary.'}</p>}
     {health.error && !dialog && <p role="alert">{health.error}</p>}
-    <AlertAccess health={health} />
-    {health.state?.permission != null && <button className="nd-reminders" onClick={editAlerts}>
-      <Icon name="bell" /><span>Water &amp; protein reminders</span>
-      <b>{health.state.waterAlerts && health.state.proteinAlerts && health.state.waterAllowed && health.state.proteinAllowed
-        ? 'Every 2h' : 'Manage'}</b><Icon name="chevronRight" />
-    </button>}
     <div className="nd-columns">
       <Summary total={sumDay(rows)} diary={diary} edit={() => setDialog({ targets: true })}>
         <Water amounts={diary.water[day] || []} goal={diary.custom.water || DEFAULT_WATER_GOAL} add={addWater} open={() => setDialog({ water: true, day })} />
@@ -334,7 +329,7 @@ export default function Nutrition({ owner = 'guest', openAlerts = false }) {
       <button onClick={() => update(undo.before, null, undo.date, undo.field)}>Undo</button>
     </div>}
     {dialog?.targets && <Targets diary={diary} close={() => setDialog(null)} save={settings => persist({ ...diary, ...settings })} />}
-    {dialog?.alerts && health.state && <Sheet title="Daily notifications" close={() => setDialog(null)}>
+    {dialog?.alerts && <Sheet title="Water & protein reminders" close={() => setDialog(null)}>
       <AlertSettings health={health} owner={owner} diary={diary} today={today} close={() => setDialog(null)} />
     </Sheet>}
     {dialog?.water && <WaterLog amounts={diary.water[dialog.day] || []} close={() => setDialog(null)}
