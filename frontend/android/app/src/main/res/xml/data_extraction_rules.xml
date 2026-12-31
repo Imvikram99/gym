@@ -14,6 +14,7 @@
         <exclude domain="file" path="opengym-health.next.json" />
         <exclude domain="sharedpref" path="opengym_gym_reminder.xml" />
         <exclude domain="sharedpref" path="gym_pedometer.xml" />
+        <exclude domain="sharedpref" path="gym_focus.xml" />
         <exclude domain="sharedpref" path="gym_daily_health.xml" />
         <exclude domain="sharedpref" path="gym_home_brightness.xml" />
     </cloud-backup>
@@ -23,6 +24,7 @@
         <exclude domain="file" path="opengym-health.next.json" />
         <exclude domain="sharedpref" path="opengym_gym_reminder.xml" />
         <exclude domain="sharedpref" path="gym_pedometer.xml" />
+        <exclude domain="sharedpref" path="gym_focus.xml" />
         <exclude domain="sharedpref" path="gym_daily_health.xml" />
         <exclude domain="sharedpref" path="gym_home_brightness.xml" />
     </device-transfer>

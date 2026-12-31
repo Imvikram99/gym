@@ -34,16 +34,17 @@ final class StepLedger {
 
     // Counter events contain steps since boot. A detector event is one step.
     // A new tracking session must never import the phone's earlier walking.
-    void accept(int bootId, long nanos, long raw, boolean detector, String date) {
-        if (raw < 0 || nanos < 0) return;
+    long accept(int bootId, long nanos, long raw, boolean detector, String date) {
+        if (raw < 0 || nanos < 0) return 0;
         if (bootId != boot) {
             pause();
             boot = bootId;
         }
-        if (nanos <= timestamp) return;
+        if (nanos <= timestamp) return 0;
         timestamp = nanos;
         long delta = detector ? 1 : last < 0 || raw < last ? 0 : raw - last;
         last = detector ? -1 : raw;
         days.put(date, days.getOrDefault(date, 0L) + delta);
+        return delta;
     }
 }

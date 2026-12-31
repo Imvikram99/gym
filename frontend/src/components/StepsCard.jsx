@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { platformNow } from '../lib/platform-now.js'
+import { phoneSteps } from '../lib/phone-steps.js'
+import AppLimits from './AppLimits.jsx'
 import './StepsCard.css'
 
 // Phone totals stay separate from Health Connect, which may already include
@@ -24,9 +26,8 @@ function PhoneSteps() {
       if (native && !document.hidden) native.status().then(update).catch(() => {})
     }
     async function connect() {
-      const { registerPlugin, Capacitor } = await import('@capacitor/core')
-      if (closed || !Capacitor.isPluginAvailable('Pedometer')) return
-      native ??= registerPlugin('Pedometer')
+      native = await phoneSteps()
+      if (closed || !native) return
       subscription = await native.addListener('change', update)
       if (closed) return subscription.remove()
       document.addEventListener('visibilitychange', refresh)
@@ -83,6 +84,10 @@ function PhoneSteps() {
     </div>
     {!started && <p>Allow physical activity and notifications to count steps in the background, even with the screen off. No GPS needed.</p>}
     {running && <p>{count >= goal ? 'Daily goal reached' : number(goal - count) + ' steps to your goal'} · {Math.floor(fraction * 100)}%</p>}
+    {data.walkLeft > 0 && <div className="focus-walk" role="status">
+      <strong>{number(data.walkLeft)} steps left to unlock your apps</strong>
+      <progress aria-label="Walk to unlock" max="1000" value={1000 - data.walkLeft} />
+    </div>}
     {problem && <div role="status">
       {problem === 'permission' ? <>
         <p>Allow physical activity and notifications, including Daily steps. Then tap Start.</p>
@@ -90,6 +95,7 @@ function PhoneSteps() {
       </> : <p>{problem === 'sensor' ? 'The step sensor did not respond.' : 'Android interrupted step tracking.'} Tap Start to try again.</p>}
     </div>}
     {error && <p role="alert">{error}</p>}
+    <AppLimits />
     <details>
       <summary>Last 7 days &amp; daily goal</summary>
       <div className="steps-week">
@@ -110,7 +116,7 @@ function PhoneSteps() {
         <button type="submit" disabled={busy || !valid} className="steps-button">Save</button>
       </form>
       {draft && !valid && <p role="alert">Choose a whole number from 1 to 100,000.</p>}
-      <p>Counts from when you start. Android may deliver steps in batches. The app tries to resume after a restart unless paused. Totals stay on this phone, separate from Health Connect.</p>
+      <p>Counting starts automatically after permissions are granted. Android may deliver steps in batches. The app tries to resume after a restart unless paused. Totals stay on this phone, separate from Health Connect.</p>
     </details>
   </section>
 }

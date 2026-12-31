@@ -15,6 +15,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import java.lang.ref.WeakReference;
+import java.util.HashSet;
+import com.getcapacitor.JSArray;
 
 @CapacitorPlugin(name = "Pedometer", permissions = {
         @Permission(alias = "motion", strings = {Manifest.permission.ACTIVITY_RECOGNITION}),
@@ -28,7 +30,12 @@ public class PedometerPlugin extends Plugin {
         if (current.get() == this) current.clear();
     }
     @Override protected void handleOnResume() {
+        Context c = getContext();
+        SharedPreferences p = StepService.prefs(c);
         if (StepService.running()) StepService.refresh();
+        else if (p.getBoolean("autoRequested", false) && !p.getBoolean("manualPause", false)
+                && StepService.motionAllowed(c) && StepService.notificationsAllowed(c)
+                && StepService.supported(c) && !"sensor".equals(p.getString("problem", ""))) StepService.start(c);
         else changed();
     }
 
@@ -46,6 +53,7 @@ public class PedometerPlugin extends Plugin {
         for (String day : week) days.put(day, p.getLong(day, 0));
         state.put("days", days);
         state.put("today", week[6]);
+        state.put("walkLeft", StepService.remaining(c));
         state.put("goal", p.getInt("goal", StepService.DEFAULT_GOAL));
         state.put("supported", StepService.supported(c));
         state.put("running", StepService.running());
@@ -60,7 +68,55 @@ public class PedometerPlugin extends Plugin {
         getActivity().runOnUiThread(() -> call.resolve(snapshot()));
     }
 
+    @PluginMethod public void autoStart(PluginCall call) {
+        Context c = getContext();
+        SharedPreferences p = StepService.prefs(c);
+        // Migrate a deliberate Pause from builds which did not have a manualPause flag.
+        boolean paused = p.getBoolean("manualPause", p.contains("enabled") && !p.getBoolean("enabled", false)
+                && p.getString("problem", "").isEmpty());
+        if (paused || !StepService.supported(c) || StepService.running() || StepService.starting) {
+            call.resolve();
+            return;
+        }
+        if (p.getBoolean("autoRequested", false)) {
+            getActivity().runOnUiThread(() -> {
+                if (StepService.motionAllowed(c) && StepService.notificationsAllowed(c)
+                        && !"sensor".equals(p.getString("problem", ""))) StepService.start(c);
+                call.resolve();
+            });
+            return;
+        }
+        begin(call);
+    }
+
+    @PluginMethod public void focusStatus(PluginCall call) {
+        getActivity().runOnUiThread(() -> call.resolve(FocusService.status(getContext())));
+    }
+
+    @PluginMethod public void configureFocus(PluginCall call) {
+        JSArray list = call.getArray("selected");
+        if (list == null) { call.reject("Select apps first."); return; }
+        HashSet<String> selected = new HashSet<>();
+        for (int i = 0; i < list.length(); i++) {
+            String name = list.optString(i);
+            if (!FocusRules.APPS.containsKey(name)) { call.reject("Unsupported app."); return; }
+            selected.add(name);
+        }
+        getActivity().runOnUiThread(() -> {
+            FocusService.configure(getContext(), selected, call.getBoolean("daily", false));
+            call.resolve(FocusService.status(getContext()));
+        });
+    }
+
+    @PluginMethod public void focusAccess(PluginCall call) {
+        try {
+            getActivity().startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+            call.resolve();
+        } catch (RuntimeException e) { call.reject("Open Android Accessibility settings."); }
+    }
+
     @PluginMethod public void begin(PluginCall call) {
+        StepService.prefs(getContext()).edit().putBoolean("autoRequested", true).apply();
         if (!StepService.supported(getContext())) { call.resolve(snapshot()); return; }
         if (!StepService.motionAllowed(getContext())) requestPermissionForAlias("motion", call, "afterMotion");
         else afterMotion(call);

@@ -16,13 +16,22 @@ Android uses a 100 m radius, so a nearby street can count as home. At 25% bright
 
 On phones that show an estimated percentage, move the system slider to 25%, then tap **Calibrate 25% threshold** to use that setting as the cutoff. Adaptive brightness can change the reading.
 
+## App limits on Android
+
+On Home expand **Steps today → App limits · Walk to unlock**, or open **Settings → Reminders → App limits**. Pick apps, save and enable **Gym PPL app limits** in Android Accessibility. Limits apply to the listed Android apps, including the entire YouTube app. Browser sites and cloned apps with other package names are outside the selection.
+
+- **Walk to unlock** is the default. A direct switch between selected apps continues one 10-minute timer. Leaving the selected group or turning the screen off resets an unfinished session. At 10 minutes the phone returns to Home. Reopening any selected app sends you Home until the phone counts 1,000 new steps. Previous steps do not count. The walking requirement persists across midnight and restarts. The next session starts fresh.
+- **Daily timer** is an alternative. It allows each selected app 10 minutes of cumulative use until local midnight. It does not require a walk.
+
+The Accessibility service uses window package names and Android’s Home action. It does not request window contents, gestures, keystrokes or usage history. Selections, timers and remaining steps stay in private device storage excluded from backup. Use **Turn off app limits** or disable the service in Accessibility at any time. A device that restricts sideloaded Accessibility services may prevent this feature from running. This is a voluntary app timer. Android can delay window or sensor events, and an interrupted service cannot enforce limits.
+
 ## Android step counter
 
-On Home, choose **Steps today → Start** and grant physical activity and notification access. The first sensor reading sets the starting point. Carry the phone while walking. The ongoing **Daily steps** notification shows progress even with the screen off. Tap **Pause** there or on Home to stop counting. Use **Resume** on Home to start again without including steps taken during the break.
+Step counting starts automatically after setup on compatible Android phones. Allow physical activity and notifications when Android asks. The first sensor reading sets the starting point. Carry the phone while walking. The ongoing **Daily steps** notification shows progress even with the screen off. Tap **Pause** there or on Home to stop counting. Use **Resume** on Home to start again without including steps taken during the break.
 
 Open **Last 7 days & daily goal** to see daily totals or change the initial 8,000-step goal. The phone keeps its own counts locally, separate from Health Connect and watch totals. The counter uses no GPS. It needs a hardware step counter or step detector. Android can batch readings, so updates may arrive late. A batch spanning midnight goes to the date of its last step.
 
-The app tries to resume active tracking when Android restarts. A force-stop or battery restriction can interrupt it. If that happens, reopen Home and tap **Start**. A paused counter stays paused after a restart.
+The app tries to resume active tracking when Android restarts. A force-stop or battery restriction can interrupt it. If that happens, reopen Gym PPL to resume or check permissions on Home. A paused counter stays paused after a restart.
 
 The design takes inspiration from [j4velin’s Pedometer](https://github.com/j4velin/Pedometer) and uses [Android’s step sensor](https://developer.android.com/health-and-fitness/guides/basic-fitness-app/read-step-count-data) with a [health foreground service](https://developer.android.com/develop/background-work/services/fgs/service-types#health).
 

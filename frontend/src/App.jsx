@@ -398,6 +398,14 @@ function Shell() {
   // after a tap, and only once the copy is the account's own.
   const tour = useTour()
   const setupDone = authed && ready && !needsMobileOnboarding && !permSteps
+  useEffect(() => {
+    if (!setupDone || !MOBILE || DEMO || globalThis.Capacitor?.getPlatform?.() !== 'android') return
+    let closed = false
+    import('./lib/phone-steps.js').then(m => {
+      if (!closed) return m.startPhoneSteps()
+    }).catch(() => {}) // The Steps card also offers permission recovery.
+    return () => { closed = true }
+  }, [setupDone])
   useLayoutEffect(() => {
     if (!setupDone || DEMO || sync?.held) return
     const store = useStore.getState()
