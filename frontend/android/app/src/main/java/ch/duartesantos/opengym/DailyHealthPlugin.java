@@ -40,7 +40,7 @@ public class DailyHealthPlugin extends Plugin {
             Context c = getContext();
             DailyNotifications.sync(c, call.getString("owner", ""), call.getString("date", ""),
                     call.getInt("protein", 0), call.getInt("goal", 0),
-                    call.getInt("water", 0), call.getInt("waterGoal", 2000), call.getString("rda", ""));
+                    call.getInt("water", 0), call.getInt("imported", 0), call.getInt("waterGoal", 2000), call.getString("rda", ""));
             call.resolve(DailyNotifications.state(c));
         });
     }
@@ -62,7 +62,7 @@ public class DailyHealthPlugin extends Plugin {
 
     @PluginMethod public void configure(PluginCall call) {
         if ((call.getBoolean("waterAlerts", true) || call.getBoolean("proteinAlerts", true)
-                || !call.getString("name", "").isEmpty())
+                || !call.getString("name", "").isEmpty() || DailyNotifications.anyExtra(call.getArray("extras")))
                 && Build.VERSION.SDK_INT >= 33 && getContext().checkSelfPermission(
                 Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissionForAlias("alerts", call, "afterPermission");
@@ -78,7 +78,12 @@ public class DailyHealthPlugin extends Plugin {
                 call.reject("Reopen the active profile and try again.");
                 return;
             }
-            DailyNotifications.configure(c, key, name, call.getBoolean("waterAlerts", true),
+            org.json.JSONArray extras = call.getArray("extras");
+            if (extras != null && !DailyNotifications.validExtras(extras)) {
+                call.reject("Check the reminder names and try again.");
+                return;
+            }
+            DailyNotifications.configure(c, key, name, extras, call.getBoolean("waterAlerts", true),
                     call.getBoolean("proteinAlerts", true));
             call.resolve(DailyNotifications.state(c));
         });

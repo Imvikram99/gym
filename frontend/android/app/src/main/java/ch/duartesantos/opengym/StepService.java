@@ -234,6 +234,9 @@ public class StepService extends Service implements SensorEventListener {
             return;
         }
         save();
+        if (ledger.days.getOrDefault(StepLedger.day(System.currentTimeMillis()), 0L)
+                >= prefs(this).getInt("goal", DEFAULT_GOAL))
+            DailyNotifications.celebrate(this, prefs(this), "stepWin", "Step");
         getSystemService(NotificationManager.class).notify(ID, notification());
         PedometerPlugin.changed();
     }
@@ -247,6 +250,13 @@ public class StepService extends Service implements SensorEventListener {
         PendingIntent pause = PendingIntent.getService(this, ID, new Intent(this, StepService.class).setAction(PAUSE), flags);
         String details = walkLeft > 0 ? walkLeft + " more steps to unlock your apps"
                 : getString(R.string.steps_progress, goal);
+        // Android requires a foreground notification for the active sensor even after the goal.
+        if (count >= goal) return new NotificationCompat.Builder(this, CHANNEL)
+                .setSmallIcon(R.drawable.ic_stat_steps).setContentIntent(open)
+                .setContentTitle(walkLeft > 0 ? details : "Activity tracking active")
+                .setOngoing(true).setSilent(true).setShowWhen(false).setOnlyAlertOnce(true)
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .addAction(0, getString(R.string.steps_pause), pause).build();
         String intake = DailyNotifications.stepSummary(this);
         return new NotificationCompat.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_steps).setContentIntent(open)

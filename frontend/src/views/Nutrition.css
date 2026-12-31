@@ -223,3 +223,14 @@ body:has(.nd-sheet[open]) { overflow: hidden; }
 .nd-reminder-load { display: grid; gap: 12px; }
 .nd-sheet .nd-alert-access { margin-top: 10px; }
 .nd .nd-test { padding: 10px 12px; background: var(--wash); color: var(--ink); font-weight: 600; min-height: 44px; border-radius: 12px; }
+
+.nd-photo.nd-dairy { background-image: url(../assets/dairy.webp); background-size: 200% 200%; }
+.nd-photo.nd-custom-icon { display: grid; place-items: center; color: var(--ink); background: var(--wash); }
+.nd .nd-create { display: flex; gap: 6px; align-items: center; justify-content: center; border: 1px dashed var(--line); color: var(--ink); font-weight: 650; border-radius: 14px; width: 100%; margin: 0 0 12px; padding: 10px; }
+.nd-caption b, .nd-meal b { overflow-wrap: anywhere; }
+.nd-tools { flex-wrap: wrap; }
+.nd-tools .nd-search { flex-basis: 155px; }
+.nd-tools .nd-toggle { flex: 1 1 auto; flex-wrap: wrap; }
+.nd-tools .nd-toggle button { flex: 1; padding: 0 7px; }
+.nd-sheet .nd-create { margin-top: 12px; }
+.nd .nd-pair input { min-width: 0; width: 100%; }

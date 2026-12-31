@@ -22,10 +22,33 @@ export function reference(group, activity) {
   }
 }
 
+export const foodFor = row => row.food || byId[row.id]
+
+function validCustom(food) {
+  return typeof food?.id === 'string' && food.id.startsWith('custom-') &&
+    typeof food.name === 'string' && food.name.trim() && food.unit === 'serving' &&
+    Object.keys(foods[0].values).every(k => Number.isFinite(food.values?.[k]) && food.values[k] >= 0)
+}
+
+// Notification counters only increase. Keep a per-day watermark alongside the diary
+// so retries, deleting an imported glass and re-opening the app cannot add it twice.
+export function importGlasses(diary, counts) {
+  if (!counts || diary.unavailable) return diary
+  let next = diary
+  for (const [date, count] of Object.entries(counts)) {
+    const previous = diary.glasses?.[date] || 0
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isSafeInteger(count) || count <= previous || count > 10000) continue
+    if (next === diary) next = { ...diary, water: { ...diary.water }, glasses: { ...diary.glasses } }
+    next.water[date] = [...(diary.water[date] || []), ...Array(count - previous).fill(250)]
+    next.glasses[date] = count
+  }
+  return next
+}
+
 export function sumDay(entries) {
   const values = Object.fromEntries(Object.keys(foods[0].values).map(k => [k, 0]))
-  for (const { id, qty } of entries) {
-    for (const k of Object.keys(values)) values[k] += byId[id].values[k] * qty
+  for (const row of entries) {
+    for (const k of Object.keys(values)) values[k] += foodFor(row).values[k] * row.qty
   }
   return values
 }
@@ -51,8 +74,8 @@ export function loadDiary(key) {
       throw new Error('Invalid water log')
     }
     if (!['men', 'women'].includes(data.group) || !['Sedentary', 'Moderate', 'Heavy'].includes(data.activity)
-      || !data.days || !data.custom || !Object.values(data.days).every(rows => Array.isArray(rows)
-        && rows.every(r => r && Object.hasOwn(byId, r.id) && meals.includes(r.meal) && Number.isFinite(r.qty) && r.qty > 0))) {
+      || !data.days || !data.custom || !(data.foods || []).every(validCustom) || !Object.values(data.days).every(rows => Array.isArray(rows)
+        && rows.every(r => r && (r.food ? validCustom(r.food) && r.food.id === r.id : Object.hasOwn(byId, r.id)) && meals.includes(r.meal) && Number.isFinite(r.qty) && r.qty > 0))) {
       throw new Error('Invalid food log')
     }
     return data

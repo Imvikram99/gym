@@ -73,4 +73,22 @@ public class DailyStatusTest {
         assertEquals("Protein · 13.4 / 90 g", protein.title());
         assertEquals("14% · 76.6 g left today", protein.detail());
     }
+
+    @Test public void notificationGlassesSurviveSyncWithoutDuplication() {
+        assertEquals(750, DailyStatus.waterTotal(true, 250, 0, 2));
+        assertEquals(750, DailyStatus.waterTotal(true, 750, 2, 2));
+        assertEquals(500, DailyStatus.waterTotal(true, 500, 2, 2));
+        assertEquals(250, DailyStatus.waterTotal(false, 2000, 8, 1));
+    }
+
+    @Test public void rejectOldOrRepeatedWaterActions() {
+        DailyStatus.Intake pending = new DailyStatus.Intake(true, true, 1750, 2000);
+        assertTrue(DailyStatus.acceptGlass("A", "A", "day", "day", 3, 3, true, pending));
+        assertFalse(DailyStatus.acceptGlass("A", "B", "day", "day", 3, 3, true, pending));
+        assertFalse(DailyStatus.acceptGlass("A", "A", "old", "day", 3, 3, true, pending));
+        assertFalse(DailyStatus.acceptGlass("A", "A", "day", "day", 4, 3, true, pending));
+        assertFalse(DailyStatus.acceptGlass("A", "A", "day", "day", 3, 3, false, pending));
+        assertFalse(DailyStatus.acceptGlass("A", "A", "day", "day", 3, 3, true,
+                new DailyStatus.Intake(true, true, 2000, 2000)));
+    }
 }

@@ -81,3 +81,17 @@ describe('daily notification bridge', () => {
     expect((await configureHealth('guest', '', false, false)).name).toBe('')
   })
 })
+
+it('marks each reminder separately and rejects a stale tap after replacement', async () => {
+  const day = localDay()
+  const initial = await configureHealth('guest', 'Morning', true, true, ['Evening', 'Bedtime'])
+  const second = { owner: 'guest', ...initial.extras[0] }
+  const updated = await setTaken(second, true, day)
+  expect(updated.takenDay).toBe('')
+  expect(updated.extras.map(r => r.takenDay)).toEqual([day, ''])
+  const next = await configureHealth('guest', 'Morning', false, true, ['Evening', ''])
+  expect(next.extras[0].takenDay).toBe(day)
+  await configureHealth('guest', 'Morning', true, true, ['Afternoon'])
+  await expect(setTaken(second, false, day)).rejects.toThrow()
+  expect((await syncHealth('another')).extras).toBeUndefined()
+})

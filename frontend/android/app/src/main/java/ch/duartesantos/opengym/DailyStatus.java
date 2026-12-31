@@ -44,6 +44,17 @@ final class DailyStatus {
         return hour >= 8 && hour <= 20 && scheduled > 0 && now >= scheduled && now - scheduled < 3600000L;
     }
 
+    static int waterTotal(boolean sameDay, int logged, int imported, int glasses) {
+        long total = (sameDay ? logged : 0) + 250L * Math.max(0, glasses - (sameDay ? imported : 0));
+        return (int)Math.min(Integer.MAX_VALUE, total);
+    }
+
+    static boolean acceptGlass(String profile, String current, String day, String today,
+                               int count, int expected, boolean enabled, Intake water) {
+        return enabled && !profile.isEmpty() && profile.equals(current) && today.equals(day)
+                && count == expected && count < 10000 && water.pending();
+    }
+
     static final class Intake {
         final int amount, goal;
         final boolean water;

@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { foods, localDay, reference, sumDay } from '../lib/food-log.js'
+import { foods, importGlasses, loadDiary, localDay, reference, sumDay } from '../lib/food-log.js'
 import Nutrition from './Nutrition.jsx'
 
 let root, host
@@ -31,7 +31,7 @@ it('uses distinct adult references with activity-specific energy and fibre', () 
 })
 
 it('keeps portions, recipe codes, images and nutrients aligned', () => {
-  expect(new Set(foods.map(f => f.id)).size).toBe(20)
+  expect(new Set(foods.map(f => f.id)).size).toBe(24)
   for (const [i, food] of foods.entries()) {
     expect(food.tile).toBe(i)
     expect(Object.keys(food.values)).toEqual(Object.keys(foods[0].values))
@@ -163,4 +163,66 @@ it('opens all seven RDA rows on a phone and updates them with the diary', () => 
     click('[aria-label="Quick add Boiled egg"]')
     expect(host.querySelector('.nd-rda .nd-nutrient').textContent).toContain('6.7 / 54 g')
   } finally { window.happyDOM.setInnerWidth(width) }
+})
+
+it('offers dairy, scales whey by scoop and keeps milk separate from water', () => {
+  render()
+  click('.nd-tools .nd-toggle button:nth-child(2)')
+  expect(host.querySelector('.nd-grid b').textContent).toBe('Whey protein')
+  expect(host.querySelectorAll('[aria-label="Quick add Paneer"]')).toHaveLength(1)
+  click('[aria-label="Choose portion for Whey protein"]')
+  click('[aria-label="Decrease portion"]')
+  click('dialog .nd-primary')
+  click('[aria-label="Quick add Toned milk"]')
+  const diary = loadDiary('gym_food_diary_v1_guest')
+  expect(sumDay(diary.days[localDay()]).protein).toBe(19.5)
+  expect(diary.water).toEqual({})
+})
+
+it('celebrates reaching today’s goals without breaking undo', () => {
+  const key = 'gym_food_diary_v1_guest'
+  localStorage.setItem(key, JSON.stringify({ ...loadDiary(key), custom: { water: 250, protein: 24 } }))
+  render()
+  click('[aria-label="Add 250 ml water"]')
+  expect(host.querySelector('.nd-toast').textContent).toContain('Water goal reached')
+  click('.nd-toast button')
+  expect(loadDiary(key).water[localDay()]).toEqual([])
+  click('[aria-label="Quick add Whey protein"]')
+  expect(host.querySelector('.nd-toast .burst')).toBeTruthy()
+  expect(host.querySelector('.nd-toast').textContent).toContain('Protein goal reached')
+})
+
+it('merges offline glasses across midnight, once even after a removal and a reload', () => {
+  const counts = { '2026-12-31': 2, '2027-01-01': 1 }
+  const key = 'gym_food_diary_v1_guest'
+  const before = loadDiary(key)
+  before.water['2026-12-31'] = [500]
+  const next = importGlasses(before, counts)
+  expect(next.water).toEqual({ '2026-12-31': [500, 250, 250], '2027-01-01': [250] })
+  next.water['2026-12-31'].pop()
+  localStorage.setItem(key, JSON.stringify(next))
+  const saved = loadDiary(key)
+  expect(importGlasses(saved, counts)).toBe(saved)
+  expect(importGlasses(saved, { '2027-01-01': 2 }).water['2027-01-01']).toEqual([250, 250])
+  expect(importGlasses(saved, { '2026-12-31': 1 })).toBe(saved)
+})
+
+it('stores custom servings per profile and keeps the label when editing an entry', () => {
+  const key = 'gym_food_diary_v1_guest'
+  const food = { id: 'custom-1', name: 'Coffee whey', unit: 'serving',
+    values: { ...sumDay([]), protein: 25, kcal: 130 } }
+  localStorage.setItem(key, JSON.stringify({ ...loadDiary(key), foods: [food] }))
+  render()
+  click('[aria-label="Quick add Coffee whey"]')
+  expect(energy()).toBe('130')
+  click('.nd-tabs button:last-child')
+  click('.nd-meal button')
+  click('[aria-label="Increase portion"]')
+  click('dialog .nd-primary')
+  expect(energy()).toBe('195')
+  expect(sumDay(loadDiary(key).days[localDay()]).protein).toBe(37.5)
+  render('other')
+  expect(host.querySelector('[aria-label="Quick add Coffee whey"]')).toBeNull()
+  render()
+  expect(energy()).toBe('195')
 })

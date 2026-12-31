@@ -32,6 +32,7 @@ export function dailyTotals(owner, diary, date = localDay()) {
     protein: Math.round(total.protein * 10),
     goal: Math.round((custom.protein || ref.protein) * 10),
     water: (water[date] || []).reduce((total, amount) => total + amount, 0),
+    ...(diary.glasses?.[date] ? { imported: diary.glasses[date] } : {}),
     waterGoal: custom.water || DEFAULT_WATER_GOAL,
   }
 }
@@ -52,11 +53,15 @@ export async function listenHealth(callback) {
   return native?.addListener('change', callback)
 }
 
-export async function configureHealth(owner, name, waterAlerts, proteinAlerts) {
+export async function configureHealth(owner, name, waterAlerts, proteinAlerts, extras) {
   const { native } = await plugin()
-  if (native) return native.configure({ owner: String(owner), name, waterAlerts, proteinAlerts })
+  if (native) return native.configure({ owner: String(owner), name, waterAlerts, proteinAlerts, ...(extras ? { extras } : {}) })
   const current = webState(owner)
   const data = { ...current, name, waterAlerts, proteinAlerts }
+  if (extras) data.extras = extras.map((name, index) => {
+    const existing = current.extras?.[index]
+    return existing?.name === name ? existing : { name, revision: crypto.randomUUID(), takenDay: '' }
+  })
   if (name !== current.name) {
     data.takenDay = ''
     data.revision = String(Number(current.revision || 0) + 1)
@@ -69,9 +74,10 @@ export async function setTaken(state, taken, date) {
   const { native } = await plugin()
   if (native) return native.taken({ revision: state.revision, taken, date })
   const data = webState(state.owner)
-  if (!data.name || data.revision !== state.revision || date !== localDay())
+  const item = [data, ...(data.extras || [])].find(r => r.name && r.revision === state.revision)
+  if (!item || date !== localDay())
     throw new Error('This reminder changed. Check today’s reminder again.')
-  data.takenDay = taken ? date : ''
+  item.takenDay = taken ? date : ''
   localStorage.setItem('gym_daily_v1_' + state.owner, JSON.stringify(data))
   return data
 }

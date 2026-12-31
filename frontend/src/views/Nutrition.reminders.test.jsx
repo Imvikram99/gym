@@ -80,3 +80,30 @@ it('handles an Android sync failure from Settings and recovers on retry', async 
   expect(find('dialog form')).toBeTruthy()
   expect(find('.nd-reminders')).toBeTruthy()
 })
+
+it('acknowledges Android water actions without echoing extra drinks', async () => {
+  const { localDay } = await import('../lib/food-log.js')
+  const day = localDay()
+  const next = { ...state, glasses: { [day]: 2 } }
+  native.sync.mockResolvedValue(next)
+  await mount()
+  await vi.waitFor(() => expect(native.sync).toHaveBeenCalledWith(expect.objectContaining({ imported: 2, water: 500 })))
+  const emit = native.addListener.mock.calls.at(-1)[1]
+  await act(async () => emit({ ...next }))
+  expect(find('.nd-water-details').textContent).toContain('500 /')
+  await click('.nd-water-details')
+  await click('[aria-label="Remove water entry 1"]')
+  expect(native.sync).toHaveBeenLastCalledWith(expect.objectContaining({ imported: 2, water: 250 }))
+  expect(find('.nd-water-details').textContent).toContain('250 /')
+})
+
+it('does not report a completed goal as a missing notification', async () => {
+  const { localDay, loadDiary } = await import('../lib/food-log.js')
+  const key = 'gym_food_diary_v1_guest'
+  localStorage.setItem(key, JSON.stringify({ ...loadDiary(key), water: { [localDay()]: [2000] } }))
+  native.sync.mockResolvedValue({ ...state, permission: true })
+  native.testIntake.mockResolvedValue({ water: false, protein: true })
+  await mount(true)
+  await click('dialog .nd-test')
+  expect(find('dialog').textContent).toContain('Android confirmed')
+})

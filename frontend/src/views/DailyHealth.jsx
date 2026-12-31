@@ -61,24 +61,28 @@ export function useDailyHealth(owner, diary, today) {
       return false
     } finally { setBusy(false) }
   }
-  async function mark(taken) {
-    if (await run(() => setTaken(state, taken, today))) setConfirmed(taken ? today : '')
+  async function mark(taken, item = state) {
+    if (await run(() => setTaken({ ...item, owner: state.owner }, taken, today))) setConfirmed(taken ? item.revision : '')
   }
-  const save = (name, water, protein) => run(() => configureHealth(owner, name, water, protein))
+  const save = (name, water, protein, extras) => run(() => configureHealth(owner, name, water, protein, extras))
   const retry = () => { setError(''); setAttempt(value => value + 1) }
   return { state, error, busy, mark, save, retry, settings: () => run(notificationSettings),
-    done: state?.takenDay === today, flash: confirmed === today && state?.takenDay === today }
+    today, confirmed, done: state?.takenDay === today }
 }
 
 export function MedicineRow({ health, edit, manage = false }) {
-  const { state, done, flash, mark, busy } = health
-  if (!state?.name || (done && !flash && !manage)) return null
-  return <div className={'nd-medicine' + (done ? ' nd-taken' : '')} role="status">
-    <Icon name={done ? 'checkCircle' : 'bell'} />
-    <div><b>{state.name}</b><small>{done ? 'Taken today' : 'Daily medication'}</small></div>
-    <button disabled={busy} onClick={() => mark(!done)}>{done ? 'Undo' : 'Mark taken'}</button>
-    {edit && <button className="nd-edit-med" aria-label="Edit reminder" onClick={edit}><Icon name="pencil" /></button>}
-  </div>
+  const { state, mark, busy, today, confirmed } = health
+  if (!state) return null
+  return [state, ...(state.extras || [])].map((item, index) => {
+    const done = !!item.takenDay && item.takenDay === today
+    if (!item.name || (done && !manage && confirmed !== item.revision)) return null
+    return <div key={index} className={'nd-medicine' + (done ? ' nd-taken' : '')} role="status">
+      <Icon name={done ? 'checkCircle' : 'bell'} />
+      <div><b>{item.name}</b><small>{done ? 'Taken today' : 'Daily reminder'}</small></div>
+      <button disabled={busy} onClick={() => mark(!done, item)}>{done ? 'Undo' : 'Mark taken'}</button>
+      {edit && <button className="nd-edit-med" aria-label="Edit reminder" onClick={edit}><Icon name="pencil" /></button>}
+    </div>
+  })
 }
 
 function blockedAlerts(state) {
@@ -86,7 +90,7 @@ function blockedAlerts(state) {
   return [
     state.waterAlerts && !state.waterAllowed && 'Water',
     state.proteinAlerts && !state.proteinAllowed && 'Protein',
-    state.name && !state.allowed && 'Medication',
+    (state.name || state.extras?.some(r => r.name)) && !state.allowed && 'Daily reminders',
   ].filter(Boolean)
 }
 
@@ -135,6 +139,11 @@ export function AlertSettings(props) {
 function ReminderForm({ health, owner, diary, today, close }) {
   const { state, busy, error, save } = health
   const [name, setName] = useState(state.name)
+  const [extraNames, setExtraNames] = useState(() => {
+    const names = (state.extras || []).map(r => r.name)
+    while (names.length && !names.at(-1)) names.pop()
+    return names
+  })
   const [checking, setChecking] = useState(false)
   const [result, setResult] = useState('')
   async function test() {
@@ -142,8 +151,8 @@ function ReminderForm({ health, owner, diary, today, close }) {
     setResult('')
     try {
       const posted = await testHealthAlerts(owner)
-      const missing = [state.waterAlerts && !posted.water && 'Water',
-        state.proteinAlerts && !posted.protein && 'Protein'].filter(Boolean)
+      const missing = [state.waterAlerts && totals.water < totals.waterGoal && !posted.water && 'Water',
+        state.proteinAlerts && totals.protein < totals.goal && !posted.protein && 'Protein'].filter(Boolean)
       setResult(missing.length ? 'Missing · ' + missing.join(' and ') + '. Check Android notification settings.'
         : 'Android confirmed the notifications. Pull down to see today’s progress.')
     } catch (e) { setResult(e.message || 'Could not check notifications.') }
@@ -166,7 +175,9 @@ function ReminderForm({ health, owner, diary, today, close }) {
     <MedicineRow health={health} manage />
     <form onSubmit={async e => {
       e.preventDefault()
-      if (await save(name.trim(), water, protein)) close()
+      const extras = extraNames.map(n => n.trim())
+      const saved = extras.length ? await save(name.trim(), water, protein, extras) : await save(name.trim(), water, protein)
+      if (saved) close()
     }}>
       <label className="nd-keep"><input type="checkbox" checked={water}
         onChange={e => setWater(e.target.checked)} />Water reminders</label>
@@ -175,6 +186,8 @@ function ReminderForm({ health, owner, diary, today, close }) {
       {android && <>
         {(water || protein) && (water !== state.waterAlerts || protein !== state.proteinAlerts
           ? <p>Save your changes to update Android notifications.</p>
+          : !(water && totals.water < totals.waterGoal || protein && totals.protein < totals.goal)
+            ? <p>🎉 All enabled goals reached. Reminders return tomorrow.</p>
           : !blocked && <button type="button" className="nd-test" onClick={test} disabled={busy || checking}>
             {checking ? 'Checking…' : 'Test notifications now'}
           </button>)}
@@ -184,7 +197,14 @@ function ReminderForm({ health, owner, diary, today, close }) {
         <input value={name} placeholder="Medication name" maxLength={64} autoComplete="off"
           onChange={e => setName(e.target.value)} />
       </label>
-      <p>Enter a name to enable the reminder. Clear it and save to remove it. Mark it taken to hide it until tomorrow.</p>
+      {extraNames.map((value, i) => <label key={i}>Daily reminder {i + 2}
+        <input value={value} placeholder="Reminder name" maxLength={64} autoComplete="off"
+          onChange={e => setExtraNames(extraNames.map((n, j) => i === j ? e.target.value : n))} />
+      </label>)}
+      {extraNames.length < 7 && <button type="button" className="nd-create" onClick={() => setExtraNames([...extraNames, ''])}>
+        <Icon name="plus" />Add another reminder
+      </button>}
+      <p>Clear a name and save to remove it. Mark each reminder taken to hide it until tomorrow.</p>
       {name.trim() !== state.name && health.done && name.trim() && <p>Changing the name starts a new reminder for today.</p>}
       {android && !blocked && <button type="button" className="nd-settings-link" onClick={health.settings}>Open Android notification settings</button>}
       {error && <p role="alert">{error}</p>}

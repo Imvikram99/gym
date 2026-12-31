@@ -8,15 +8,25 @@ Open **Nutrition** and tap **Water & protein reminders** just above **Daily ener
 
 Reminders are scheduled for 8 AM, 10 AM, noon, 2 PM, 4 PM, 6 PM and 8 PM in the device time zone. Logging updates the cards silently. Each goal stops its own alerts when reached and resets at local midnight. Removing an entry or raising a goal can resume reminders. Android may delay delivery to save battery. Alerts delayed by an hour or more are skipped.
 
-Save a name to enable a single daily medication reminder. Use **Mark taken** after taking it. A green confirmation replaces the reminder briefly. Open the bell to see today's status or undo an accidental completion. Changing the name starts a new reminder. Clearing the name removes it. No medicine is selected automatically.
+Save a name to enable a daily reminder. Tap **Add another reminder** for up to eight names. Each has its own notification and completion status. Use **Mark taken** after taking it. A green confirmation replaces the reminder briefly. Open the bell to see today's status or undo an accidental completion. Changing the name starts a new reminder. Clearing the name removes it. No medicine is selected automatically.
 
 The reminder returns on the next local calendar day. Android can defer the midnight update during battery restrictions or after a force-stop. Reopening the app refreshes it. It is a daily checklist without a guaranteed alarm time. Android notification permission is required. The medication notification requests secret lock-screen visibility. The app stores the reminder locally for the active profile and omits its native preferences from cloud backup and transfer.
+
+Expand the Android water notification and tap **+250 ml** to record a glass without opening Gym PPL. The phone may require unlocking. The diary imports these glasses by local date when Nutrition opens. To correct a tap, open Water and remove the entry.
+
+Water and protein progress cards disappear at their goals. The step goal also disappears. To keep counting and support Walk to unlock, Android still shows a quiet [foreground service notice](https://developer.android.com/develop/background-work/services/fgs). Finishing a goal gives a short celebration.
+
+## Dairy and custom food
+
+Choose **Dairy** for whey, toned milk, curd, paneer and paneer dishes. The whey serving represents powder alone. Log milk separately. The catalogue uses sample labels for [whey](https://www.optimumnutrition.com/products/gold-standard-100-whey-protein-powder-eu), [milk](https://www.bigbasket.com/pd/306926/amul-homogenised-toned-milk-1-l-carton/), [curd](https://www.bigbasket.com/pd/40323755/amul-masti-dahi-1-kg-bucket/) and [paneer](https://www.swiggy.com/stores/instamart/item/IX8H30PL2E). Milk is approximated at 1 g per ml. These examples use rounded label values. Nutrients missing from the label contribute nothing to the reported totals, so micronutrients may be underestimated.
+
+Choose **Add custom food** for another brand or recipe. Give it a serving name and enter calories and any known nutrients for that serving. Save to keep it on this profile, then choose the portion and meal to log. You can find saved foods by name.
 
 ## Try it in a minute
 
 1. Open **Nutrition**. Open **Targets** to select an adult reference group and daily activity. Blank energy and protein fields follow that reference. Enter personal goals if you already have them.
 2. Tap the egg’s **+** twice and choose **Wheat roti → 2 servings → Lunch**. Each plus adds a single serving using the time of day to suggest the meal.
-3. Tap **Chicken curry → Grams**, enter 100 and add it to Lunch. **Food log** lets you change amounts, move a food to another meal, or remove it. **Undo** reverses the last change.
+3. Tap **Chicken curry → Grams**, enter 100 and add it to Lunch. **Food diary** lets you change amounts, move a food to another meal, or remove it. **Undo** reverses the last change.
 4. Open **Daily RDA** to compare protein, fibre, calcium, iron, magnesium, zinc and vitamin C with the selected reference. Change the date to review an earlier day. Each date keeps its own entries.
 5. Use **Sweets** for mithai, or search for *paratha* to see plain, aloo and paneer versions. Choose **Coke** for a 200 ml glass, 300 ml, 330 ml or a custom volume. The portion editor shows added sugar for that drink.
 6. Use **+250 ml** or **+500 ml** on the Water card. Tap **Water** to enter a custom amount or remove an entry. The water tracker starts at 2,000 ml. Change this in **Targets**. Plain water has its own dated log. Adding or removing a drink of water leaves calories and meal counts unchanged. Coke contributes to food totals only.

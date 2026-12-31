@@ -1,7 +1,8 @@
+import { Burst } from '../components/Burst.jsx'
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import { ReminderEntry, AlertSettings, MedicineRow, useDailyHealth } from './DailyHealth.jsx'
-import { DEFAULT_WATER_GOAL, byId, foods, labels, loadDiary, localDay, mealNow, meals, reference, sumDay, units } from '../lib/food-log.js'
+import { DEFAULT_WATER_GOAL, foodFor, foods, importGlasses, labels, loadDiary, localDay, mealNow, meals, reference, sumDay, units } from '../lib/food-log.js'
 import './Nutrition.css'
 
 const fmt = value => value.toLocaleString('en-IN', { maximumFractionDigits: 1 })
@@ -11,6 +12,10 @@ const portion = (food, qty = 1) => food.ml ? fmt(qty * food.ml) + ' ml' : fmt(qt
 const dateOf = day => new Date(day + 'T12:00:00')
 
 function Photo({ food }) {
+  if (food.tile == null) return <span aria-hidden="true" className="nd-photo nd-custom-icon"><Icon name="apple" size={38} /></span>
+  if (food.tile >= 20) return <span aria-hidden="true" className="nd-photo nd-dairy" style={{
+    backgroundPosition: (food.tile % 2) * 100 + '% ' + (food.tile >= 22 ? 100 : 0) + '%',
+  }} />
   const extra = food.tile >= 12
   const row = Math.floor((extra ? food.tile - 12 : food.tile) / 4)
   return <span aria-hidden="true" className={extra ? 'nd-photo nd-extra' : 'nd-photo'} style={{
@@ -72,7 +77,7 @@ function Targets({ diary, save, close }) {
 }
 
 function Portion({ entry, editing, save, remove, close }) {
-  const food = byId[entry.id]
+  const food = foodFor(entry)
   const size = food.ml || food.grams
   const [measured, setMeasured] = useState(!!entry.weighed || !!food.ml)
   const [value, setValue] = useState(measured ? Math.round(entry.qty * size) : entry.qty)
@@ -80,7 +85,7 @@ function Portion({ entry, editing, save, remove, close }) {
   const qty = Number(value) / (measured ? size : 1)
   const valid = Number.isFinite(qty) && qty <= 50 && (measured
     ? Number.isInteger(Number(value)) && qty > 0 : qty >= 0.01)
-  const nutrients = sumDay([{ id: food.id, qty: valid ? qty : 0 }])
+  const nutrients = sumDay([{ ...entry, qty: valid ? qty : 0 }])
   const step = food.ml ? 50 : measured ? 25 : 0.5
   function switchUnit(next) {
     if (next === measured) return
@@ -90,13 +95,13 @@ function Portion({ entry, editing, save, remove, close }) {
   return <Sheet title={food.name} close={close}>
     <div className="nd-dish"><Photo food={food} />
       <div><strong>{kcal(nutrients.kcal)} kcal</strong>
-        {food.ml ? <p>{fmt(nutrients.carbs)} g carbs · {fmt(valid ? qty * food.sugar : 0)} g added sugar</p>
+        {food.id === 'COKE-IN' ? <p>{fmt(nutrients.carbs)} g carbs · {fmt(valid ? qty * food.sugar : 0)} g added sugar</p>
           : <p>{fmt(nutrients.protein)} g protein · {fmt(nutrients.carbs)} g carbs · {fmt(nutrients.fat)} g fat</p>}
       </div>
     </div>
-    <form onSubmit={e => { e.preventDefault(); if (valid) save({ id: food.id, qty, meal, weighed: measured }) }}>
+    <form onSubmit={e => { e.preventDefault(); if (valid) save({ ...entry, qty, meal, weighed: measured }) }}>
       <div className="nd-row"><b>{food.ml ? 'Volume (ml)' : 'Portion'}</b>
-        {food.ml && <div className="nd-toggle">{[200, 300, 330].map(ml =>
+        {food.ml && <div className="nd-toggle">{(food.dairy ? [100, 200, 250] : [200, 300, 330]).map(ml =>
           <button key={ml} type="button" aria-pressed={Number(value) === ml} onClick={() => setValue(ml)}>{ml}</button>)}</div>}
         {food.grams && <div className="nd-toggle">
           <button type="button" aria-pressed={!measured} onClick={() => switchUnit(false)}>Servings</button>
@@ -110,8 +115,9 @@ function Portion({ entry, editing, save, remove, close }) {
           value={value} onChange={e => setValue(e.target.value)} required />
         <button type="button" aria-label="Increase portion" onClick={() => setValue(+((+value || 0) + step).toFixed(2))}><Icon name="plus" /></button>
       </div>
-      {food.ml ? <p className="nd-center">Regular Coke · excluded from plain water</p>
-        : <p className="nd-center">{portion(food)}{food.grams ? ' ≈ ' + food.grams + ' g' : ' · hard boiled'}{food.id === 'BFP241' && ' · with coconut'}</p>}
+      {food.ml ? <p className="nd-center">{food.name} · excluded from plain water</p>
+        : <p className="nd-center">{portion(food)}{food.grams ? ' ≈ ' + food.grams + ' g' : food.id === 'ASC056' ? ' · hard boiled' : ''}{food.id === 'BFP241' && ' · with coconut'}</p>}
+      {food.id === 'WHEY' && <p>Estimate for 30 g of powder alone. Log milk separately. Use Add custom food for a different label.</p>}
       <label>Meal<select value={meal} onChange={e => setMeal(e.target.value)}>
         {meals.map(item => <option key={item}>{item}</option>)}
       </select></label>
@@ -197,30 +203,62 @@ function Summary({ total, diary, edit, children }) {
   </aside>
 }
 
-function Library({ open, add }) {
+function CustomFood({ close, save, initial }) {
+  const [name, setName] = useState(initial)
+  const [values, setValues] = useState({})
+  return <Sheet title="Add custom food" close={close}>
+    <form onSubmit={e => {
+      e.preventDefault()
+      if (!name.trim()) return
+      const food = { id: 'custom-' + crypto.randomUUID(), name: name.trim(), unit: 'serving',
+        keywords: '', values: Object.fromEntries(Object.keys(foods[0].values).map(k => [k, Number(values[k] || 0)])) }
+      save(food)
+    }}>
+      <label>Food name<input required maxLength={64} placeholder="e.g. My whey, 1 scoop" value={name}
+        onChange={e => setName(e.target.value)} /></label>
+      <p>Enter values for one serving. Include the serving size in the name. Blank nutrients won’t count toward your totals.</p>
+      <div className="nd-pair">{['kcal', 'protein', 'carbs', 'fat', 'fibre', 'calcium'].map(key =>
+        <label key={key}>{({ kcal: 'Energy (kcal)', protein: 'Protein (g)', carbs: 'Carbs (g)', fat: 'Fat (g)', fibre: 'Fibre (g)', calcium: 'Calcium (mg)' })[key]}
+          <input type="number" inputMode="decimal" min="0" max="20000" step="any" required={key === 'kcal'}
+            value={values[key] ?? ''} placeholder={key === 'kcal' ? 'Required' : 'Optional'}
+            onChange={e => setValues({ ...values, [key]: e.target.value })} />
+        </label>)}</div>
+      <button type="submit" disabled={!name.trim()} className="nd-primary">Save &amp; choose portion</button>
+    </form>
+  </Sheet>
+}
+
+const foodEntry = food => ({ id: food.id, qty: 1, meal: mealNow(), ...(food.tile == null ? { food } : {}) })
+
+function Library({ open, add, custom, create }) {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('All')
-  const list = foods.filter(f => (filter === 'Sweets' ? f.sweet : filter === 'All' || f.veg === (filter === 'Veg'))
+  const catalogue = filter === 'Dairy' ? [...foods.filter(f => f.dairy), ...foods.filter(f => f.id === 'ASC195' || f.id === 'ASC105')] : [...custom, ...foods]
+  const list = catalogue.filter(f => (filter === 'Sweets' ? f.sweet : filter === 'All' || filter === 'Dairy' || f.veg === (filter === 'Veg'))
     && (f.name + ' ' + f.keywords).toLowerCase().includes(query.trim().toLowerCase()))
   return <>
     <div className="nd-tools">
       <div className="nd-search"><Icon name="magnifier" /><input type="search" placeholder="Search foods" aria-label="Search foods"
         value={query} onChange={e => setQuery(e.target.value)} /></div>
-      <div className="nd-toggle">{['All', 'Veg', 'Non-veg', 'Sweets'].map(f => <button key={f} aria-pressed={f === filter} onClick={() => setFilter(f)}>{f}</button>)}</div>
+      <div className="nd-toggle">{['All', 'Dairy', 'Veg', 'Non-veg', 'Sweets'].map(f => <button key={f} aria-pressed={f === filter} onClick={() => setFilter(f)}>{f}</button>)}</div>
     </div>
+    <button className="nd-create" onClick={() => { create(query.trim()); setFilter('All'); setQuery('') }}>
+      <Icon name="plus" />Add custom food
+    </button>
     <div className="nd-grid">
       {list.map(food => <article key={food.id}>
         <button className="nd-food" aria-label={'Choose portion for ' + food.name} onClick={() => open(food)}>
           <Photo food={food} />
           <span className="nd-caption"><b>{food.name}</b>
-            <small>{food.unit === 'portion' || food.unit === 'serving' ? food.grams + ' g' : portion(food)} · {kcal(food.values.kcal)} kcal</small>
+            <small>{(food.unit === 'portion' || food.unit === 'serving') && food.grams ? food.grams + ' g' : portion(food)} · {kcal(food.values.kcal)} kcal</small>
+            {(filter === 'Dairy' || food.dairy || food.tile == null) && <small>{fmt(food.values.protein)} g protein</small>}
           </span>
         </button>
         <button className="nd-add" aria-label={'Quick add ' + food.name} onClick={() => add(food)}><Icon name="plus" /></button>
       </article>)}
     </div>
     {!list.length && <div className="nd-empty"><b>No matching foods</b><button onClick={() => { setQuery(''); setFilter('All') }}>Show all foods</button></div>}
-    <p>Tap a photo to adjust the portion or + to log one serving. Estimates use the <a href="https://www.anuvaad.org.in/indian-nutrient-databank/" target="_blank" rel="noreferrer">Indian Nutrient Databank</a> and <a href="https://www.coca-cola.com/in/en/brands/coca-cola/products-coca-cola" target="_blank" rel="noreferrer">Coca-Cola India</a>. Recipes and serving sizes vary.</p>
+    <p>Tap a photo to adjust the portion or + to log one serving. Estimates use the <a href="https://www.anuvaad.org.in/indian-nutrient-databank/" target="_blank" rel="noreferrer">Indian Nutrient Databank</a> and <a href="https://www.coca-cola.com/in/en/brands/coca-cola/products-coca-cola" target="_blank" rel="noreferrer">Coca-Cola India</a>. Dairy and whey use sample product labels. Unlisted nutrients are excluded. Recipes and serving sizes vary.</p>
   </>
 }
 
@@ -232,11 +270,14 @@ function Log({ rows, edit, browse }) {
     if (!group.length) return null
     return <section className="nd-meal" key={meal}>
       <div className="nd-row"><h2>{meal}</h2><b>{kcal(sumDay(group).kcal)} kcal</b></div>
-      {group.map(({ id, qty, index, weighed }) => <button key={index} onClick={() => edit(index)}>
-        <Photo food={byId[id]} />
-        <span><b>{byId[id].name}</b><small>{weighed && byId[id].grams ? Math.round(qty * byId[id].grams) + ' g' : portion(byId[id], qty)} · {kcal(qty * byId[id].values.kcal)} kcal</small></span>
+      {group.map(row => {
+        const { qty, index, weighed } = row
+        const item = foodFor(row)
+        return <button key={index} onClick={() => edit(index)}>
+        <Photo food={item} />
+        <span><b>{item.name}</b><small>{weighed && item.grams ? Math.round(qty * item.grams) + ' g' : portion(item, qty)} · {kcal(qty * item.values.kcal)} kcal</small></span>
         <Icon name="pencil" />
-      </button>)}
+      </button> })}
     </section>
   })
 }
@@ -274,15 +315,32 @@ export default function Nutrition({ owner = 'guest', openAlerts = false }) {
       setWarning('')
     } catch { setWarning('Storage unavailable. Changes will be lost when you leave this tab.') }
   }
+  useEffect(() => {
+    const merged = importGlasses(diary, health.state?.glasses)
+    if (merged === diary) return
+    setUndo(null)
+    setDiary(merged)
+    try { localStorage.setItem(key, JSON.stringify(merged)) }
+    catch { setWarning('Could not save water entries. Reopen Nutrition to retry.') }
+  }, [health.state, diary, key])
   function update(next, message, date = day, field = 'days') {
-    setUndo(message ? { message, before: diary[field][date] || [], date, field } : null)
+    let win = false
+    if (message && date === today) {
+      const water = field === 'water'
+      const amount = list => water ? list.reduce((a, b) => a + b, 0) : Math.round(sumDay(list).protein * 10) / 10
+      const goal = water ? diary.custom.water || DEFAULT_WATER_GOAL :
+        diary.custom.protein || reference(diary.group, diary.activity).protein
+      win = amount(diary[field][date] || []) < goal && amount(next) >= goal
+      if (win) message = water ? 'Water goal reached!' : 'Protein goal reached!'
+    }
+    setUndo(message ? { message, win, before: diary[field][date] || [], date, field } : null)
     persist({ ...diary, [field]: { ...diary[field], [date]: next } })
   }
   function addWater(ml, date = day) {
     update([...(diary.water[date] || []), ml], fmt(ml) + ' ml water added', date, 'water')
   }
   function add(row, date = day) {
-    update([...(diary.days[date] || []), row], byId[row.id].name + ' added to ' + row.meal.toLowerCase(), date)
+    update([...(diary.days[date] || []), row], foodFor(row).name + ' added to ' + row.meal.toLowerCase(), date)
   }
   function go(date) {
     setPast(date === today ? null : date)
@@ -317,17 +375,22 @@ export default function Nutrition({ owner = 'guest', openAlerts = false }) {
       <div className="nd-main">
         <div className="nd-tabs">
           <button aria-pressed={!showLog} onClick={() => setShowLog(false)}><Icon name="grid" />Add food</button>
-          <button aria-pressed={showLog} onClick={() => setShowLog(true)}><Icon name="list" />Food log <span>{rows.length}</span></button>
+          <button aria-pressed={showLog} onClick={() => setShowLog(true)}><Icon name="list" />Food diary <span>{rows.length}</span></button>
         </div>
         {showLog ? <Log rows={rows} edit={index => setDialog({ index, entry: rows[index], day })} browse={() => setShowLog(false)} />
-          : <Library open={food => setDialog({ entry: { id: food.id, qty: 1, meal: mealNow() }, day })}
-              add={food => add({ id: food.id, qty: 1, meal: mealNow() })} />}
+          : <Library custom={diary.foods || []} create={initial => setDialog({ create: true, initial, day })}
+              open={food => setDialog({ entry: foodEntry(food), day })} add={food => add(foodEntry(food))} />}
         <p>Saved on this device only. Separate from openNutrition.</p>
       </div>
     </div>
-    {undo && <div className="nd-toast" role="status">{undo.message}
+    {undo && <div className="nd-toast" role="status">
+      {undo.win && <span style={{ position: 'relative' }}><Burst />🎉</span>}{undo.message}
       <button onClick={() => update(undo.before, null, undo.date, undo.field)}>Undo</button>
     </div>}
+    {dialog?.create && <CustomFood initial={dialog.initial} close={() => setDialog(null)} save={food => {
+      persist({ ...diary, foods: [food, ...(diary.foods || [])] })
+      setDialog({ entry: foodEntry(food), day: dialog.day })
+    }} />}
     {dialog?.targets && <Targets diary={diary} close={() => setDialog(null)} save={settings => persist({ ...diary, ...settings })} />}
     {dialog?.alerts && <Sheet title="Water & protein reminders" close={() => setDialog(null)}>
       <AlertSettings health={health} owner={owner} diary={diary} today={today} close={() => setDialog(null)} />

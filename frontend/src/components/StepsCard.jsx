@@ -1,3 +1,4 @@
+import { Burst } from './Burst.jsx'
 import { useEffect, useState } from 'react'
 import { platformNow } from '../lib/platform-now.js'
 import { phoneSteps } from '../lib/phone-steps.js'
@@ -83,7 +84,7 @@ function PhoneSteps() {
       </button>
     </div>
     {!started && <p>Allow physical activity and notifications to count steps in the background, even with the screen off. No GPS needed.</p>}
-    {running && <p>{count >= goal ? 'Daily goal reached' : number(goal - count) + ' steps to your goal'} · {Math.floor(fraction * 100)}%</p>}
+    {running && <p>{count >= goal ? <span style={{ position: 'relative' }}><Burst />🎉 Daily goal reached</span> : number(goal - count) + ' steps to your goal'} · {Math.floor(fraction * 100)}%</p>}
     {data.walkLeft > 0 && <div className="focus-walk" role="status">
       <strong>{number(data.walkLeft)} steps left to unlock your apps</strong>
       <progress aria-label="Walk to unlock" max="1000" value={1000 - data.walkLeft} />
