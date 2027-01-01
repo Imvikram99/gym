@@ -14,7 +14,7 @@ The reminder returns on the next local calendar day. Android can defer the midni
 
 Expand the Android water notification and tap **+250 ml** to record a glass without opening Gym PPL. The phone may require unlocking. The diary imports these glasses by local date when Nutrition opens. To correct a tap, open Water and remove the entry.
 
-Water and protein progress cards disappear at their goals. The step goal also disappears. To keep counting and support Walk to unlock, Android still shows a quiet [foreground service notice](https://developer.android.com/develop/background-work/services/fgs). Finishing a goal gives a short celebration.
+Water and protein progress cards disappear at their goals. The step goal also disappears. To keep counting, Android still shows a quiet [foreground service notice](https://developer.android.com/develop/background-work/services/fgs). Finishing a goal gives a short celebration.
 
 ## Dairy and custom food
 

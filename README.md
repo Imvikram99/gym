@@ -16,15 +16,6 @@ Android uses a 100 m radius, so a nearby street can count as home. At 25% bright
 
 On phones that show an estimated percentage, move the system slider to 25%, then tap **Calibrate 25% threshold** to use that setting as the cutoff. Adaptive brightness can change the reading.
 
-## App limits on Android
-
-On Home expand **Steps today → App limits · Walk to unlock**, or open **Settings → Reminders → App limits**. Pick apps, save and enable **Gym PPL app limits** in Android Accessibility. Limits apply to the listed Android apps, including the entire YouTube app. Browser sites and cloned apps with other package names are outside the selection.
-
-- **Walk to unlock** is the default. A direct switch between selected apps continues one 10-minute timer. Leaving the selected group or turning the screen off resets an unfinished session. At 10 minutes the phone returns to Home. Reopening any selected app sends you Home until the phone counts 1,000 new steps. Previous steps do not count. The walking requirement persists across midnight and restarts. The next session starts fresh.
-- **Daily timer** is an alternative. It allows each selected app 10 minutes of cumulative use until local midnight. It does not require a walk.
-
-The Accessibility service uses window package names and Android’s Home action. It does not request window contents, gestures, keystrokes or usage history. Selections, timers and remaining steps stay in private device storage excluded from backup. Use **Turn off app limits** or disable the service in Accessibility at any time. A device that restricts sideloaded Accessibility services may prevent this feature from running. This is a voluntary app timer. Android can delay window or sensor events, and an interrupted service cannot enforce limits.
-
 ## Android step counter
 
 Step counting starts automatically after setup on compatible Android phones. Allow physical activity and notifications when Android asks. The first sensor reading sets the starting point. Carry the phone while walking. The ongoing **Daily steps** notification shows progress even with the screen off. Tap **Pause** there or on Home to stop counting. Use **Resume** on Home to start again without including steps taken during the break.
@@ -110,7 +101,7 @@ Workout history and body measurements are shared across plans. Each plan keeps i
 
 | ID | Required behavior |
 | --- | --- |
-| R01 · Home | Show the selected plan, current week and today’s session. Keep the plan choices, benefits and trade-offs in Settings. Offer Original openGym as a reversible choice. Give an unfinished workout a prominent Resume action. Starting a second workout requires finishing or explicitly discarding the first. |
+| R01 · Home | Show this week and today’s session. Expand routines in Plan to see the exercises and sets. Keep the plan choices, benefits and trade-offs in Settings. Offer Original openGym as a reversible choice. Give an unfinished workout a prominent Resume action. Starting a second workout requires finishing or explicitly discarding the first. |
 | R02 · Routines | Let the lifter reorder, remove, and add exercises from the openGym exercise library. Offer a reset to defaults with confirmation. Snapshot the routine at session start so edits cannot rewrite past sessions. |
 | R03 · Exercise | Show the current exercise, its position in the workout, the three coaching choices, and a set table with Set, Previous, Weight, Reps and Done. Keep the log available without starting a video. Allow moving between exercises in any order. |
 | R04 · Sets | Start with one editable row. Add, edit, undo completion or remove a set. Weight accepts nonnegative decimals and reps require a positive integer. Blank values stay drafts. Show validation beside the affected field. Default to kg and support lb, converting displayed loads when units change. |

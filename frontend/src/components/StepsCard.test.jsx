@@ -3,11 +3,12 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import StepsCard from './StepsCard.jsx'
+import { startPhoneSteps } from '../lib/phone-steps.js'
 
 const mock = vi.hoisted(() => ({
   platform: 'android', remove: vi.fn(),
   plugin: {
-    status: vi.fn(), addListener: vi.fn(), begin: vi.fn(), pauseCounting: vi.fn(),
+    autoStart: vi.fn(), status: vi.fn(), addListener: vi.fn(), begin: vi.fn(), pauseCounting: vi.fn(),
     setGoal: vi.fn(), openSettings: vi.fn(),
   },
 }))
@@ -104,4 +105,12 @@ it.each([null, 'ios'])('does not present Android totals on %s', async platform =
   await mount()
   expect(host.textContent).toBe('')
   expect(mock.plugin.status).not.toHaveBeenCalled()
+})
+
+it('keeps automatic step counting without app restrictions after an upgrade', async () => {
+  await startPhoneSteps()
+  expect(mock.plugin.autoStart).toHaveBeenCalledOnce()
+  await mount({ ...initial, running: true, walkLeft: 900 })
+  expect(host.textContent).toContain('Steps today')
+  expect(host.textContent).not.toMatch(/unlock|app limits|accessibility/i)
 })

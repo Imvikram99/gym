@@ -2,7 +2,6 @@ import { Burst } from './Burst.jsx'
 import { useEffect, useState } from 'react'
 import { platformNow } from '../lib/platform-now.js'
 import { phoneSteps } from '../lib/phone-steps.js'
-import AppLimits from './AppLimits.jsx'
 import './StepsCard.css'
 
 // Phone totals stay separate from Health Connect, which may already include
@@ -85,10 +84,6 @@ function PhoneSteps() {
     </div>
     {!started && <p>Allow physical activity and notifications to count steps in the background, even with the screen off. No GPS needed.</p>}
     {running && <p>{count >= goal ? <span style={{ position: 'relative' }}><Burst />🎉 Daily goal reached</span> : number(goal - count) + ' steps to your goal'} · {Math.floor(fraction * 100)}%</p>}
-    {data.walkLeft > 0 && <div className="focus-walk" role="status">
-      <strong>{number(data.walkLeft)} steps left to unlock your apps</strong>
-      <progress aria-label="Walk to unlock" max="1000" value={1000 - data.walkLeft} />
-    </div>}
     {problem && <div role="status">
       {problem === 'permission' ? <>
         <p>Allow physical activity and notifications, including Daily steps. Then tap Start.</p>
@@ -96,7 +91,6 @@ function PhoneSteps() {
       </> : <p>{problem === 'sensor' ? 'The step sensor did not respond.' : 'Android interrupted step tracking.'} Tap Start to try again.</p>}
     </div>}
     {error && <p role="alert">{error}</p>}
-    <AppLimits />
     <details>
       <summary>Last 7 days &amp; daily goal</summary>
       <div className="steps-week">

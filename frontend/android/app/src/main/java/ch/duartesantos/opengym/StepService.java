@@ -43,27 +43,6 @@ public class StepService extends Service implements SensorEventListener {
     private final Runnable publish = () -> { scheduled = false; publish(); };
     private SensorManager sensors;
     private int bootId;
-    private int walkLeft;
-    private long lockedAt;
-
-    static int remaining(Context c) {
-        return active != null ? active.walkLeft : prefs(c).getInt("walkLeft", 0);
-    }
-
-    static void lockForWalk() {
-        if (active == null || active.walkLeft > 0) return;
-        active.lockedAt = SystemClock.elapsedRealtimeNanos();
-        active.walkLeft = FocusRules.STEPS;
-        active.publish();
-    }
-
-    static void clearWalk(Context c) {
-        if (active != null) {
-            active.walkLeft = 0;
-            active.lockedAt = 0;
-            active.publish();
-        } else prefs(c).edit().remove("walkLeft").remove("lockedAt").apply();
-    }
     private boolean registered;
     private final BroadcastReceiver clock = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) { publish(); }
@@ -145,8 +124,6 @@ public class StepService extends Service implements SensorEventListener {
         try {
             bootId = Settings.Global.getInt(getContentResolver(), Settings.Global.BOOT_COUNT, -1);
             ledger.boot = p.getInt("boot", -1);
-            walkLeft = p.getInt("walkLeft", 0);
-            lockedAt = ledger.boot == bootId && bootId >= 0 ? p.getLong("lockedAt", 0) : 0;
             if (bootId >= 0) {
                 ledger.last = p.getLong("raw", -1);
                 ledger.timestamp = p.getLong("timestamp", -1);
@@ -194,18 +171,8 @@ public class StepService extends Service implements SensorEventListener {
         long lag = Math.max(0L, SystemClock.elapsedRealtimeNanos() - event.timestamp);
         long at = System.currentTimeMillis() - lag / 1_000_000L;
         boolean first = ledger.last < 0 && event.sensor.getType() == Sensor.TYPE_STEP_COUNTER;
-        long previous = ledger.timestamp;
-        long delta = ledger.accept(bootId, event.timestamp, (long)event.values[0],
+        ledger.accept(bootId, event.timestamp, (long)event.values[0],
                 event.sensor.getType() == Sensor.TYPE_STEP_DETECTOR, StepLedger.day(at));
-        if (walkLeft > 0 && delta > 0) {
-            walkLeft = FocusRules.afterSteps(walkLeft, delta, previous, event.timestamp, lockedAt);
-            if (walkLeft == 0) {
-                lockedAt = 0;
-                publish();
-                FocusService.unlocked(this);
-                return;
-            }
-        }
         if (first) save();
         // Coalesce writes, notification refreshes and bridge events while walking.
         if (!scheduled) scheduled = handler.postDelayed(publish, 3000);
@@ -216,8 +183,7 @@ public class StepService extends Service implements SensorEventListener {
     private void save() {
         SharedPreferences p = prefs(this);
         SharedPreferences.Editor edit = p.edit().putLong("raw", ledger.last)
-                .putInt("boot", ledger.boot).putLong("timestamp", ledger.timestamp)
-                .putInt("walkLeft", walkLeft).putLong("lockedAt", lockedAt);
+                .putInt("boot", ledger.boot).putLong("timestamp", ledger.timestamp);
         Set<String> week = new HashSet<>(Arrays.asList(StepLedger.week(System.currentTimeMillis())));
         ledger.days.keySet().retainAll(week);
         for (String key : p.getAll().keySet()) {
@@ -248,12 +214,11 @@ public class StepService extends Service implements SensorEventListener {
         PendingIntent open = PendingIntent.getActivity(this, ID, new Intent(this, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), flags);
         PendingIntent pause = PendingIntent.getService(this, ID, new Intent(this, StepService.class).setAction(PAUSE), flags);
-        String details = walkLeft > 0 ? walkLeft + " more steps to unlock your apps"
-                : getString(R.string.steps_progress, goal);
+        String details = getString(R.string.steps_progress, goal);
         // Android requires a foreground notification for the active sensor even after the goal.
         if (count >= goal) return new NotificationCompat.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_steps).setContentIntent(open)
-                .setContentTitle(walkLeft > 0 ? details : "Activity tracking active")
+                .setContentTitle("Activity tracking active")
                 .setOngoing(true).setSilent(true).setShowWhen(false).setOnlyAlertOnce(true)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .addAction(0, getString(R.string.steps_pause), pause).build();
@@ -261,7 +226,7 @@ public class StepService extends Service implements SensorEventListener {
         return new NotificationCompat.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_steps).setContentIntent(open)
                 .setContentTitle(getString(R.string.steps_today, count))
-                .setContentText(intake.isEmpty() || walkLeft > 0 ? details : intake.replace("\n", "  ·  "))
+                .setContentText(intake.isEmpty() ? details : intake.replace("\n", "  ·  "))
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(intake.isEmpty() ? details : details + "\n" + intake))
                 .setProgress(goal, (int)Math.min(count, goal), false)
                 .setPriority(NotificationCompat.PRIORITY_LOW).setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
@@ -275,7 +240,7 @@ public class StepService extends Service implements SensorEventListener {
         if (sensors != null) sensors.unregisterListener(this);
         if (registered) unregisterReceiver(clock);
         registered = false;
-        if (active == this) { active = null; FocusService.stepsPaused(); }
+        if (active == this) active = null;
         stopForeground(STOP_FOREGROUND_REMOVE);
     }
 

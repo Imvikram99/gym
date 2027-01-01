@@ -12,6 +12,7 @@ import {
 import Icon from '../components/Icon.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import { currentPlan } from '../lib/training-plans.js'
+import { PplGuide, RoutinePreview } from '../components/TrainingPlan.jsx'
 import { SeasonDeco } from '../components/Seasonal.jsx'
 import { Button, Row, Section, Segmented } from '../components/ui.jsx'
 import SwipeRow from '../components/SwipeRow.jsx'
@@ -478,6 +479,9 @@ function EditRoutines({ list, update, sub, remove, folder }) {
 }
 
 function Routines({ S, update, nav }) {
+  const [expanded, setExpanded] = useState(null)
+  const plan = currentPlan(S)
+  const previews = plan.id !== 'original'
   const [edit, setEdit] = useState(false)
   const [flash, setFlash] = useState(null)
   // Which folders are open on this device (lib/routine-folders.js), keyed by lower-case name.
@@ -546,7 +550,11 @@ function Routines({ S, update, nav }) {
           const open = !g.folder || (openFolders[g.folder.toLowerCase()] ?? folderOpen(g.folder))
           const list = open && <HeldRoutines key={'l' + (g.fav ? '*' : g.folder)} list={g.routines} update={update} className="list routine-list plan-routines"
             data={{ 'data-folder': g.folder || undefined, 'data-favs': g.fav || undefined }}>{(r, canSwipe) => {
-          const row = <div className="item plan-routine" {...tappable(() => nav('/plan/r/' + r.id))}>
+          const editRoutine = () => nav('/plan/r/' + r.id)
+          const preview = previews && r.ex.length > 0
+          const shown = preview && expanded === r.id
+          const row = <div className="item plan-routine" aria-expanded={preview ? shown : undefined}
+            {...tappable(preview ? () => setExpanded(shown ? null : r.id) : editRoutine)}>
             <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
             <div className="grow"><div className="tt">{isFavRoutine(r) && <Icon name="starFill" className="fav-star" />}{r.name}</div><div className="ss">{sub(r)}</div></div>
             <MiniBodyMap routines={[r]} body={S.body} />
@@ -554,11 +562,14 @@ function Routines({ S, update, nav }) {
           // Swipe (v1.3.11, Settings → Swipe actions): toward the start deletes with an Undo,
           // toward the end duplicates. Edit's minus and the routine's own page stay the way in
           // for a keyboard and a screen reader.
-          return swipe
+          const header = swipe
             ? <SwipeRow className="swrow-item" copyLabel={t('Duplicate')} deleteName={t('Delete {0}', said(r.name))} copyName={nameIn(r.name, t('Duplicate'))}
               onDelete={() => remove(r)} onCopy={() => duplicate(r)} canSwipe={canSwipe}
               flash={flash?.id === r.id ? flash.n : 0}>{row}</SwipeRow>
             : row
+          return <>{header}
+            {shown && <RoutinePreview routine={r} active={S.active} edit={editRoutine} />}
+          </>
         }}</HeldRoutines>
           if (g.fav) return <div key="favs" className="plan-folder-sect plan-favs">
             <h4 className="sec plan-favs-h"><Icon name="starFill" className="fav-star" />{t('Favourites')}</h4>
@@ -574,7 +585,9 @@ function Routines({ S, update, nav }) {
             {list}
           </div>
         })}
-      <p className="sect-f">{edit ? t('Drag to reorder. Tap the minus to delete.') : t('Tap a routine to edit it, or hold it to move it. Delete is behind Edit.')}</p>
+      {edit ? <p className="sect-f">{t('Drag to reorder. Tap the minus to delete.')}</p>
+        : !previews && <p className="sect-f">{t('Tap a routine to edit it, or hold it to move it. Delete is behind Edit.')}</p>}
+      {!edit && plan.id === 'ppl' && <PplGuide S={S} />}
     </> : <>
       <EmptyState icon="clipboard" title={t('No routines yet.')} text={t('Make one, or grab the starter plan to get going.')}>
         <Button variant="tinted" icon="clipboard" onClick={starterPlanSheet}>{t('Load starter plan')}</Button>

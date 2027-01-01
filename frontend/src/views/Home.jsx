@@ -1,5 +1,4 @@
 import TrainerNotice from '../components/TrainerNotice.jsx'
-import { TrainingRoutines } from '../components/TrainingPlan.jsx'
 import StepsCard from '../components/StepsCard.jsx'
 import { lookOnStart } from '../components/WhatsNew.jsx'
 import { useEffect, useMemo, useState } from 'react'
@@ -262,8 +261,6 @@ export default function Home() {
       </div>}
       <SeasonDeco spot="home-hero" />
     </div>
-
-    <TrainingRoutines S={S} />
 
     {/* Christmas (lib/seasonal.js): the advent calendar's card, 1 to 24 December, from the theme's chunk. */}
     <SeasonDeco spot="home-advent" />

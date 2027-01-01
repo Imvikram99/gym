@@ -2,7 +2,7 @@
 
 **Goal** · Balanced muscle growth for healthy adults already comfortable with regular resistance training. This is a full-gym template with two different sessions for each movement group and Sunday off. The six-day version assumes you already tolerate frequent lifting. Choose a lower frequency if time, recovery or experience make that a better fit.
 
-New profiles start with **Push / Pull / Legs**. Switch plans in **Settings → Plan & schedule**. On Home, expand **Weekly muscle coverage**. Tap a muscle to see the exercises and rep ranges. The breakdown uses the recurring schedule, excludes one-off calendar overrides and flags unmapped exercises. The table below describes the starting plan.
+New profiles start with **Push / Pull / Legs**. Switch plans in **Settings → Plan & schedule**. In **Plan → Routines**, tap a routine to see the exercises, sets and reps. Expand **Weekly muscle coverage** below the routines for a breakdown. Tap a muscle to see the exercises and rep ranges. The breakdown uses the recurring schedule, excludes one-off calendar overrides and flags unmapped exercises. The table below describes the starting plan.
 
 ## How to run the first week
 

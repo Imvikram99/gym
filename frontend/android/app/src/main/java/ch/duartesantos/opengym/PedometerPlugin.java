@@ -15,8 +15,6 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import java.lang.ref.WeakReference;
-import java.util.HashSet;
-import com.getcapacitor.JSArray;
 
 @CapacitorPlugin(name = "Pedometer", permissions = {
         @Permission(alias = "motion", strings = {Manifest.permission.ACTIVITY_RECOGNITION}),
@@ -25,7 +23,16 @@ import com.getcapacitor.JSArray;
 public class PedometerPlugin extends Plugin {
     private static WeakReference<PedometerPlugin> current = new WeakReference<>(null);
 
-    @Override public void load() { current = new WeakReference<>(this); }
+    @Override public void load() {
+        current = new WeakReference<>(this);
+        // Discard obsolete app selections and timers on upgrade, preserving the step ledger.
+        Context c = getContext();
+        SharedPreferences p = StepService.prefs(c);
+        if (!p.getBoolean("limitsRemoved", false)) {
+            c.deleteSharedPreferences("gym_focus");
+            p.edit().remove("walkLeft").remove("lockedAt").putBoolean("limitsRemoved", true).apply();
+        }
+    }
     @Override protected void handleOnDestroy() {
         if (current.get() == this) current.clear();
     }
@@ -53,7 +60,6 @@ public class PedometerPlugin extends Plugin {
         for (String day : week) days.put(day, p.getLong(day, 0));
         state.put("days", days);
         state.put("today", week[6]);
-        state.put("walkLeft", StepService.remaining(c));
         state.put("goal", p.getInt("goal", StepService.DEFAULT_GOAL));
         state.put("supported", StepService.supported(c));
         state.put("running", StepService.running());
@@ -87,32 +93,6 @@ public class PedometerPlugin extends Plugin {
             return;
         }
         begin(call);
-    }
-
-    @PluginMethod public void focusStatus(PluginCall call) {
-        getActivity().runOnUiThread(() -> call.resolve(FocusService.status(getContext())));
-    }
-
-    @PluginMethod public void configureFocus(PluginCall call) {
-        JSArray list = call.getArray("selected");
-        if (list == null) { call.reject("Select apps first."); return; }
-        HashSet<String> selected = new HashSet<>();
-        for (int i = 0; i < list.length(); i++) {
-            String name = list.optString(i);
-            if (!FocusRules.APPS.containsKey(name)) { call.reject("Unsupported app."); return; }
-            selected.add(name);
-        }
-        getActivity().runOnUiThread(() -> {
-            FocusService.configure(getContext(), selected, call.getBoolean("daily", false));
-            call.resolve(FocusService.status(getContext()));
-        });
-    }
-
-    @PluginMethod public void focusAccess(PluginCall call) {
-        try {
-            getActivity().startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-            call.resolve();
-        } catch (RuntimeException e) { call.reject("Open Android Accessibility settings."); }
     }
 
     @PluginMethod public void begin(PluginCall call) {

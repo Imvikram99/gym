@@ -1,14 +1,11 @@
-import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { currentPlan, needsPresetWeek, switchTrainingPlan, trainingPlans } from '../lib/training-plans.js'
-import { DAYN, exCount, weekOrder, weekStartOf } from '../lib/format.ts'
 import { t, exerciseNameFor } from '../lib/i18n.js'
-import { EXIDX } from '../lib/exercises.ts'
+import { EXIDX, exOr } from '../lib/exercises.ts'
 import { weeklyCoverage } from '../lib/push-pull-legs.js'
 import { setsRepsOf } from '../lib/history/labels.ts'
 import { startOrPreview } from './StartSheets.jsx'
-import MiniBodyMap from './MiniBodyMap.jsx'
-import Icon from './Icon.jsx'
+import { Button } from './ui.jsx'
 import './TrainingPlan.css'
 
 export function TrainingPlanPicker({ S }) {
@@ -55,7 +52,7 @@ function MuscleCoverage({ S }) {
   </details>
 }
 
-function PplGuide({ S }) {
+export function PplGuide({ S }) {
   return <div className="ppl">
     <details className="ppl-guide">
       <summary>How to train and progress</summary>
@@ -68,31 +65,19 @@ function PplGuide({ S }) {
   </div>
 }
 
-export function TrainingRoutines({ S }) {
-  const nav = useNavigate()
-  const plan = currentPlan(S)
-  if (plan.id === 'original' || S.active || !S.routines.length) return null
-  const order = weekOrder(weekStartOf(S))
-  return <section className="card training-routines">
-    <div className="row between">
-      <h2>{plan.name}</h2>
-      <button className="training-edit" onClick={() => nav('/plan')}>Edit plan</button>
+export function RoutinePreview({ routine, active, edit }) {
+  return <div className="plan-preview">
+    <ol>
+      {routine.ex.map((slot, index) => <li key={index}>
+        <span>{exerciseNameFor(exOr(slot.id))}</span>
+        <b>{setsRepsOf(slot, true)}</b>
+      </li>)}
+    </ol>
+    <div className="plan-preview-actions">
+      <Button size="sm" variant="tinted" icon="pencil" onClick={edit}>{t('Edit routine')}</Button>
+      {!active && <Button size="sm" variant="primary" icon="play" onClick={() => startOrPreview([routine.id])}>
+        {t('Start')}
+      </Button>}
     </div>
-    {plan.id === 'ppl' && <PplGuide S={S} />}
-    {S.routines.map(r => {
-      const days = order.filter(day => [].concat(S.week?.[day] || []).includes(r.id))
-      const labels = days.map(day => t(DAYN[day]).slice(0, 3))
-      return <div className="training-routine" key={r.id}>
-        <button className="training-open" onClick={() => nav('/plan/r/' + r.id)}>
-          <MiniBodyMap routines={[r]} body={S.body} />
-          <span><strong>{r.name}</strong>
-            <span className="small muted">{[labels.join(' · '), exCount(r.ex.length),
-              plan.id === 'ppl' && r.ex.reduce((n, e) => n + (Number(e.sets) || 0), 0) + ' sets'].filter(Boolean).join(' · ')}</span>
-          </span>
-        </button>
-        {r.ex.length > 0 && <button className="training-start" aria-label={'Start ' + r.name}
-          onClick={() => startOrPreview([r.id])}><Icon name="play" /></button>}
-      </div>
-    })}
-  </section>
+  </div>
 }
