@@ -226,3 +226,52 @@ it('stores custom servings per profile and keeps the label when editing an entry
   render()
   expect(energy()).toBe('195')
 })
+
+it('shows the selected day’s portion total on the photo and follows edits and undo', () => {
+  render()
+  const badge = () => host.querySelector('#nd-qty-ASC096')?.textContent
+  const add = () => click('[aria-label="Quick add Wheat roti"]')
+  expect(badge()).toBeUndefined()
+  for (let n = 1; n <= 4; n++) {
+    add()
+    expect(badge()).toBe(String(n))
+  }
+  click('.nd-toast button')
+  expect(badge()).toBe('3')
+  click('[aria-label="Previous day"]')
+  expect(badge()).toBeUndefined()
+  add()
+  expect(badge()).toBe('1')
+  click('[aria-label="Next day"]')
+  click('.nd-tabs button:last-child')
+  click('.nd-meal button')
+  click('[aria-label="Increase portion"]')
+  click('dialog .nd-primary')
+  click('.nd-tabs button:first-child')
+  expect(badge()).toBe('3.5')
+  render('other')
+  expect(badge()).toBeUndefined()
+  render()
+  expect(badge()).toBe('3.5')
+})
+
+it('combines meals and displays measured totals in grams or ml', () => {
+  const key = 'gym_food_diary_v1_guest'
+  const rows = [
+    { id: 'MILK', qty: 0.5, meal: 'Breakfast' },
+    { id: 'MILK', qty: 1, meal: 'Lunch' },
+    { id: 'PANEER', qty: 0.75, weighed: true, meal: 'Dinner' },
+    { id: 'PANEER', qty: 1, meal: 'Lunch' },
+    { id: 'ASC096', qty: 4, meal: 'Lunch' },
+  ]
+  localStorage.setItem(key, JSON.stringify({ ...loadDiary(key), days: { [localDay()]: rows } }))
+  render()
+  expect(host.querySelector('#nd-qty-MILK').textContent).toBe('375 ml')
+  expect(host.querySelector('#nd-qty-PANEER').textContent).toBe('175 g')
+  expect(host.querySelector('#nd-qty-ASC096').textContent).toBe('4')
+  click('.nd-tabs button:last-child')
+  click('.nd-meal button')
+  click('.nd-remove')
+  click('.nd-tabs button:first-child')
+  expect(host.querySelector('#nd-qty-MILK').textContent).toBe('250 ml')
+})

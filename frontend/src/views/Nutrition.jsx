@@ -230,9 +230,21 @@ function CustomFood({ close, save, initial }) {
 
 const foodEntry = food => ({ id: food.id, qty: 1, meal: mealNow(), ...(food.tile == null ? { food } : {}) })
 
-function Library({ open, add, custom, create }) {
+function loggedAmount(food, total) {
+  if (food.ml) return fmt(total.qty * food.ml) + ' ml'
+  if (food.grams && total.weighed) return fmt(total.qty * food.grams) + ' g'
+  return total.qty.toLocaleString('en-IN', { maximumFractionDigits: 2 })
+}
+
+function Library({ open, add, custom, create, rows }) {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('All')
+  // Sum portions across meals for the selected date, including edits and undo.
+  const totals = new Map()
+  for (const { id, qty, weighed } of rows) {
+    const previous = totals.get(id)
+    totals.set(id, { qty: (previous?.qty || 0) + qty, weighed: previous?.weighed || weighed })
+  }
   const catalogue = filter === 'Dairy' ? [...foods.filter(f => f.dairy), ...foods.filter(f => f.id === 'ASC195' || f.id === 'ASC105')] : [...custom, ...foods]
   const list = catalogue.filter(f => (filter === 'Sweets' ? f.sweet : filter === 'All' || filter === 'Dairy' || f.veg === (filter === 'Veg'))
     && (f.name + ' ' + f.keywords).toLowerCase().includes(query.trim().toLowerCase()))
@@ -247,8 +259,14 @@ function Library({ open, add, custom, create }) {
     </button>
     <div className="nd-grid">
       {list.map(food => <article key={food.id}>
-        <button className="nd-food" aria-label={'Choose portion for ' + food.name} onClick={() => open(food)}>
-          <Photo food={food} />
+        <button className="nd-food" aria-label={'Choose portion for ' + food.name} onClick={() => open(food)}
+          aria-describedby={totals.has(food.id) ? 'nd-qty-' + food.id : undefined}>
+          <span className="nd-picture">
+            <Photo food={food} />
+            {totals.has(food.id) && <span className="nd-qty" id={'nd-qty-' + food.id}>
+              {loggedAmount(food, totals.get(food.id))}
+            </span>}
+          </span>
           <span className="nd-caption"><b>{food.name}</b>
             <small>{(food.unit === 'portion' || food.unit === 'serving') && food.grams ? food.grams + ' g' : portion(food)} · {kcal(food.values.kcal)} kcal</small>
             {(filter === 'Dairy' || food.dairy || food.tile == null) && <small>{fmt(food.values.protein)} g protein</small>}
@@ -378,7 +396,7 @@ export default function Nutrition({ owner = 'guest', openAlerts = false }) {
           <button aria-pressed={showLog} onClick={() => setShowLog(true)}><Icon name="list" />Food diary <span>{rows.length}</span></button>
         </div>
         {showLog ? <Log rows={rows} edit={index => setDialog({ index, entry: rows[index], day })} browse={() => setShowLog(false)} />
-          : <Library custom={diary.foods || []} create={initial => setDialog({ create: true, initial, day })}
+          : <Library rows={rows} custom={diary.foods || []} create={initial => setDialog({ create: true, initial, day })}
               open={food => setDialog({ entry: foodEntry(food), day })} add={food => add(foodEntry(food))} />}
         <p>Saved on this device only. Separate from openNutrition.</p>
       </div>
