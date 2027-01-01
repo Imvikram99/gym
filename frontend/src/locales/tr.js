@@ -2828,6 +2828,7 @@ export default {
   'Allow location “Always”?': 'Konuma “Her Zaman” izin verilsin mi?',
   'Always': 'Her Zaman',
   'Finding you…': 'Seni arıyoruz…',
+  "Screen brightness": "Ekran parlaklığı",
   'Gym reminder': 'Salon hatırlatıcısı',
   'Checking if you made it to the gym': 'Spor salonuna varıp varmadığına bakılıyor',
   'Quick arrival check': 'Hızlı varış kontrolü',

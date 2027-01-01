@@ -44,6 +44,10 @@
 		AA0600000000000000000004 /* HealthReadCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0600000000000000000003 /* HealthReadCore.swift */; };
 		AA0600000000000000000006 /* HealthWriteCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0600000000000000000005 /* HealthWriteCore.swift */; };
 		AA0800000000000000000002 /* GymReminderPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0800000000000000000001 /* GymReminderPlugin.swift */; };
+		BCE300000000000000000002 /* ExercisePlayerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCE300000000000000000001 /* ExercisePlayerPlugin.swift */; };
+		BCE200000000000000000002 /* PhoneHealthCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCE200000000000000000001 /* PhoneHealthCore.swift */; };
+		BCE100000000000000000002 /* DailyHealthPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCE100000000000000000001 /* DailyHealthPlugin.swift */; };
+		BCE000000000000000000002 /* PedometerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCE000000000000000000001 /* PedometerPlugin.swift */; };
 		AA0800000000000000000004 /* GymReminderRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0800000000000000000003 /* GymReminderRules.swift */; };
 		AA1461000000000000000002 /* CueAudioLedger.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1461000000000000000001 /* CueAudioLedger.swift */; };
 		AA1440000000000000000002 /* GymMapPickerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1440000000000000000001 /* GymMapPickerPlugin.swift */; };
@@ -95,6 +99,10 @@
 		AA0600000000000000000003 /* HealthReadCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HealthReadCore.swift; path = ../WatchCore/Sources/WatchCore/HealthReadCore.swift; sourceTree = "<group>"; };
 		AA0600000000000000000005 /* HealthWriteCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HealthWriteCore.swift; path = ../WatchCore/Sources/WatchCore/HealthWriteCore.swift; sourceTree = "<group>"; };
 		AA0800000000000000000001 /* GymReminderPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymReminderPlugin.swift; sourceTree = "<group>"; };
+		BCE300000000000000000001 /* ExercisePlayerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExercisePlayerPlugin.swift; sourceTree = "<group>"; };
+		BCE200000000000000000001 /* PhoneHealthCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneHealthCore.swift; sourceTree = "<group>"; };
+		BCE100000000000000000001 /* DailyHealthPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyHealthPlugin.swift; sourceTree = "<group>"; };
+		BCE000000000000000000001 /* PedometerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PedometerPlugin.swift; sourceTree = "<group>"; };
 		AA1440000000000000000001 /* GymMapPickerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymMapPickerPlugin.swift; sourceTree = "<group>"; };
 		AA0800000000000000000003 /* GymReminderRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GymReminderRules.swift; path = ../GymReminderCore/Sources/GymReminderCore/GymReminderRules.swift; sourceTree = "<group>"; };
 		AA1461000000000000000001 /* CueAudioLedger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CueAudioLedger.swift; path = ../CueAudioCore/Sources/CueAudioCore/CueAudioLedger.swift; sourceTree = "<group>"; };
@@ -220,6 +228,10 @@
 				AA0600000000000000000005 /* HealthWriteCore.swift */,
 				AA1470000000000000000001 /* PhoneRestAlarm.swift */,
 				AA0800000000000000000001 /* GymReminderPlugin.swift */,
+				BCE300000000000000000001 /* ExercisePlayerPlugin.swift */,
+				BCE200000000000000000001 /* PhoneHealthCore.swift */,
+				BCE100000000000000000001 /* DailyHealthPlugin.swift */,
+				BCE000000000000000000001 /* PedometerPlugin.swift */,
 				AA0800000000000000000003 /* GymReminderRules.swift */,
 				AA1461000000000000000001 /* CueAudioLedger.swift */,
 				AA1440000000000000000001 /* GymMapPickerPlugin.swift */,
@@ -415,6 +427,10 @@
 				AA0600000000000000000006 /* HealthWriteCore.swift in Sources */,
 				AA1470000000000000000002 /* PhoneRestAlarm.swift in Sources */,
 				AA0800000000000000000002 /* GymReminderPlugin.swift in Sources */,
+				BCE300000000000000000002 /* ExercisePlayerPlugin.swift in Sources */,
+				BCE200000000000000000002 /* PhoneHealthCore.swift in Sources */,
+				BCE100000000000000000002 /* DailyHealthPlugin.swift in Sources */,
+				BCE000000000000000000002 /* PedometerPlugin.swift in Sources */,
 				AA0800000000000000000004 /* GymReminderRules.swift in Sources */,
 				AA1461000000000000000002 /* CueAudioLedger.swift in Sources */,
 				AA1440000000000000000002 /* GymMapPickerPlugin.swift in Sources */,
@@ -626,7 +642,7 @@
 					AppIntents,
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
-				PRODUCT_BUNDLE_IDENTIFIER = ch.opengym.app;
+				PRODUCT_BUNDLE_IDENTIFIER = com.imvikram99.gym;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_VERSION = 5.0;
@@ -654,7 +670,7 @@
 					"-weak_framework",
 					AppIntents,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = ch.opengym.app;
+				PRODUCT_BUNDLE_IDENTIFIER = com.imvikram99.gym;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
 				SWIFT_VERSION = 5.0;

@@ -2832,6 +2832,7 @@ export default {
   'Allow location “Always”?': 'Разрешить геолокацию «Всегда»?',
   'Always': 'Всегда',
   'Finding you…': 'Ищем тебя…',
+  "Screen brightness": "Яркость экрана",
   'Gym reminder': 'Напоминание в зале',
   'Checking if you made it to the gym': 'Проверяем, добрался ли ты до зала',
   'Quick arrival check': 'Быстрая проверка прихода',

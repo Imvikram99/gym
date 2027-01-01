@@ -2848,6 +2848,7 @@ export default {
   'Allow location “Always”?': 'Standort „Immer“ erlauben?',
   'Always': 'Immer',
   'Finding you…': 'Suche dich…',
+  "Screen brightness": "Bildschirmhelligkeit",
   'Gym reminder': 'Gym-Erinnerung',
   'Checking if you made it to the gym': 'Schaue, ob du es ins Gym geschafft hast',
   'Quick arrival check': 'Schneller Ankunfts-Check',

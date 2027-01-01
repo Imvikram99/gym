@@ -1,13 +1,13 @@
 import { platformNow } from './platform-now.js'
 import { DEFAULT_WATER_GOAL, labels, loadDiary, localDay, reference, sumDay } from './food-log.js'
 
-// App startup, the Nutrition page and the Android event listener can connect at once.
+// App startup, the Nutrition page and the native event listener can connect at once.
 // Share one registration and let Retry reconnect if the first load failed.
 let bridge
 async function plugin() {
-  if (platformNow() !== 'android') return { native: null }
+  if (!platformNow()) return { native: null }
   bridge ??= import('@capacitor/core').then(({ registerPlugin, Capacitor }) => {
-    if (!Capacitor.isPluginAvailable('DailyHealth')) throw new Error('Update Gym PPL to use Android daily notifications.')
+    if (!Capacitor.isPluginAvailable('DailyHealth')) throw new Error('Update Gym PPL to use daily notifications.')
     // The Capacitor proxy also fabricates a .then method. Resolving a promise
     // with the bare proxy calls DailyHealth.then() and never settles.
     return { native: registerPlugin('DailyHealth') }
@@ -48,6 +48,11 @@ export async function syncHealth(owner, diary) {
   return native.sync(dailyTotals(owner, diary || loadDiary('gym_food_diary_v1_' + owner)))
 }
 
+export async function listenNutritionOpen(callback) {
+  const { native } = await plugin()
+  return native?.addListener('openNutrition', callback)
+}
+
 export async function listenHealth(callback) {
   const { native } = await plugin()
   return native?.addListener('change', callback)
@@ -84,7 +89,7 @@ export async function setTaken(state, taken, date) {
 
 export async function testHealthAlerts(owner) {
   const { native } = await plugin()
-  if (!native) throw new Error('Open the Android app to check notifications.')
+  if (!native) throw new Error('Open the phone app to check notifications.')
   return native.testIntake({ owner: String(owner) })
 }
 

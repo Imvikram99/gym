@@ -7,6 +7,7 @@
 // The page sleeps with the app in the background, so the notification is planned ahead (at
 // askAt) and the finish happens when the app wakes: the end saved is the last set plus its rest
 // either way, so a late finish loses nothing. A notification that went out counts as asked.
+import { platformNow } from './platform-now.js'
 import { MOBILE } from './mobile.js'
 import { t } from './i18n-core.ts'
 import { fmtClock } from './format.ts'
@@ -56,6 +57,11 @@ async function registerActions(L) {
   const c = forgottenCopy()
   try {
     await L.registerActionTypes({ types: [
+      // iOS replaces all categories here, including those installed at native launch.
+      ...(platformNow() === 'ios' ? [
+        { id: 'ppl.water', actions: [{ id: 'ppl.water', title: '+250 ml', requiresAuthentication: true }] },
+        { id: 'ppl.taken', actions: [{ id: 'ppl.taken', title: 'Mark taken', requiresAuthentication: true }] },
+      ] : []),
       // Both open the app: a Keep going the page never heard (iOS runs no page for a background
       // action) would let the workout end by itself after all.
       { id: ASK_ACTIONS, actions: [{ id: 'keep', title: c.keep, foreground: true }, { id: 'finish', title: c.finish, foreground: true }] },

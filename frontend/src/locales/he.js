@@ -2811,6 +2811,7 @@ export default {
   "Allow location “Always”?": "לאשר מיקום ״תמיד״?",
   "Always": "תמיד",
   "Finding you…": "מאתר את מיקומך…",
+  "Screen brightness": "בהירות המסך",
   "Gym reminder": "תזכורת חדר כושר",
   "Checking if you made it to the gym": "בודק אם הגעת לחדר הכושר",
   "Quick arrival check": "בדיקת הגעה מהירה",

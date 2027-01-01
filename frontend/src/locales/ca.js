@@ -2342,6 +2342,7 @@ export default {
   'Allow location “Always”?': 'Vols permetre l\'accés a la ubicació «Sempre»?',
   'Always': 'Sempre',
   'Finding you…': 'S\'està cercant la teva ubicació…',
+  "Screen brightness": "Brillantor de la pantalla",
   'Gym reminder': 'Recordatori de gimnàs',
   'Checking if you made it to the gym': 'S\'està comprovant si has arribat al gimnàs',
   'Quick arrival check': 'Comprovació ràpida d\'arribada',

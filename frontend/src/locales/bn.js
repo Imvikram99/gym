@@ -2907,6 +2907,7 @@ export default {
   'Allow location “Always”?': 'লোকেশন “সবসময়” অনুমতি দেবেন?',
   'Always': 'সবসময়',
   'Finding you…': 'আপনার অবস্থান খোঁজা হচ্ছে…',
+  "Screen brightness": "স্ক্রিনের উজ্জ্বলতা",
   'Gym reminder': 'জিম রিমাইন্ডার',
   'Checking if you made it to the gym': 'আপনি জিমে পৌঁছেছেন কি না দেখা হচ্ছে',
   'Quick arrival check': 'পৌঁছানোর দ্রুত চেক',

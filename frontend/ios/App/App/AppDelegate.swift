@@ -15,6 +15,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         NudgeCheckPlugin.registerTask()
         // The gym reminder (GymReminderPlugin): iOS relaunches the app in the background for a
         // region it watches and delivers the event to the location delegate that exists then.
+        PhoneAlerts.shared.start()
         GymReminderCenter.shared.start()
         // The Apple Watch link (WatchBridgePlugin.swift WatchLink), up before any page: iOS launches
         // the app in the background for a set the watch sends, and only a session that is activated

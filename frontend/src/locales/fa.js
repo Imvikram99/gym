@@ -2784,6 +2784,7 @@ export default {
   "Allow location “Always”?": "مکان \"همیشه\" مجاز باشد؟",
   "Always": "همیشه",
   "Finding you…": "پیدا کردن شما…",
+  "Screen brightness": "روشنایی صفحه‌نمایش",
   "Gym reminder": "یادآور باشگاه",
   "Checking if you made it to the gym": "بررسی اینکه آیا به باشگاه رسیده اید یا خیر",
   "Quick arrival check": "بررسی سریع ورود",

@@ -2806,6 +2806,7 @@ export default {
   "Allow location “Always”?": "Leisti vietos nustatymus „Visada“?",
   "Always": "Visada",
   "Finding you…": "Ieškoma jūsų vietos…",
+  "Screen brightness": "Ekrano ryškumas",
   "Gym reminder": "Sporto salės priminimas",
   "Checking if you made it to the gym": "Tikrinama, ar atvykote į sporto salę",
   "Quick arrival check": "Greitas atvykimo patikrinimas",

@@ -2826,6 +2826,7 @@ export default {
   'Allow location “Always”?': 'Cho phép vị trí “Luôn luôn”?',
   'Always': 'Luôn luôn',
   'Finding you…': 'Đang tìm bạn…',
+  "Screen brightness": "Độ sáng màn hình",
   'Gym reminder': 'Nhắc khi đến phòng tập',
   'Checking if you made it to the gym': 'Đang kiểm tra xem bạn đã đến phòng tập chưa',
   'Quick arrival check': 'Kiểm tra nhanh khi đến',

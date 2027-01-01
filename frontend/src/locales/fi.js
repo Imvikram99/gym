@@ -2811,6 +2811,7 @@ export default {
   "Allow location “Always”?": "Sallitaanko sijainti ”Aina”?",
   "Always": "Aina",
   "Finding you…": "Etsitään sinua…",
+  "Screen brightness": "Näytön kirkkaus",
   "Gym reminder": "Salimuistutus",
   "Checking if you made it to the gym": "Tarkistetaan, pääsitkö salille",
   "Quick arrival check": "Nopea saapumistarkistus",

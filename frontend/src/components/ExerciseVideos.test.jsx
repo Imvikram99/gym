@@ -134,7 +134,7 @@ it('plays Next inline on Android and stays closed after a re-render', () => {
   } finally { vi.unstubAllGlobals() }
 })
 
-it('opens the next Short directly on iPhone with no embedded player', () => {
+it('falls back to YouTube on older iPhone builds without the player', () => {
   vi.stubGlobal('Capacitor', { getPlatform: () => 'ios' })
   const open = vi.spyOn(window, 'open').mockImplementation(() => null)
   try {
@@ -196,4 +196,25 @@ it('preserves saved clips across plan changes, deduplicates notes and merges edi
   const merged = mergeStates(s, other)
   expect(merged.exerciseVideos[row.id].videos).toEqual([])
   expect(merged.exerciseVideos['0025'].videos[0].label).toBe('Other lift')
+})
+
+it('keeps the native iPhone playlist inside the current exercise and restores its final clip', async () => {
+  vi.stubGlobal('Capacitor', { getPlatform: () => 'ios', isPluginAvailable: name => name === 'ExercisePlayer' })
+  const play = vi.fn().mockResolvedValue({ id: '-QqSIOAofTw' })
+  vi.doMock('@capacitor/core', () => ({ registerPlugin: () => ({ play }) }))
+  try {
+    mount(EXIDX['0405'])
+    expect(play).not.toHaveBeenCalled()
+    await act(async () => {
+      click('Next video')
+      await vi.waitFor(() => expect(play).toHaveBeenCalledOnce())
+    })
+    const list = exerciseVideos(EXIDX['0405']).map(v => v.id)
+    expect(play).toHaveBeenCalledWith({ ids: list, index: 0 })
+    expect(host.textContent).toContain('Mistakes to avoid')
+    expect(host.querySelector('iframe')).toBeNull()
+  } finally {
+    vi.doUnmock('@capacitor/core')
+    vi.unstubAllGlobals()
+  }
 })

@@ -2828,6 +2828,7 @@ export default {
   'Allow location “Always”?': '위치를 ‘항상’ 허용할까요?',
   'Always': '항상',
   'Finding you…': '위치 찾는 중…',
+  "Screen brightness": "화면 밝기",
   'Gym reminder': '헬스장 알림',
   'Checking if you made it to the gym': '헬스장에 도착했는지 확인하는 중',
   'Quick arrival check': '빠른 도착 확인',

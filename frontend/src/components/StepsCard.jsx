@@ -4,17 +4,18 @@ import { platformNow } from '../lib/platform-now.js'
 import { phoneSteps } from '../lib/phone-steps.js'
 import './StepsCard.css'
 
-// Phone totals stay separate from Health Connect, which may already include
-// this phone as well as a watch. Only the Android foreground service counts.
+// Phone totals stay separate from Health Connect or Apple Health, which may already include
+// this phone as well as a watch. Count only the device sensor.
 let native
 const number = n => n.toLocaleString()
 
 export default function StepsCard() {
-  if (platformNow() !== 'android') return null
+  if (!platformNow()) return null
   return <PhoneSteps />
 }
 
 function PhoneSteps() {
+  const ios = platformNow() === 'ios'
   const [data, setData] = useState(null)
   const [pending, setPending] = useState(false)
   const [draft, setDraft] = useState('')
@@ -56,7 +57,7 @@ function PhoneSteps() {
   if (!data) return null
   if (!data.supported) return <details className="card phone-steps">
     <summary>Phone step counter unavailable</summary>
-    <p>This phone has no compatible step sensor. If you use a watch, check Health Connect in Settings.</p>
+    <p>This phone has no compatible step sensor. If you use a watch, check {ios ? 'Apple Health' : 'Health Connect'} in Settings.</p>
   </details>
   const { today, days, goal, running, starting, problem, started } = data
   const count = days[today] || 0
@@ -82,13 +83,13 @@ function PhoneSteps() {
         {running ? 'Pause' : started && !problem ? 'Resume' : 'Start'}
       </button>
     </div>
-    {!started && <p>Allow physical activity and notifications to count steps in the background, even with the screen off. No GPS needed.</p>}
+    {!started && <p>{ios ? 'Allow Motion & Fitness to count your iPhone steps. No GPS needed.' : 'Allow physical activity and notifications to count steps in the background, even with the screen off. No GPS needed.'}</p>}
     {running && <p>{count >= goal ? <span style={{ position: 'relative' }}><Burst />🎉 Daily goal reached</span> : number(goal - count) + ' steps to your goal'} · {Math.floor(fraction * 100)}%</p>}
     {problem && <div role="status">
       {problem === 'permission' ? <>
-        <p>Allow physical activity and notifications, including Daily steps. Then tap Start.</p>
-        <button type="button" className="steps-link" onClick={() => run('openSettings')}>Open Android settings</button>
-      </> : <p>{problem === 'sensor' ? 'The step sensor did not respond.' : 'Android interrupted step tracking.'} Tap Start to try again.</p>}
+        <p>{ios ? 'Allow Motion & Fitness for Gym PPL in Settings, then tap Start.' : 'Allow physical activity and notifications, including Daily steps. Then tap Start.'}</p>
+        <button type="button" className="steps-link" onClick={() => run('openSettings')}>Open {ios ? 'iPhone' : 'Android'} settings</button>
+      </> : <p>{problem === 'sensor' ? 'The step sensor did not respond.' : ios ? 'iPhone step tracking was interrupted.' : 'Android interrupted step tracking.'} Tap Start to try again.</p>}
     </div>}
     {error && <p role="alert">{error}</p>}
     <details>
@@ -111,7 +112,7 @@ function PhoneSteps() {
         <button type="submit" disabled={busy || !valid} className="steps-button">Save</button>
       </form>
       {draft && !valid && <p role="alert">Choose a whole number from 1 to 100,000.</p>}
-      <p>Counting starts automatically after permissions are granted. Android may deliver steps in batches. The app tries to resume after a restart unless paused. Totals stay on this phone, separate from Health Connect.</p>
+      <p>{ios ? 'Your iPhone records motion while the app is closed. Steps refresh when you return and stay separate from Apple Health.' : 'Counting starts automatically after permissions are granted. Android may deliver steps in batches. The app tries to resume after a restart unless paused. Totals stay on this phone, separate from Health Connect.'}</p>
     </details>
   </section>
 }

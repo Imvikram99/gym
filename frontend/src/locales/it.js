@@ -2832,6 +2832,7 @@ export default {
   'Allow location “Always”?': 'Consentire la posizione «Sempre»?',
   'Always': 'Sempre',
   'Finding you…': 'Ti cerchiamo…',
+  "Screen brightness": "Luminosità dello schermo",
   'Gym reminder': 'Promemoria palestra',
   'Checking if you made it to the gym': 'Controllo se sei arrivato in palestra',
   'Quick arrival check': 'Controllo rapido all’arrivo',

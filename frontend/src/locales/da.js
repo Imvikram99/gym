@@ -2820,6 +2820,7 @@ export default {
   "Allow location “Always”?": "Tillad placering “Altid”?",
   "Always": "Altid",
   "Finding you…": "Finder dig…",
+  "Screen brightness": "Skærmens lysstyrke",
   "Gym reminder": "Center-påmindelse",
   "Checking if you made it to the gym": "Tjekker, om du er nået frem til centret",
   "Quick arrival check": "Hurtigt ankomsttjek",

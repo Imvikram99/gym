@@ -2814,6 +2814,7 @@ export default {
   "Allow location “Always”?": "Izinkan lokasi “Selalu”?",
   "Always": "Selalu",
   "Finding you…": "Menemukanmu…",
+  "Screen brightness": "Kecerahan layar",
   "Gym reminder": "Pengingat gym",
   "Checking if you made it to the gym": "Memeriksa apakah kamu berhasil sampai ke gym",
   "Quick arrival check": "Deteksi kedatangan cepat",

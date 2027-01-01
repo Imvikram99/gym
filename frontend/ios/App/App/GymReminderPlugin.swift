@@ -42,6 +42,7 @@ public class GymReminderPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "GymReminderPlugin"
     public let jsName = "GymReminder"
     public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "homeBrightness", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "configure", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "server", returnType: CAPPluginReturnPromise),
@@ -151,6 +152,10 @@ public class GymReminderPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    @objc func homeBrightness(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { GymReminderCenter.shared.homeBrightness(call) }
+    }
+
     @objc func openSettings(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
@@ -170,6 +175,9 @@ final class GymReminderCenter: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     private var authWaiters: [() -> Void] = []
     private var fixWaiters: [(CLLocation?) -> Void] = []
+    private let homeID = "ppl.home"
+    private var homeReady = false
+    private var nearHome = false
     private var promptShown = false
     private var store: [String: Any] = [:]
 
@@ -182,6 +190,8 @@ final class GymReminderCenter: NSObject, CLLocationManagerDelegate {
     /// relaunched the app is delivered here.
     func start() {
         manager.delegate = self
+        NotificationCenter.default.addObserver(self, selector: #selector(checkBrightness),
+            name: UIScreen.brightnessDidChangeNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(resignedActive), name: UIApplication.willResignActiveNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(becameActive), name: UIApplication.didBecomeActiveNotification, object: nil)
     }
@@ -220,7 +230,7 @@ final class GymReminderCenter: NSObject, CLLocationManagerDelegate {
 
     private static func serverQuery() -> [String: Any] {
         return [kSecClass as String: kSecClassGenericPassword,
-                kSecAttrService as String: Bundle.main.bundleIdentifier ?? "ch.opengym.app",
+                kSecAttrService as String: Bundle.main.bundleIdentifier ?? "com.imvikram99.gym",
                 kSecAttrAccount as String: "gym-reminder-server"]
     }
 
@@ -334,11 +344,13 @@ final class GymReminderCenter: NSObject, CLLocationManagerDelegate {
 
     @objc private func resignedActive() { if !authWaiters.isEmpty { promptShown = true } }
     @objc private func becameActive() {
+        updateHomeRegion()
         if promptShown { promptShown = false; DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.flushAuth() } }
     }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         if authorization != .notDetermined { flushAuth() }
+        updateHomeRegion()
         // Always given (or taken back) in Settings: watch, or stop. Also runs once at launch,
         // where nothing changes when the right gyms are already watched.
         register(force: false)
@@ -385,7 +397,7 @@ final class GymReminderCenter: NSObject, CLLocationManagerDelegate {
               CLLocationManager.isMonitoringAvailable(for: CLCircularRegion.self) else { return [] }
         let gyms = (config?["gyms"] as? [[String: Any]]) ?? []
         var out: [CLCircularRegion] = []
-        for g in gyms.prefix(GymReminderCenter.maxGyms) {
+        for g in gyms.prefix(GymReminderCenter.maxGyms - (store["home"] == nil ? 0 : 1)) {
             // Switched off on the list (1.4.4): kept, not watched.
             if (g["off"] as? Bool) == true { continue }
             guard let id = g["id"] as? String,
@@ -423,6 +435,7 @@ final class GymReminderCenter: NSObject, CLLocationManagerDelegate {
     }
 
     func locationManager(_ manager: CLLocationManager, didEnterRegion region: CLRegion) {
+        if region.identifier == homeID { nearHome = true; checkBrightness(); return }
         guard region.identifier.hasPrefix(GymReminderCenter.regionPrefix) else { return }
         // A region added while the phone is already inside it may report an entry right away,
         // which would ping right after "I'm at the gym right now".
@@ -451,6 +464,7 @@ final class GymReminderCenter: NSObject, CLLocationManagerDelegate {
     /// its grace. The notification asks right away, with the og-left buttons the page registered
     /// (Finish now / Keep going, both opening the app).
     func locationManager(_ manager: CLLocationManager, didExitRegion region: CLRegion) {
+        if region.identifier == homeID { nearHome = false; checkBrightness(); return }
         guard region.identifier.hasPrefix(GymReminderCenter.regionPrefix) else { return }
         let st = status
         let now = Date().timeIntervalSince1970 * 1000
@@ -477,6 +491,7 @@ final class GymReminderCenter: NSObject, CLLocationManagerDelegate {
     }
 
     func locationManager(_ manager: CLLocationManager, monitoringDidFailFor region: CLRegion?, withError error: Error) {
+        if region?.identifier == homeID { homeReady = false; nearHome = false; checkBrightness(); return }
         // Nothing to do here but not crash: the settings page shows how many gyms are watched.
     }
 
@@ -530,5 +545,99 @@ final class GymReminderCenter: NSObject, CLLocationManagerDelegate {
                 done()
             }
         }
+    }
+}
+
+// The home fence shares Core Location's per-app region budget with gym arrivals.
+// Its coordinates never cross the web bridge or enter the server sync payload.
+extension GymReminderCenter {
+    func homeBrightness(_ call: CAPPluginCall) {
+        func status() {
+            self.permissions { permissions in
+                call.resolve([
+                    "enabled": self.store["home"] != nil, "ready": self.homeReady,
+                    "inside": self.nearHome, "exact": true,
+                    "percent": Int((UIScreen.main.brightness * 100).rounded()),
+                    "notifications": permissions["notifications"] as? String == "granted"
+                ])
+            }
+        }
+        switch call.getString("action") {
+        case "enable":
+            guard authorization == .authorizedAlways, manager.accuracyAuthorization == .fullAccuracy,
+                  CLLocationManager.isMonitoringAvailable(for: CLCircularRegion.self) else {
+                call.reject("Allow Always and Precise Location for Gym PPL."); return
+            }
+            guard watching() < Self.maxGyms else { call.reject("Remove a gym to make room for home."); return }
+            locate { location in
+                guard let fix = location, (0...100).contains(fix.horizontalAccuracy),
+                      abs(fix.timestamp.timeIntervalSinceNow) < 120 else { call.reject("no fix"); return }
+                self.store["home"] = [fix.coordinate.latitude, fix.coordinate.longitude]
+                self.writeStore()
+                self.updateHomeRegion()
+                self.nearHome = self.homeReady
+                self.checkBrightness()
+                status()
+            }
+        case "disable":
+            store.removeValue(forKey: "home")
+            writeStore()
+            updateHomeRegion()
+            register(force: false)
+            status()
+        case "retry":
+            updateHomeRegion()
+            status()
+        default: status()
+        }
+    }
+
+    private func updateHomeRegion() {
+        let active = manager.monitoredRegions.first { $0.identifier == homeID }
+        guard let coordinates = store["home"] as? [Double], coordinates.count == 2,
+              authorization == .authorizedAlways, manager.accuracyAuthorization == .fullAccuracy,
+              CLLocationManager.isMonitoringAvailable(for: CLCircularRegion.self) else {
+            if let active = active { manager.stopMonitoring(for: active) }
+            homeReady = false
+            nearHome = false
+            checkBrightness()
+            return
+        }
+        let point = CLLocationCoordinate2D(latitude: coordinates[0], longitude: coordinates[1])
+        let region = CLCircularRegion(center: point, radius: 100, identifier: homeID)
+        homeReady = true
+        if let active = active { manager.requestState(for: active) }
+        else { manager.startMonitoring(for: region) }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didStartMonitoringFor region: CLRegion) {
+        if region.identifier == homeID { manager.requestState(for: region) }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didDetermineState state: CLRegionState, for region: CLRegion) {
+        guard region.identifier == homeID else { return }
+        nearHome = state == .inside && homeReady
+        checkBrightness()
+    }
+
+    @objc private func checkBrightness() {
+        let center = UNUserNotificationCenter.current()
+        let warned = store["homeWarned"] as? Bool == true
+        guard homeReady, nearHome, UIScreen.main.brightness >= 0.25 else {
+            if warned {
+                store.removeValue(forKey: "homeWarned")
+                writeStore()
+                center.removeDeliveredNotifications(withIdentifiers: [homeID])
+            }
+            return
+        }
+        guard !warned else { return }
+        store["homeWarned"] = true
+        writeStore()
+        let message = UNMutableNotificationContent()
+        message.title = "Screen brightness"
+        message.body = "You’re near home. Lower brightness below 25%."
+        message.sound = .default
+        center.add(UNNotificationRequest(identifier: homeID, content: message, trigger: nil))
     }
 }

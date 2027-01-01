@@ -2474,6 +2474,7 @@ export default {
   "Allow location “Always”?": "位置情報の利用を「常に許可」にしますか？",
   "Always": "常に",
   "Finding you…": "現在地を確認中…",
+  "Screen brightness": "画面の明るさ",
   "Gym reminder": "ジムのリマインダー",
   "Checking if you made it to the gym": "ジムへの到着を確認中",
   "Quick arrival check": "すばやく到着を確認",

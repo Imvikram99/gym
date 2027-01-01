@@ -2828,6 +2828,7 @@ export default {
   'Allow location “Always”?': 'लोकेशन को “हमेशा” अनुमति दें?',
   'Always': 'हमेशा',
   'Finding you…': 'आपको ढूँढ रहे हैं…',
+  "Screen brightness": "स्क्रीन की चमक",
   'Gym reminder': 'जिम रिमाइंडर',
   'Checking if you made it to the gym': 'देख रहे हैं कि आप जिम पहुँचे या नहीं',
   'Quick arrival check': 'जल्दी पहुँचने की जाँच',

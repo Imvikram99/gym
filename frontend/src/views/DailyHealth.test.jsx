@@ -4,7 +4,8 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { AlertAccess, AlertSettings } from './DailyHealth.jsx'
 
-vi.mock('../lib/platform-now.js', () => ({ platformNow: () => 'android' }))
+const platform = vi.hoisted(() => ({ value: 'android' }))
+vi.mock('../lib/platform-now.js', () => ({ platformNow: () => platform.value }))
 const testIntake = vi.hoisted(() => vi.fn())
 vi.mock('@capacitor/core', () => ({
   Capacitor: { isPluginAvailable: () => true }, registerPlugin: () => ({ testIntake }),
@@ -24,6 +25,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount())
   host.remove()
+  platform.value = 'android'
 })
 
 it('shows goal progress and saves a single switch without clearing medication', async () => {
@@ -67,4 +69,17 @@ it('checks delivery immediately and names the missing Android card', async () =>
   expect(host.textContent).toContain('Open Android notification settings')
   await act(async () => host.querySelector('.nd-test').click())
   expect(host.textContent).toContain('Android confirmed')
+})
+
+it('tests delivery and opens notification settings on iPhone', async () => {
+  platform.value = 'ios'
+  const diary = { group: 'men', activity: 'Sedentary', custom: {}, days: {}, water: {} }
+  act(() => root.render(<AlertSettings owner="guest" health={health} diary={diary} today="today" close={vi.fn()} />))
+  expect(host.textContent).not.toMatch(/Android|Preview only/)
+  expect(host.textContent).toContain('Open iPhone notification settings')
+  testIntake.mockResolvedValueOnce({ water: true, protein: true })
+  await act(async () => host.querySelector('.nd-test').click())
+  expect(host.textContent).toContain('Delivered to Notification Center')
+  act(() => host.querySelector('.nd-settings-link').click())
+  expect(health.settings).toHaveBeenCalled()
 })

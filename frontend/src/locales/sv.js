@@ -2869,6 +2869,7 @@ export default {
   'Allow location “Always”?': 'Tillåta plats ”Alltid”?',
   'Always': 'Alltid',
   'Finding you…': 'Letar efter dig…',
+  "Screen brightness": "Skärmens ljusstyrka",
   'Gym reminder': 'Gympåminnelse',
   'Checking if you made it to the gym': 'Kollar om du har kommit till gymmet',
   'Quick arrival check': 'Snabb ankomstkoll',

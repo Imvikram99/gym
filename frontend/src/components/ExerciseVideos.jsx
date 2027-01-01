@@ -3,7 +3,7 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { exerciseVideos, removeExerciseVideo, saveExerciseVideo } from '../lib/exercise-videos.js'
 import { exerciseNameFor, t } from '../lib/i18n.js'
-import { openYouTubeVideo, youtubeId } from '../lib/youtube.js'
+import { playOnIPhone, youtubeId } from '../lib/youtube.js'
 import { platformNow } from '../lib/platform-now.js'
 import { liftCoaching } from '../lib/push-pull-legs.js'
 import { offlineBuild } from '../lib/build-caps.js'
@@ -69,10 +69,9 @@ export default function ExerciseVideos({ ex, notes, thumbnail, showCoaching = tr
   const playNext = () => {
     const next = videos[index + 1]
     if (!next?.id) return
-    // Keep the iPhone handoff inside the tap so it counts as a user action.
-    const external = platformNow() === 'ios'
-    if (external) openYouTubeVideo(next.id, next.seconds)
-    setSelection({ id: next.id, autoPlay: !external })
+    const iphone = platformNow() === 'ios'
+    if (iphone) playOnIPhone(next.id, next.seconds, videos, select)
+    setSelection({ id: next.id, autoPlay: !iphone })
   }
   const coaching = showCoaching && clip?.kind && liftCoaching(ex.id)
   const add = () => useUI.getState().openSheet(close =>
@@ -87,7 +86,7 @@ export default function ExerciseVideos({ ex, notes, thumbnail, showCoaching = tr
   }
   return <div className="exercise-videos">
     {clip?.id
-      ? <YouTubeVideo key={clip.id} videoId={clip.id} compact={props.compact || thumbnail}
+      ? <YouTubeVideo key={clip.id} videoId={clip.id} videos={videos} select={select} compact={props.compact || thumbnail}
           autoPlay={selection.id === clip.id && selection.autoPlay}
           label={clip.label} creator={clip.creator} seconds={clip.seconds}
           focus={coaching?.focus} cue={clip.kind === 'mistakes' && coaching?.cue} />

@@ -2839,6 +2839,7 @@ export default {
   'Allow location “Always”?': 'อนุญาตตำแหน่ง “ตลอด” ไหม',
   'Always': 'ตลอด',
   'Finding you…': 'กำลังหาคุณ…',
+  "Screen brightness": "ความสว่างหน้าจอ",
   'Gym reminder': 'เตือนเมื่อถึงยิม',
   'Checking if you made it to the gym': 'กำลังดูว่าคุณถึงยิมแล้วหรือยัง',
   'Quick arrival check': 'ตรวจการมาถึงแบบเร็ว',

@@ -377,10 +377,21 @@ function Shell() {
   const noTabs = inWorkout || loc.pathname === '/coach' || needsMobileOnboarding || permSteps
 
   const authed = user || isGuest
+  useEffect(() => {
+    if (!ready || !authed || !MOBILE || globalThis.Capacitor?.getPlatform?.() !== 'ios') return
+    let closed = false, listener
+    import('./lib/daily-health.js').then(m => m.listenNutritionOpen(() => {
+      if (!closed) nav('/nutrition')
+    })).then(sub => {
+      if (closed) sub?.remove()
+      else listener = sub
+    }).catch(() => {})
+    return () => { closed = true; listener?.remove() }
+  }, [ready, !!authed])
   // Change or clear the active notification profile even when Nutrition is closed.
   const healthOwner = user?.id != null ? String(user.id) : isGuest ? 'guest' : ''
   useEffect(() => {
-    if (!ready || !MOBILE || globalThis.Capacitor?.getPlatform?.() !== 'android') return
+    if (!ready || !MOBILE || !['ios', 'android'].includes(globalThis.Capacitor?.getPlatform?.())) return
     let closed = false
     const refresh = () => {
       if (!document.hidden || !healthOwner) import('./lib/daily-health.js').then(m => {
@@ -399,7 +410,7 @@ function Shell() {
   const tour = useTour()
   const setupDone = authed && ready && !needsMobileOnboarding && !permSteps
   useEffect(() => {
-    if (!setupDone || !MOBILE || DEMO || globalThis.Capacitor?.getPlatform?.() !== 'android') return
+    if (!setupDone || !MOBILE || DEMO || !['ios', 'android'].includes(globalThis.Capacitor?.getPlatform?.())) return
     let closed = false
     import('./lib/phone-steps.js').then(m => {
       if (!closed) return m.startPhoneSteps()

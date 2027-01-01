@@ -2831,6 +2831,7 @@ export default {
   'Allow location “Always”?': 'Engedélyezed a helyadatokat „Mindig” módban?',
   'Always': 'Mindig',
   'Finding you…': 'Keresünk…',
+  "Screen brightness": "Képernyő fényereje",
   'Gym reminder': 'Edzőterem-emlékeztető',
   'Checking if you made it to the gym': 'Nézzük, beértél-e az edzőterembe',
   'Quick arrival check': 'Gyors érkezésfigyelés',

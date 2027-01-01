@@ -2,6 +2,10 @@
 
 This personal workout tracker starts from [openGym 1.4.7](https://github.com/DuarteSantos8/openGym/tree/1160bc003c7f568482331a089dcba18e6a472036) by Duarte Santos and contributors. The imported app already supports guest workouts, routines, set logging, rest timers, exercise demonstrations and history. New profiles start with **Push / Pull / Legs**. Choose another preset under **Settings → Plan & schedule**. Tap any weekday to change it. Original openGym and Custom plan keep their own schedules. If a preset has no assignments, use **Restore weekly schedule** to put its routines back on their usual days.
 
+## iPhone
+
+See the [Gym PPL iPhone guide](docs/GYM-PPL-IOS.md) for Xcode setup, device testing and iOS background limits. The iPhone app uses Core Motion for steps and supports water, protein and daily reminders with notification actions.
+
 ## Nutrition and daily notifications
 
 Open **Nutrition** to log food and water, set goals and compare seven nutrients with Indian adult reference values. Use **+** for one serving or tap a picture to adjust the amount and meal. Daily RDA opens expanded on phones. Tap **Water & protein reminders → Test notifications now** to see whether Android posted each enabled card. Expand the Steps notification for intake totals and the Protein notification for daily reference percentages. The [portion guide](docs/NUTRITION.md) lists the recipe sources.
@@ -30,7 +34,7 @@ The design takes inspiration from [j4velin’s Pedometer](https://github.com/j4v
 
 Workout demos open at full size. Use **Minimize** to return to thumbnails. For supported movements, tap **Swap to machine** or **Swap to dumbbells** and choose an exercise. Swaps apply to this workout. The new movement uses its own loading history. If sets were already logged, confirm to keep them with the original exercise.
 
-In a workout, use the numbered buttons to change exercises. Tap **Next ▶** below the video to play the next YouTube clip for the same exercise. The iPhone app opens it in YouTube or Safari. **Back** returns to the previous preview. Use **+** to save a YouTube or Shorts link with an optional label. Personal links follow the exercise across plans. Guest links stay in this browser.
+In a workout, use the numbered buttons to change exercises. Tap **Next ▶** below the video to play the next YouTube clip for the same exercise. The iPhone app uses an in-app player with a YouTube link for clips that block embedding. **Back** returns to the previous preview. Use **+** to save a YouTube or Shorts link with an optional label. Personal links follow the exercise across plans. Guest links stay in this browser.
 
 The four preset plans cover 36 exercises. Each has a YouTube form guide alongside the original demo. Barbell Bent Over Row also has a common mistakes video and Hindi instruction.
 

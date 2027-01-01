@@ -41,7 +41,7 @@ afterEach(() => { act(() => root.unmount()); host.remove() })
 async function mount(data = initial) {
   mock.plugin.status.mockResolvedValue(data)
   await act(async () => { root.render(<StepsCard />) })
-  if (mock.platform === 'android') await vi.waitFor(() => expect(host.textContent).toBeTruthy())
+  if (mock.platform) await vi.waitFor(() => expect(host.textContent).toBeTruthy())
 }
 const button = label => [...host.querySelectorAll('button')].find(b => b.textContent === label)
 const click = async label => act(async () => { button(label).click() })
@@ -100,7 +100,17 @@ it('explains missing hardware and hides the start action', async () => {
   expect(button('Start')).toBeUndefined()
 })
 
-it.each([null, 'ios'])('does not present Android totals on %s', async platform => {
+it('shows iPhone steps and Motion & Fitness recovery', async () => {
+  mock.platform = 'ios'
+  await mount({ ...initial, running: false, problem: 'permission' })
+  expect(host.textContent).toContain('Steps today')
+  expect(host.textContent).toContain('Motion & Fitness')
+  expect(host.textContent).not.toContain('Android')
+  await click('Open iPhone settings')
+  expect(mock.plugin.openSettings).toHaveBeenCalledOnce()
+})
+
+it.each([null])('does not present Android totals on %s', async platform => {
   mock.platform = platform
   await mount()
   expect(host.textContent).toBe('')

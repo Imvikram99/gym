@@ -2826,6 +2826,7 @@ export default {
   'Allow location “Always”?': 'Povolit polohu „Vždy“?',
   'Always': 'Vždy',
   'Finding you…': "Zjišťuji polohu…",
+  "Screen brightness": "Jas obrazovky",
   'Gym reminder': 'Připomínka v posilovně',
   'Checking if you made it to the gym': "Zjišťuji, jestli už jsi v posilovně",
   'Quick arrival check': 'Rychlá kontrola příchodu',

@@ -2528,6 +2528,7 @@ export const PT_BR_OVERRIDES = {
   'Allow location “Always”?': 'Permitir a localização “Sempre”?',
   'Always': 'Sempre',
   'Finding you…': 'Procurando você…',
+  "Screen brightness": "Brilho da tela",
   'Gym reminder': 'Lembrete da academia',
   'Checking if you made it to the gym': 'Vendo se você chegou na academia',
   'Quick arrival check': 'Detecção rápida na chegada',

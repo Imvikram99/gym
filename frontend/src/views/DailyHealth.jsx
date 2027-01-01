@@ -3,6 +3,8 @@ import Icon from '../components/Icon.jsx'
 import { platformNow } from '../lib/platform-now.js'
 import { configureHealth, dailyTotals, listenHealth, notificationSettings, setTaken, syncHealth, testHealthAlerts } from '../lib/daily-health.js'
 
+const phoneName = () => platformNow() === 'ios' ? 'iPhone' : 'Android'
+
 export function useDailyHealth(owner, diary, today) {
   const [state, setState] = useState(null)
   const [error, setError] = useState('')
@@ -99,7 +101,7 @@ export function ReminderEntry({ health, open }) {
   const blocked = blockedAlerts(state)
   const subtitle = error ? 'Check reminder settings'
     : !state ? 'Open settings'
-    : platformNow() !== 'android' ? 'Preview · Every 2 hours'
+    : !platformNow() ? 'Preview · Every 2 hours'
     : blocked.length ? 'Notifications off · Tap to enable'
     : !state.waterAlerts && !state.proteinAlerts ? 'Off · Tap to enable'
     : state.waterAlerts && state.proteinAlerts ? 'Every 2 hours · 8 AM to 8 PM'
@@ -121,7 +123,7 @@ export function AlertAccess({ health }) {
     {!state.permission && <button disabled={busy} onClick={() => save(state.name, state.waterAlerts, state.proteinAlerts)}>
       Enable reminders
     </button>}
-    <button className="nd-settings-link" onClick={settings}>Android settings</button>
+    <button className="nd-settings-link" onClick={settings}>{phoneName()} settings</button>
   </div>
 }
 
@@ -130,8 +132,8 @@ export function AlertSettings(props) {
   if (!health.state) return <div className="nd-reminder-load">
     <p role={health.error ? 'alert' : 'status'}>{health.error || 'Loading reminder settings…'}</p>
     <button type="button" className="nd-test" onClick={health.retry}>Retry</button>
-    {platformNow() === 'android' && <button type="button" className="nd-settings-link"
-      onClick={health.settings}>Open Android notification settings</button>}
+    {platformNow() && <button type="button" className="nd-settings-link"
+      onClick={health.settings}>Open {phoneName()} notification settings</button>}
   </div>
   return <ReminderForm {...props} />
 }
@@ -153,15 +155,15 @@ function ReminderForm({ health, owner, diary, today, close }) {
       const posted = await testHealthAlerts(owner)
       const missing = [state.waterAlerts && totals.water < totals.waterGoal && !posted.water && 'Water',
         state.proteinAlerts && totals.protein < totals.goal && !posted.protein && 'Protein'].filter(Boolean)
-      setResult(missing.length ? 'Missing · ' + missing.join(' and ') + '. Check Android notification settings.'
-        : 'Android confirmed the notifications. Pull down to see today’s progress.')
+      setResult(missing.length ? 'Missing · ' + missing.join(' and ') + '. Check ' + phoneName() + ' notification settings.'
+        : platformNow() === 'ios' ? 'Delivered to Notification Center.' : 'Android confirmed the notifications. Pull down to see today’s progress.')
     } catch (e) { setResult(e.message || 'Could not check notifications.') }
     finally { setChecking(false) }
   }
   const [water, setWater] = useState(state.waterAlerts)
   const [protein, setProtein] = useState(state.proteinAlerts)
   const totals = dailyTotals(owner, diary, today)
-  const android = platformNow() === 'android'
+  const phone = platformNow()
   const blocked = blockedAlerts(state).length > 0
   return <>
     {totals.goal && <div className="nd-preview-line">
@@ -170,8 +172,9 @@ function ReminderForm({ health, owner, diary, today, close }) {
       <span>Protein {totals.protein / 10} / {totals.goal / 10} g · {totals.protein >= totals.goal ? 'Goal reached' : (totals.goal - totals.protein) / 10 + ' g left'}</span>
     </div>}
     <p>Every 2 hours from 8 AM to 8 PM. Each reminder stops when you reach its goal for the day. Change goals in Targets.</p>
-    {android ? <AlertAccess health={health} /> :
-      <p>Preview only. System notifications are available in the Android app.</p>}
+    {phone ? <AlertAccess health={health} /> :
+      <p>Preview only. System notifications are available on iPhone and Android.</p>}
+    {phone === 'ios' && <p>Daily reminders arrive at 8 AM. Hold a notification to log water or mark a reminder taken. Open Gym PPL daily to refresh your schedule.</p>}
     <MedicineRow health={health} manage />
     <form onSubmit={async e => {
       e.preventDefault()
@@ -183,9 +186,9 @@ function ReminderForm({ health, owner, diary, today, close }) {
         onChange={e => setWater(e.target.checked)} />Water reminders</label>
       <label className="nd-keep"><input type="checkbox" checked={protein}
         onChange={e => setProtein(e.target.checked)} />Protein reminders</label>
-      {android && <>
+      {phone && <>
         {(water || protein) && (water !== state.waterAlerts || protein !== state.proteinAlerts
-          ? <p>Save your changes to update Android notifications.</p>
+          ? <p>Save your changes to update {phoneName()} notifications.</p>
           : !(water && totals.water < totals.waterGoal || protein && totals.protein < totals.goal)
             ? <p>🎉 All enabled goals reached. Reminders return tomorrow.</p>
           : !blocked && <button type="button" className="nd-test" onClick={test} disabled={busy || checking}>
@@ -206,7 +209,7 @@ function ReminderForm({ health, owner, diary, today, close }) {
       </button>}
       <p>Clear a name and save to remove it. Mark each reminder taken to hide it until tomorrow.</p>
       {name.trim() !== state.name && health.done && name.trim() && <p>Changing the name starts a new reminder for today.</p>}
-      {android && !blocked && <button type="button" className="nd-settings-link" onClick={health.settings}>Open Android notification settings</button>}
+      {phone && !blocked && <button type="button" className="nd-settings-link" onClick={health.settings}>Open {phoneName()} notification settings</button>}
       {error && <p role="alert">{error}</p>}
       <button className="nd-primary" type="submit" disabled={busy}>Save notifications</button>
     </form>

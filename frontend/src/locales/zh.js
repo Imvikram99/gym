@@ -2828,6 +2828,7 @@ export default {
   'Allow location “Always”?': '允许位置“始终”？',
   'Always': '始终',
   'Finding you…': '正在定位…',
+  "Screen brightness": "屏幕亮度",
   'Gym reminder': '健身房提醒',
   'Checking if you made it to the gym': '正在看看你到健身房了没',
   'Quick arrival check': '到达快速检测',

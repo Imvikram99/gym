@@ -2883,6 +2883,7 @@ export default {
   'Allow location “Always”?': 'السماح بالموقع «دائمًا»؟',
   'Always': 'دائمًا',
   'Finding you…': 'نبحث عنك…',
+  "Screen brightness": "سطوع الشاشة",
   'Gym reminder': 'تذكير الصالة',
   'Checking if you made it to the gym': 'نتحقق إن كنت وصلت إلى النادي',
   'Quick arrival check': 'فحص سريع عند الوصول',

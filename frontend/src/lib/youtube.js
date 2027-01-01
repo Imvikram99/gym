@@ -23,6 +23,18 @@ export function openYouTubeVideo(id, seconds) {
   window.open('https://www.youtube.com/' + path + id, '_blank', 'noopener,noreferrer')
 }
 
+// The native player can send the app's HTTPS referrer. capacitor://localhost cannot.
+export function playOnIPhone(id, seconds, videos = [], select) {
+  if (!globalThis.Capacitor?.isPluginAvailable?.('ExercisePlayer')) return openYouTubeVideo(id, seconds)
+  const ids = videos.map(video => video.id).filter(Boolean)
+  if (!ids.includes(id)) ids.push(id)
+  return import('@capacitor/core').then(({ registerPlugin }) =>
+    registerPlugin('ExercisePlayer').play({ ids, index: ids.indexOf(id) })
+  ).then(result => {
+    if (ids.includes(result?.id)) select?.(result.id)
+  }).catch(() => openYouTubeVideo(id, seconds))
+}
+
 export function youtubeLinks(notes = '') {
   return [...new Map((String(notes).match(/https?:\/\/[^\s<>";]+/g) || [])
     .map(url => [youtubeId(url), url]).filter(([id]) => id)).values()]

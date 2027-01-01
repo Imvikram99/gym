@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { t } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
 import { platformNow } from '../lib/platform-now.js'
-import { openYouTubeVideo } from '../lib/youtube.js'
+import { openYouTubeVideo, playOnIPhone } from '../lib/youtube.js'
 
 // No iframe, thumbnail or YouTube request until the user chooses to watch. The card says where the
 // video comes from, because that tap is the moment Google sees the phone's address
@@ -10,9 +10,8 @@ import { openYouTubeVideo } from '../lib/youtube.js'
 // CSP allows (web/Dockerfile). It asks for the origin as its referrer itself: the instance's page
 // policy is same-origin, and YouTube's embed refuses to play without one (Error 153).
 //
-// The iPhone app opens the video in YouTube instead: its page origin is capacitor://localhost,
-// which can't send a referrer at all.
-export default function YouTubeVideo({ videoId, compact, mini, label, creator, seconds, focus, cue, autoPlay = false }) {
+// The iPhone player supplies the bundle ID as its referrer in a separate WKWebView.
+export default function YouTubeVideo({ videoId, videos, select, compact, mini, label, creator, seconds, focus, cue, autoPlay = false }) {
   // ExerciseVideos keys this player by clip. Only an explicit Next tap starts
   // it on mount, so closing the player survives later set edits and re-renders.
   const [playing, setPlaying] = useState(autoPlay)
@@ -38,13 +37,13 @@ export default function YouTubeVideo({ videoId, compact, mini, label, creator, s
         <button type="button" className="btn sm" onClick={open}>{t('Open link')} · YouTube</button>
       </div>
     </> : <button type="button" className={'exlink-card' + (mini ? ' mini' : '')}
-      onClick={e => { if (inline) { e.stopPropagation(); setPlaying(true) } else open(e) }}>
+      onClick={e => { e.stopPropagation(); if (inline) setPlaying(true); else playOnIPhone(videoId, seconds, videos, select) }}>
       <span className="exlink-icon"><Icon name="play" /></span>
       <span className="exlink-meta"><span className="exlink-title">{label || t('Watch video')}</span>
         {focus && <span className="short-focus">{focus}</span>}
         {cue && <span className="short-cue">{cue}</span>}
         {creator && <span className="exlink-sub">{creator}{seconds ? ' · ' + seconds + 's' : ''}</span>}
-        {!mini && <span className="exlink-sub">{inline ? t('Plays from YouTube, and only once you tap') : t('Opens in YouTube')}</span>}</span>
+        {!mini && <span className="exlink-sub">{inline ? t('Plays from YouTube, and only once you tap') : globalThis.Capacitor?.isPluginAvailable?.('ExercisePlayer') ? t('Watch video') + ' · YouTube' : t('Opens in YouTube')}</span>}</span>
       <Icon name="chevronRight" className="exlink-arr" />
     </button>}
   </div>

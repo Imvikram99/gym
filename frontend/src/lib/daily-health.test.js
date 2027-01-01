@@ -4,13 +4,14 @@ import { configureHealth, dailyTotals, setTaken, syncHealth, testHealthAlerts } 
 import { localDay } from './food-log.js'
 
 const mock = vi.hoisted(() => ({ android: false, sync: vi.fn(), configure: vi.fn(), taken: vi.fn(), testIntake: vi.fn() }))
-vi.mock('./platform-now.js', () => ({ platformNow: () => mock.android ? 'android' : null }))
+vi.mock('./platform-now.js', () => ({ platformNow: () => mock.android ? 'android' : mock.ios ? 'ios' : null }))
 vi.mock('@capacitor/core', () => ({
   Capacitor: { isPluginAvailable: name => name === 'DailyHealth' },
   registerPlugin: () => mock,
 }))
 afterEach(() => {
   localStorage.clear()
+  mock.ios = false
   mock.android = false
   vi.useRealTimers()
 })
@@ -50,8 +51,8 @@ describe('daily notification bridge', () => {
     })
   })
 
-  it('only sends totals to Android and uses its completion state', async () => {
-    mock.android = true
+  it.each(['ios', 'android'])('sends totals to %s and uses its completion state', async platform => {
+    mock[platform] = true
     const date = localDay()
     const status = { owner: 'guest', revision: 'v2', name: 'Evening', takenDay: date }
     mock.sync.mockResolvedValue(status)
