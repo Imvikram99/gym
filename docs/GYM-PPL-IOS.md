@@ -2,7 +2,41 @@
 
 The iPhone project shares its workout and nutrition screens with the Android app. Its minimum deployment target is iOS 15.5. Build with Xcode 26 or newer because existing Apple Health and workout code uses newer APIs behind availability checks.
 
-## Run on a Mac
+## Build an IPA for a physical iPhone
+
+This download is the build project. An IPA is created only after a successful Xcode device build. Use one of these two paths. Neither requires sharing an Apple password, certificate or private key in chat.
+
+### Personal signing on your own iPhone
+
+Use the **iPhone device IPA** GitHub Actions workflow on a trusted repository. It runs on a push to the dedicated `ios/device-build` branch, or you can run it manually once the workflow is on the default branch. It uses an Apple Silicon macOS runner with Xcode and needs no Apple credentials. The source, logs and temporary build artifacts are visible to people who can read the repository. Keep this workflow free of secrets and signed profiles.
+
+Alternatively, on a Mac with Xcode 26+, CocoaPods and Node.js 22+, run these commands from the project root.
+
+```sh
+cd frontend
+npm ci
+npm run ios:ipa
+```
+
+Download the workflow artifact and unzip it once, or open `frontend/ios/App/output` after a local build. The file is named `Gym-PPL-personal-unsigned.ipa`. Leave the IPA itself intact. It needs signing before installation. From the folder containing the IPA and checksum, run `shasum -a 256 -c Gym-PPL-personal-unsigned.ipa.sha256` to check the file.
+
+One personal signing option is [AltStore Classic with AltServer for macOS](https://faq.altstore.io/altstore-classic/how-to-install-altstore-macos). Follow its setup guide on your own Mac and iPhone. Save the IPA to Files on your phone. In AltStore Classic open My Apps, tap +, select the IPA, and follow the signing prompts. For a free account, [refresh the installation within seven days](https://faq.altstore.io/altstore-classic/your-altstore). Apple describes [personal account limits](https://developer.apple.com/help/account/basics/about-your-developer-account/). An unsigned IPA cannot be installed by tapping it in Files alone.
+
+The personal version keeps device motion steps, workout logging, exercise demos, the nutrition diary, notification actions and brightness reminders. It leaves out HealthKit, NFC tag writing, shared app groups and Apple-hosted asset packs. Standard exercise animations are packaged inside the app. A personal signing tool can change the bundle identifier. Back up local records before changing signers or switching builds.
+
+### Registered iPhones with a paid Apple Developer team
+
+Use [Apple’s registered-device distribution](https://developer.apple.com/documentation/xcode/distributing-apps-to-your-development-devices) for an IPA signed for specific phones. Register the iPhone and sign in to Xcode with the developer team on your own Mac. Check the app ID, HealthKit, NFC tag reading and app group listed below. Set the team ID to your own ten-character ID.
+
+```sh
+cd frontend
+npm ci
+APPLE_TEAM_ID=YOURTEAMID npm run ios:adhoc
+```
+
+Xcode manages the archive and release-testing export. The script checks the embedded distribution profile, signature, entitlements, device architecture and packaged app resources. Install `frontend/ios/App/output/Gym-PPL-registered-devices.ipa` on a registered iPhone through Apple Configurator. Keep the signed IPA private. It contains the provisioning profile and registered device IDs.
+
+## Run the simulator on a Mac
 
 Install Xcode with the iOS SDK and a simulator runtime, Node.js 22 or newer and CocoaPods. Open Terminal in the extracted Gym-PPL-iOS directory or the repository root.
 

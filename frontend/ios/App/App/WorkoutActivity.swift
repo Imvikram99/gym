@@ -19,8 +19,13 @@ import WidgetKit
 /// The App Group the app, the widget extension and the asset pack downloader share.
 enum OpenGymGroup {
     static let id = "group.com.imvikram99.gym"
+    #if GYM_PERSONAL
+    static var defaults: UserDefaults { .standard }
+    static var container: URL? { nil }
+    #else
     static var defaults: UserDefaults { UserDefaults(suiteName: id) ?? .standard }
     static var container: URL? { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: id) }
+    #endif
 }
 
 @available(iOS 16.1, *)

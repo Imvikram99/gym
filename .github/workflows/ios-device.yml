@@ -1,0 +1,48 @@
+name: iPhone device IPA
+on:
+  push:
+    branches: [ios/device-build]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-device-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  personal:
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Check toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          pod --version
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Build and verify physical iPhone app
+        run: npm run ios:ipa
+      - name: Save personal IPA for local signing
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gym-PPL-personal-unsigned
+          path: |
+            frontend/ios/App/output/Gym-PPL-personal-unsigned.ipa
+            frontend/ios/App/output/Gym-PPL-personal-unsigned.ipa.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

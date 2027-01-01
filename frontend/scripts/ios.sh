@@ -4,14 +4,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mode="${1:-prepare}"
 case "$mode" in
-  prepare|simulator|check) ;;
-  *) echo "Usage: bash scripts/ios.sh [prepare|simulator|check]" >&2; exit 2 ;;
+  prepare|simulator|check|device) ;;
+  *) echo "Usage: bash scripts/ios.sh [prepare|simulator|check|device]" >&2; exit 2 ;;
 esac
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 plutil -lint ios/App/App/{Info.plist,App.entitlements} ios/App/App.xcodeproj/project.pbxproj
 swiftc -frontend -parse ios/App/App/{AppDelegate,MainViewController,DailyHealthPlugin,PedometerPlugin,ExercisePlayerPlugin,PhoneHealthCore,GymReminderPlugin}.swift
+swiftc -frontend -parse -D GYM_PERSONAL ios/App/App/{MainViewController,WorkoutActivity}.swift
 swiftc ios/App/App/PhoneHealthCore.swift ios/Tests/main.swift -o "$work/phone-tests"
 "$work/phone-tests"
 if [[ "$mode" == check ]]; then exit 0; fi
@@ -28,8 +29,10 @@ else
   exit 1
 fi
 node scripts/check-app-media.mjs dist
-if [[ "$mode" == simulator ]]; then
-  xcrun --sdk iphonesimulator --show-sdk-path
+if [[ "$mode" == simulator || "$mode" == device ]]; then
+  sdk=iphonesimulator
+  if [[ "$mode" == device ]]; then sdk=iphoneos; fi
+  xcrun --sdk "$sdk" --show-sdk-path
   command -v pod >/dev/null || { echo "Install CocoaPods to build the workspace." >&2; exit 1; }
   node_modules/.bin/cap sync ios
 else

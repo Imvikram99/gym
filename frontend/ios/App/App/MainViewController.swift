@@ -54,12 +54,18 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(GymReminderPlugin())
         bridge?.registerPluginInstance(GymMapPickerPlugin())
         bridge?.registerPluginInstance(WatchBridgePlugin())
+        // The personal IPA is signed later with a free account. Keep phone steps,
+        // the diary and workout logging independent of restricted entitlements.
+        #if !GYM_PERSONAL
         bridge?.registerPluginInstance(AppleHealthPlugin())
         bridge?.registerPluginInstance(PhoneWorkoutPlugin())
+        #endif
         bridge?.registerPluginInstance(WidgetBridgePlugin())
         bridge?.registerPluginInstance(LiveActivityPlugin())
         bridge?.registerPluginInstance(AppIconPlugin())
+        #if !GYM_PERSONAL
         bridge?.registerPluginInstance(NfcTagsPlugin())
+        #endif
         bridge?.registerPluginInstance(VoiceBridgePlugin())
         WidgetPreview.runIfAsked()
         NotificationCenter.default.addObserver(self, selector: #selector(textSizeChanged),

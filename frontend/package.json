@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "ios:check": "bash scripts/ios.sh check",
+    "ios:ipa": "bash scripts/ios-ipa.sh personal",
+    "ios:adhoc": "bash scripts/ios-ipa.sh adhoc",
     "ios:prepare": "bash scripts/ios.sh prepare",
     "ios:simulator": "bash scripts/ios.sh simulator",
     "build:mobile": "VITE_MOBILE=1 vite build && node scripts/check-season-clock.mjs dist && node ../scripts/catalogue/stage-media.mjs dist && cap sync && node scripts/check-mobile-bundle.mjs",
