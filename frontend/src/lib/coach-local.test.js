@@ -58,6 +58,22 @@ describe('the Coach on a phone with its own key', () => {
     wire.calls = []; wire.answer = chat(JSON.stringify(review)); secret.key = 'sk-test-1'
   })
 
+  it('only sends the item question, uses the approved connection and respects the daily cap', async () => {
+    await saveCoachDevice({ limits: { daily: 1 } })
+    const consent = vi.spyOn(await import('./coach-consent.js'), 'hasAiConsent').mockResolvedValue(true)
+    try {
+      const target = await local.itemProvider()
+      const signal = new AbortController().signal
+      wire.answer = chat('{"type":"food","name":"Test","kcal":30}')
+      await expect(local.lookupItem('Test food only', target, signal)).resolves.toContain('"kcal":30')
+      expect(wire.calls[0].body.messages.at(-1).content).toBe('Test food only')
+      await expect(local.lookupItem('Second', target, signal)).rejects.toThrow('Daily Coach limit')
+      expect(wire.calls).toHaveLength(1)
+      consent.mockResolvedValue(false)
+      expect(await local.itemProvider()).toBeNull()
+    } finally { consent.mockRestore() }
+  })
+
   it('runs a review through the real pipeline and produces a proposal the apply engine accepts', async () => {
     const S = state()
     await local.localReview(S, 'shoulder')

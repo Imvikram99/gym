@@ -1,3 +1,4 @@
+import ItemAssist from './components/ItemAssist.jsx'
 import { tempoSheet } from './components/Tempo.jsx'
 import { useCircuit } from './store/useCircuit.js'
 import { CircuitResults } from './components/CircuitCard.jsx'
@@ -1877,19 +1878,21 @@ export const addToRoutineSheet = ex => ui().openSheet(close => <AddToRoutine ex=
 // (planning, logging, PRs, stats). A photo, GIF or video of your own, and a link to a video or
 // guide, are optional (components/CustomMediaField.jsx): the state keeps a small reference to the
 // file, never the file itself, and the link is cleaned on save and again whenever it is opened.
-function CustomExForm({ existing, prefill, onDone, close, copy = false }) {
+export const itemExerciseOptions = { parts: BODYPARTS, equipment: ALL_EQUIPMENT, muscles: MUSCLES }
+
+function CustomExForm({ existing, prefill, onDone, close, copy = false, shared }) {
   const nameRef = useRef(null)
   const onNameFocus = useSheetKeyboard(nameRef)
-  const [n, setN] = useState(existing ? existing.n : (prefill || ''))
+  const [n, setN] = useState(existing ? existing.n : (shared?.name || prefill || ''))
   const [aliases, setAliases] = useState(() => normalizeAliases(existing?.aliases).join(', '))
   const [aliasesOpen, setAliasesOpen] = useState(false)
-  const [bp, setBp] = useState(existing ? existing.bp : '')
-  const [eq, setEq] = useState(existing ? (existing.eq || '') : '')
+  const [bp, setBp] = useState(existing ? existing.bp : shared?.bp || '')
+  const [eq, setEq] = useState(existing ? (existing.eq || '') : shared?.eq || '')
   // Your own kit it needs (#323): it then shows only at gyms whose profile has it.
   const [kit, setKit] = useState(() => kitOf(existing))
   const knownKitList = knownKit(useStore.getState().S)
   const storedEq = existing && typeof existing.eq === 'string' && existing.eq && !ALL_EQUIPMENT.includes(existing.eq) ? existing.eq : null
-  const [desc, setDesc] = useState(existing ? (existing.desc || '') : '')
+  const [desc, setDesc] = useState(existing ? (existing.desc || '') : shared?.desc || '')
   const [media, setMedia] = useState(() => mediaOf(existing))
   // Whether this form changed the media at all. An edit that did not touch it writes back what the
   // exercise had, byte for byte: a ref from a newer version of the app (a codec or type this one
@@ -1906,12 +1909,14 @@ function CustomExForm({ existing, prefill, onDone, close, copy = false }) {
   const legacyEx = !!existing && existing.mv !== MUSCLE_MODEL
   const fromLegacy = list => (legacyEx ? [...new Set(list.flatMap(m => (m === 'upper-back' ? ['lats', 'upper-back'] : [m])))] : list)
   const [primaries, setPrimaries] = useState(() => {
+    if (shared) return shared.primary
     if (existing && Array.isArray(existing.primaries) && existing.primaries.length) return fromLegacy([...existing.primaries])
     if (existing?.bp === 'cardio') return ['cardiovascular system']
     const norm = hasExplicitMuscleMetadata(existing || {}) ? muscleGroupsOf(existing || {}) : []
     return norm.length ? [norm[0]] : []
   })
   const [secondaries, setSecondaries] = useState(() => {
+    if (shared) return shared.secondary
     if (existing && Array.isArray(existing.primaries) && existing.primaries.length) return fromLegacy([...(existing.secondaries || [])])
     const norm = hasExplicitMuscleMetadata(existing || {}) ? muscleGroupsOf(existing || {}) : []
     return norm.slice(1)
@@ -1920,7 +1925,7 @@ function CustomExForm({ existing, prefill, onDone, close, copy = false }) {
   // user reached for first: an existing exercise seeds it in the map's order, because that is how the
   // muscles are stored. The taps are the only record of the user's own order, and they decide the
   // target when the one the exercise had is un-ticked.
-  const [primaryTaps, setPrimaryTaps] = useState([])
+  const [primaryTaps, setPrimaryTaps] = useState(shared?.primary || [])
   // The map's muscles, plus the whole shoulder while an older exercise still names it.
   const chipMuscles = [...primaries, ...secondaries].includes('deltoids') ? inMuscleOrder([...MUSCLES, 'deltoids']) : MUSCLES
   const togglePrimary = value => {
@@ -1984,6 +1989,16 @@ function CustomExForm({ existing, prefill, onDone, close, copy = false }) {
     <h3>{copy ? t('New copy') : existing ? t('Edit custom exercise') : t('Create your own exercise')}</h3>
     <div className="muted small" style={{ marginBottom: 12 }}>{t('Name it and pick a body part. It works just like any other exercise.')}</div>
     <input ref={nameRef} className="input" data-tour="cx-name" placeholder={t('Exercise name')} maxLength={80} value={n} onFocus={onNameFocus} onChange={e => setN(e.target.value)} />
+    {!existing && <ItemAssist name={n} shared={shared} options={itemExerciseOptions}
+      apply={item => {
+        setN(item.name)
+        setBp(item.bp)
+        setEq(item.eq)
+        setPrimaries(item.primary)
+        setPrimaryTaps(item.primary)
+        setSecondaries(item.secondary)
+        setDesc(item.desc)
+      }} />}
     {aliasesOpen ? <ExerciseAliasesField value={aliases} onChange={setAliases} autoFocus />
       : <div><ExerciseAliasesLink names={normalizeAliases(aliases)} onOpen={() => setAliasesOpen(true)} /></div>}
     <div className="chips" data-tour="cx-bp" style={{ margin: '12px 0' }}>
@@ -2016,7 +2031,7 @@ function CustomExForm({ existing, prefill, onDone, close, copy = false }) {
     {existing && <><div style={{ height: 8 }} /><Button variant="danger" icon="trash" onClick={() => { close(); deleteCustomEx(existing) }}>{t('Delete exercise')}</Button></>}
   </>
 }
-export const customExSheet = (existing, onDone, prefill, copy = false) => ui().openSheet(close => <CustomExForm existing={existing} prefill={prefill} onDone={onDone} close={close} copy={copy} />)
+export const customExSheet = (existing, onDone, prefill, copy = false, shared) => ui().openSheet(close => <CustomExForm shared={shared} existing={existing} prefill={prefill} onDone={onDone} close={close} copy={copy} />)
 
 export function deleteCustomEx(ex, afterDelete) {
   if (S().active?.entries.some(e => e.id === ex.id)) { toast(t('Finish your current workout first')); return }

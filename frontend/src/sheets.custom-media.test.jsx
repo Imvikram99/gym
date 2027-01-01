@@ -86,6 +86,23 @@ afterEach(() => {
 })
 
 describe('custom exercise photo, GIF or video, and link', () => {
+  it('fills a new exercise from an AI reply and waits for an explicit save', () => {
+    customExSheet(null)
+    const form = renderTop()
+    click(form, 'button', 'Fill with AI')
+    act(() => type(form.querySelector('[aria-label="AI reply"]'), JSON.stringify({
+      type: 'exercise', name: 'Test row 42', bodyPart: 'back', equipment: 'barbell',
+      primary: ['lats'], secondary: ['biceps', 'lats'], description: 'Keep the bar close.',
+    })))
+    click(form, 'button', 'Fill details')
+    expect(form.querySelector('input.input').value).toBe('Test row 42')
+    expect(S().customEx?.some(ex => ex.n === 'Test row 42')).toBeFalsy()
+    click(form, 'button', 'Create exercise')
+    expect(S().customEx.find(ex => ex.n === 'Test row 42')).toMatchObject({
+      bp: 'back', eq: 'barbell', primaries: ['lats'], secondaries: ['biceps'], desc: 'Keep the bar close.',
+    })
+  })
+
   it('asks for images and videos, nothing more specific', () => {
     customExSheet(null)
     const form = renderTop()

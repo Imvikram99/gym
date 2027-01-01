@@ -16,6 +16,20 @@ Expand the Android water notification and tap **+250 ml** to record a glass with
 
 Water and protein progress cards disappear at their goals. The step goal also disappears. To keep counting, Android still shows a quiet [foreground service notice](https://developer.android.com/develop/background-work/services/fgs). Finishing a goal gives a short celebration.
 
+## Fruits and dry fruits
+
+Use **Fruits** for banana, apple, orange, mango, guava, papaya, watermelon and grapes. Use **Dry fruits** for almonds, cashews, walnuts, pistachios, Medjool dates, golden raisins, dried figs and dried apricots. Search also understands names such as badam, kaju, pista, akhrot and anjeer.
+
+Values come from the [USDA FoodData Central SR Legacy dataset](https://fdc.nal.usda.gov/download-datasets/) published in April 2018. The number after each food’s FDC prefix identifies the source record. Per-serving amounts equal the published amount per 100 g multiplied by the edible serving weight and divided by 100. A cup of mango is 165 g. A single almond is about 1.2 g, a cashew about 1.6 g, a shelled walnut about 4 g and a raisin portion 15 g. Choose **Grams** to log a weighed portion.
+
+## Fill with AI
+
+In **Add custom food** enter the food and serving size. In **Create your own exercise** enter its name and equipment. Choose **Fill with AI**. Copy the question into Gemini, Meta AI or ChatGPT and copy the complete answer back into the form. On Android, apps that share the answer as plain text can send it to **Gym PPL**. A link to a conversation cannot be imported. A draft needs your review and an explicit save.
+
+On a phone with an approved personal Coach API connection, the helper also offers a direct request. This uses the selected provider, the existing device credential and one request from the daily Coach budget. It sends the item text and fixed form instructions. It omits diary history, body measurements, medication reminders and prior workouts. The chat app method works without API access.
+
+Review AI estimates against the portion and package label. Enter calories and absolute nutrient amounts, never percentages. The diary calculates percentages using your own targets. Unknown values stay blank during review and contribute nothing to totals. Exercise imports accept the app’s body parts, equipment and muscles, plus a plain-text description. They do not import external media or open links.
+
 ## Dairy and custom food
 
 Choose **Dairy** for whey, toned milk, curd, paneer and paneer dishes. The whey serving represents powder alone. Log milk separately. The catalogue uses sample labels for [whey](https://www.optimumnutrition.com/products/gold-standard-100-whey-protein-powder-eu), [milk](https://www.bigbasket.com/pd/306926/amul-homogenised-toned-milk-1-l-carton/), [curd](https://www.bigbasket.com/pd/40323755/amul-masti-dahi-1-kg-bucket/) and [paneer](https://www.swiggy.com/stores/instamart/item/IX8H30PL2E). Milk is approximated at 1 g per ml. These examples use rounded label values. Nutrients missing from the label contribute nothing to the reported totals, so micronutrients may be underestimated.

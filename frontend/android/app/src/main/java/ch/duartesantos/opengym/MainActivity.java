@@ -28,6 +28,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(HealthConnectPlugin.class);
         registerPlugin(PedometerPlugin.class);
         registerPlugin(DailyHealthPlugin.class);
+        registerPlugin(SharedItemPlugin.class);
         registerPlugin(ChannelPlugin.class);
         FlavorPlugins.register(this);
         registerPlugin(PrintPlugin.class);

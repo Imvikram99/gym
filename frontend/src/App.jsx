@@ -55,7 +55,7 @@ import { MOBILE, nativePlatform } from './lib/mobile.js'
 import { isOn } from './lib/modules.js'
 import { useTour } from './lib/tour.js'
 import { useTourOffer } from './lib/tour-offer.js'
-import { exitWorkoutEdit, beginWorkout, bwSheet, finishWorkoutNow, confirmSheet } from './sheets.jsx'
+import { customExSheet, itemExerciseOptions, exitWorkoutEdit, beginWorkout, bwSheet, finishWorkoutNow, confirmSheet } from './sheets.jsx'
 import { BrandMark } from './components/BrandLogo.jsx'
 import TabBar from './components/TabBar.jsx'
 import { startOrPreview, startPickerSheet } from './components/StartSheets.jsx'
@@ -409,6 +409,30 @@ function Shell() {
   // after a tap, and only once the copy is the account's own.
   const tour = useTour()
   const setupDone = authed && ready && !needsMobileOnboarding && !permSteps
+  const [sharedFood, setSharedFood] = useState(null)
+  useEffect(() => {
+    if (!setupDone || !MOBILE || DEMO || globalThis.Capacitor?.getPlatform?.() !== 'android') return
+    let closed = false, listener
+    import('./lib/item-assist.js').then(m => {
+      if (closed) return
+      return m.listenForItems(text => {
+        if (closed) return
+        try {
+          const detail = m.sharedItem(text, itemExerciseOptions)
+          if (!window.dispatchEvent(new CustomEvent('gym:shared-item', { detail, cancelable: true }))) return
+          if (detail.kind === 'exercise') customExSheet(null, null, '', false, detail.item)
+          else {
+            setSharedFood({ owner: healthOwner, item: detail.item })
+            nav('/nutrition')
+          }
+        } catch { useUI.getState().toast('Share the complete text reply from Fill with AI, including the braces.') }
+      })
+    }).then(sub => {
+      if (closed) sub?.remove()
+      else listener = sub
+    }).catch(() => {})
+    return () => { closed = true; listener?.remove() }
+  }, [!!setupDone, healthOwner])
   useEffect(() => {
     if (!setupDone || !MOBILE || DEMO || !['ios', 'android'].includes(globalThis.Capacitor?.getPlatform?.())) return
     let closed = false
@@ -458,7 +482,7 @@ function Shell() {
       <Route path="/plan/prog/:id" element={<ProgrammeEdit />} />
       <Route path="/workout" element={<Workout />} />
       <Route path="/stats" element={<Stats />} />
-      <Route path="/nutrition" element={<Nutrition key={healthOwner} owner={healthOwner} openAlerts={l.search === '?notifications'} />} />
+      <Route path="/nutrition" element={<Nutrition key={healthOwner} owner={healthOwner} sharedFood={sharedFood?.owner === healthOwner ? sharedFood.item : null} clearShared={setSharedFood} openAlerts={l.search === '?notifications'} />} />
       <Route path="/history" element={<History />} />
       <Route path="/library" element={<Library />} />
       <Route path="/muscles" element={<Muscles />} />

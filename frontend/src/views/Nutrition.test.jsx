@@ -31,7 +31,7 @@ it('uses distinct adult references with activity-specific energy and fibre', () 
 })
 
 it('keeps portions, recipe codes, images and nutrients aligned', () => {
-  expect(new Set(foods.map(f => f.id)).size).toBe(25)
+  expect(new Set(foods.map(f => f.id)).size).toBe(41)
   expect(foods.map(food => food.tile).sort((a, b) => a - b)).toEqual(foods.map((_, i) => i))
   for (const food of foods) {
     expect(Object.keys(food.values)).toEqual(Object.keys(foods[0].values))
@@ -320,4 +320,17 @@ it('combines legacy duplicates within meals and sums the badge across meals', ()
   expect(host.querySelector('.nd-meal button small').textContent).toContain('4 eggs')
   click('.nd-toast button')
   expect(host.querySelectorAll('.nd-meal button')).toHaveLength(2)
+})
+
+it('reviews a shared food without logging or saving on receipt', () => {
+  const clear = vi.fn()
+  const sharedFood = { name: 'Chana bowl', values: { kcal: 200, iron: 4, magnesium: 50, vitC: 6 } }
+  act(() => root.render(<Nutrition sharedFood={sharedFood} clearShared={clear} />))
+  expect(clear).toHaveBeenCalledWith(null)
+  expect(host.querySelector('dialog input').value).toBe('Chana bowl')
+  expect([...host.querySelectorAll('.nd-pair input')].map(i => i.value)).toEqual(['200', '', '', '', '', '', '50', '4', '', '6'])
+  expect(loadDiary('gym_food_diary_v1_guest').foods).toBeUndefined()
+  click('dialog .nd-primary')
+  expect(loadDiary('gym_food_diary_v1_guest').foods[0].values).toMatchObject({ iron: 4, vitC: 6 })
+  expect(loadDiary('gym_food_diary_v1_guest').days).toEqual({})
 })

@@ -228,7 +228,7 @@ const DROPPED = new Set(['cutoff', 'unreachable'])
 /* ---------- running a job ---------- */
 
 async function start(S, kind, opts) {
-  if (job) throw Object.assign(new Error(t('The Coach is already thinking about your training.')), { status: 409, code: 'busy' })
+  if (job || lookupBusy) throw Object.assign(new Error(t('The Coach is already thinking about your training.')), { status: 409, code: 'busy' })
   if (!S?.coach?.consent?.agreedAt) throw Object.assign(new Error(t('The Coach needs your go-ahead first.')), { status: 403, code: 'consent' })
   const seq = forgetSeq
   const d = await loadCoachDevice()
@@ -362,4 +362,38 @@ export function _resetLocal() {
   jobAbort = null
   forgetSeq++
   job = null; lastError = null; last = null; inBackground = false; wentBackground = false; foregroundWaiters.length = 0
+}
+
+// A lookup is separate from Coach chat. Only the form question is sent, with
+// the phone's approved provider and daily run budget, never the training log.
+export async function itemProvider() {
+  const d = await loadCoachDevice()
+  if (d.mode !== 'byok' || !Object.hasOwn(ADAPTERS, d.provider)) return null
+  const { consentTarget, hasAiConsent } = await import('./coach-consent.js')
+  const target = consentTarget(await localDisclosure(), 'device')
+  if (!target || (!target.local && !await hasAiConsent(target))) return null
+  return target
+}
+
+let lookupBusy = false
+export async function lookupItem(prompt, target, signal) {
+  if (lookupBusy || job) throw new Error('Wait for the current AI request to finish.')
+  lookupBusy = true
+  try {
+    const seq = forgetSeq
+    const d = await loadCoachDevice()
+    const cap = await capState()
+    if (cap.limit > 0 && cap.used >= cap.limit) throw new Error('Daily Coach limit reached. Use a chat app below.')
+    const key = await getApiKey()
+    if (!target?.key || (await itemProvider())?.key !== target.key || signal.aborted || seq !== forgetSeq)
+      throw new Error('The AI connection changed. Reopen this form.')
+    await bumpDaily()
+    const result = await ADAPTERS[d.provider].invoke({
+      prompt, cfg: cfgOf(d), env: envOf(d, key), model: d.model, fetch: guardedFetch,
+      maxTokens: Math.min(4096, coachLimits(d).maxOutputTokens), timeoutMs: 45000, signal,
+    })
+    if (result.code !== 0 || !result.text || seq !== forgetSeq)
+      throw new Error('Could not get an estimate. Check your Coach connection or use a chat app below.')
+    return result.text
+  } finally { lookupBusy = false }
 }
