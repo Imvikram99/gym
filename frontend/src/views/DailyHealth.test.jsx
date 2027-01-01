@@ -90,9 +90,9 @@ it('adds medicines without moving other reminder slots or changing intake switch
   health.state.extras = [{ name: '' }, { name: 'Evening' }]
   act(() => root.render(<AlertSettings medicinesOnly owner="guest" health={health} diary={diary} today="today" close={vi.fn()} />))
   expect(host.querySelector('input[type="checkbox"]')).toBeNull()
-  for (const name of ['Zincovit', 'Limcee', 'Becosules', 'Limcee']) {
+  for (const name of ['Zincovit', 'Limcee', 'Becosules', 'Vitamin D', 'Tata Magnesium Glycinate', 'Limcee']) {
     act(() => host.querySelector('[aria-label="' + name + '"]').click())
   }
   await act(async () => host.querySelector('button[type="submit"]').click())
-  expect(health.save).toHaveBeenCalledWith('Morning', false, true, ['Zincovit', 'Evening', '', 'Becosules'])
+  expect(health.save).toHaveBeenCalledWith('Morning', false, true, ['Zincovit', 'Evening', '', 'Becosules', 'Vitamin D', 'Tata Magnesium Glycinate'])
 })

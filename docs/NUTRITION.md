@@ -6,7 +6,7 @@ The local diary tracks meals and plain water by date. In the Android app, water 
 
 In **Nutrition → Drinks**, tap **+** to log one cup or tap its photo to adjust volume, milk and sugar. Tea and coffee default to 150 ml including 50 ml of toned milk and one teaspoon (4 g) of added sugar. Lemon tea starts with 140 ml of black tea and 10 ml of lemon juice, unsweetened. Ingredients scale with volume. Estimates use [USDA FoodData Central](https://fdc.nal.usda.gov/download-datasets/) SR Legacy records 173227, 171890, 167747 and 169655 and the existing toned milk label. Drink calories and nutrients count in the diary. Plain water is tracked separately.
 
-**Nutrition → Medicines** under Water offers editable names for Zincovit, Limcee and Becosules. Choose only the reminders you want and tap **Save medicines**. Each can be marked taken or undone independently. They return the next day. These entries track reminders only and make no assumptions about dosage, product formulation or nutrient intake.
+**Nutrition → Medicines** under Water offers editable names for Zincovit, Limcee, Becosules, Vitamin D and Tata Magnesium Glycinate. Choose only the reminders you want and tap **Save medicines**. Each can be marked taken or undone independently. They return the next day. These entries track reminders only and make no assumptions about dosage, product formulation or nutrient intake.
 
 ## Daily notifications
 

@@ -138,7 +138,7 @@ export function AlertSettings(props) {
   return <ReminderForm {...props} />
 }
 
-const medicinePresets = ['Zincovit', 'Limcee', 'Becosules']
+const medicinePresets = ['Zincovit', 'Limcee', 'Becosules', 'Vitamin D', 'Tata Magnesium Glycinate']
 
 function ReminderForm({ health, owner, diary, today, close, medicinesOnly = false }) {
   const { state, busy, error, save } = health
