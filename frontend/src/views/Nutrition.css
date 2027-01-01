@@ -84,10 +84,11 @@
 .nd .nd-food { display: block; text-align: left; width: 100%; height: 100%; border-radius: inherit; }
 .nd-photo { display: block; aspect-ratio: 1; background: #f8efe1 url(../assets/indian-meals.webp) no-repeat; background-size: 400% 300%; }
 .nd-photo.nd-extra { background-image: url(../assets/parathas-sweets.webp); background-size: 400% 200%; }
-.nd-picture { position: relative; display: block; }
+.nd-photo.nd-egg-whites { background: #f8efe1 url(../assets/egg-whites.webp) center / cover no-repeat; }
+.nd-picture { position: relative; display: block; isolation: isolate; }
 .nd-qty {
-  position: absolute; bottom: 8px; left: 8px; pointer-events: none;
-  display: grid; place-items: center; min-width: 30px; min-height: 30px; padding: 3px 7px;
+  position: absolute; bottom: 8px; left: 8px; z-index: 1; pointer-events: none;
+  display: grid; place-items: center; min-width: 34px; min-height: 34px; padding: 3px 8px;
   border-radius: 20px; background: #123e34; color: white; border: 2px solid white;
   box-shadow: 0 1px 5px #123e3438; font-size: .94rem; font-weight: 700;
   line-height: 1.1; font-variant-numeric: tabular-nums;

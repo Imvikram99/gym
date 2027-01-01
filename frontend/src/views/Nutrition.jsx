@@ -2,7 +2,7 @@ import { Burst } from '../components/Burst.jsx'
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import { ReminderEntry, AlertSettings, MedicineRow, useDailyHealth } from './DailyHealth.jsx'
-import { DEFAULT_WATER_GOAL, foodFor, foods, importGlasses, labels, loadDiary, localDay, mealNow, meals, reference, sumDay, units } from '../lib/food-log.js'
+import { DEFAULT_WATER_GOAL, foodFor, foods, importGlasses, labels, loadDiary, localDay, mealNow, meals, mergeMealEntries, reference, sumDay, units } from '../lib/food-log.js'
 import './Nutrition.css'
 
 const fmt = value => value.toLocaleString('en-IN', { maximumFractionDigits: 1 })
@@ -13,6 +13,7 @@ const dateOf = day => new Date(day + 'T12:00:00')
 
 function Photo({ food }) {
   if (food.tile == null) return <span aria-hidden="true" className="nd-photo nd-custom-icon"><Icon name="apple" size={38} /></span>
+  if (food.id === 'EGG-WHITE') return <span aria-hidden="true" className="nd-photo nd-egg-whites" />
   if (food.tile >= 20) return <span aria-hidden="true" className="nd-photo nd-dairy" style={{
     backgroundPosition: (food.tile % 2) * 100 + '% ' + (food.tile >= 22 ? 100 : 0) + '%',
   }} />
@@ -83,7 +84,8 @@ function Portion({ entry, editing, save, remove, close }) {
   const [value, setValue] = useState(measured ? Math.round(entry.qty * size) : entry.qty)
   const [meal, setMeal] = useState(entry.meal)
   const qty = Number(value) / (measured ? size : 1)
-  const valid = Number.isFinite(qty) && qty <= 50 && (measured
+  const limit = editing ? Math.max(50, Math.ceil(entry.qty)) : 50
+  const valid = Number.isFinite(qty) && qty <= limit && (measured
     ? Number.isInteger(Number(value)) && qty > 0 : qty >= 0.01)
   const nutrients = sumDay([{ ...entry, qty: valid ? qty : 0 }])
   const step = food.ml ? 50 : measured ? 25 : 0.5
@@ -111,7 +113,7 @@ function Portion({ entry, editing, save, remove, close }) {
       <div className="nd-step">
         <button type="button" aria-label="Decrease portion" onClick={() => setValue(Math.max(step, +value - step))} disabled={+value <= step}><Icon name="minus" /></button>
         <input aria-label={food.ml ? 'Volume (ml)' : measured ? 'Grams' : 'Servings'} type="number" inputMode={measured ? 'numeric' : 'decimal'}
-          min={measured ? 1 : 0.01} max={measured ? 50 * size : 50} step={measured ? 1 : 'any'}
+          min={measured ? 1 : 0.01} max={measured ? limit * size : limit} step={measured ? 1 : 'any'}
           value={value} onChange={e => setValue(e.target.value)} required />
         <button type="button" aria-label="Increase portion" onClick={() => setValue(+((+value || 0) + step).toFixed(2))}><Icon name="plus" /></button>
       </div>
@@ -236,6 +238,15 @@ function loggedAmount(food, total) {
   return total.qty.toLocaleString('en-IN', { maximumFractionDigits: 2 })
 }
 
+function FoodCaption({ food, total, showProtein }) {
+  const qty = total?.qty ?? 1
+  const grams = food.grams && (total?.weighed || food.unit === 'portion' || food.unit === 'serving')
+  return <span className="nd-caption"><b>{food.name}</b>
+    <small>{grams ? fmt(food.grams * qty) + ' g' : portion(food, qty)} · {kcal(food.values.kcal * qty)} kcal</small>
+    {showProtein && <small>{fmt(food.values.protein * qty)} g protein</small>}
+  </span>
+}
+
 function Library({ open, add, custom, create, rows }) {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('All')
@@ -267,16 +278,14 @@ function Library({ open, add, custom, create, rows }) {
               {loggedAmount(food, totals.get(food.id))}
             </span>}
           </span>
-          <span className="nd-caption"><b>{food.name}</b>
-            <small>{(food.unit === 'portion' || food.unit === 'serving') && food.grams ? food.grams + ' g' : portion(food)} · {kcal(food.values.kcal)} kcal</small>
-            {(filter === 'Dairy' || food.dairy || food.tile == null) && <small>{fmt(food.values.protein)} g protein</small>}
-          </span>
+          <FoodCaption food={food} total={totals.get(food.id)}
+            showProtein={filter === 'Dairy' || food.dairy || food.tile == null || food.id === 'EGG-WHITE' || food.id === 'ASC056'} />
         </button>
         <button className="nd-add" aria-label={'Quick add ' + food.name} onClick={() => add(food)}><Icon name="plus" /></button>
       </article>)}
     </div>
     {!list.length && <div className="nd-empty"><b>No matching foods</b><button onClick={() => { setQuery(''); setFilter('All') }}>Show all foods</button></div>}
-    <p>Tap a photo to adjust the portion or + to log one serving. Estimates use the <a href="https://www.anuvaad.org.in/indian-nutrient-databank/" target="_blank" rel="noreferrer">Indian Nutrient Databank</a> and <a href="https://www.coca-cola.com/in/en/brands/coca-cola/products-coca-cola" target="_blank" rel="noreferrer">Coca-Cola India</a>. Dairy and whey use sample product labels. Unlisted nutrients are excluded. Recipes and serving sizes vary.</p>
+    <p>Tap + to log one serving. The number on each photo is the day’s total. Edit logged portions in Food diary. Estimates use the <a href="https://www.anuvaad.org.in/indian-nutrient-databank/" target="_blank" rel="noreferrer">Indian Nutrient Databank</a> and <a href="https://www.coca-cola.com/in/en/brands/coca-cola/products-coca-cola" target="_blank" rel="noreferrer">Coca-Cola India</a>. Dairy and whey use sample product labels. Unlisted nutrients are excluded. Recipes and serving sizes vary.</p>
   </>
 }
 
@@ -342,6 +351,7 @@ export default function Nutrition({ owner = 'guest', openAlerts = false }) {
     catch { setWarning('Could not save water entries. Reopen Nutrition to retry.') }
   }, [health.state, diary, key])
   function update(next, message, date = day, field = 'days') {
+    if (field === 'days') next = mergeMealEntries(next)
     let win = false
     if (message && date === today) {
       const water = field === 'water'

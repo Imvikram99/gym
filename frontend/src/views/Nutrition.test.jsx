@@ -31,9 +31,9 @@ it('uses distinct adult references with activity-specific energy and fibre', () 
 })
 
 it('keeps portions, recipe codes, images and nutrients aligned', () => {
-  expect(new Set(foods.map(f => f.id)).size).toBe(24)
-  for (const [i, food] of foods.entries()) {
-    expect(food.tile).toBe(i)
+  expect(new Set(foods.map(f => f.id)).size).toBe(25)
+  expect(foods.map(food => food.tile).sort((a, b) => a - b)).toEqual(foods.map((_, i) => i))
+  for (const food of foods) {
     expect(Object.keys(food.values)).toEqual(Object.keys(foods[0].values))
     expect(Object.values(food.values).every(n => Number.isFinite(n) && n >= 0)).toBe(true)
   }
@@ -274,4 +274,50 @@ it('combines meals and displays measured totals in grams or ml', () => {
   click('.nd-remove')
   click('.nd-tabs button:first-child')
   expect(host.querySelector('#nd-qty-MILK').textContent).toBe('250 ml')
+})
+
+it('keeps four taps on the egg photo in one row, independently of egg whites', () => {
+  render()
+  for (let i = 1; i <= 4; i++) {
+    click('[aria-label="Quick add Boiled egg"]')
+    expect(host.querySelector('#nd-qty-ASC056').textContent).toBe(String(i))
+  }
+  expect(host.querySelector('[aria-label="Choose portion for Boiled egg"] .nd-caption').textContent).toContain('4 eggs · 274 kcal')
+  expect(host.querySelector('.nd-tabs span').textContent).toBe('1')
+  expect(loadDiary('gym_food_diary_v1_guest').days[localDay()]).toHaveLength(1)
+  click('[aria-label="Quick add Egg whites"]')
+  expect(host.querySelector('#nd-qty-EGG-WHITE').textContent).toBe('1')
+  expect(host.querySelector('#nd-qty-ASC056').textContent).toBe('4')
+  click('.nd-toast button')
+  click('.nd-tabs button:last-child')
+  expect(host.querySelectorAll('.nd-meal button')).toHaveLength(1)
+  expect(host.querySelector('.nd-meal button small').textContent).toBe('4 eggs · 274 kcal')
+  click('.nd-meal button')
+  expect(host.querySelector('[aria-label="Servings"]').value).toBe('4')
+  click('[aria-label="Decrease portion"]')
+  click('dialog .nd-primary')
+  expect(host.querySelector('.nd-meal button small').textContent).toContain('3.5 eggs')
+})
+
+it('combines legacy duplicates within meals and sums the badge across meals', () => {
+  const key = 'gym_food_diary_v1_guest'
+  const day = localDay()
+  const rows = ['Breakfast', 'Lunch', 'Breakfast', 'Breakfast'].map(meal => ({ id: 'ASC056', meal, qty: 1 }))
+  localStorage.setItem(key, JSON.stringify({ ...loadDiary(key), days: { [day]: rows } }))
+  render()
+  expect(host.querySelector('#nd-qty-ASC056').textContent).toBe('4')
+  expect(energy()).toBe('274')
+  click('.nd-tabs button:last-child')
+  expect([...host.querySelectorAll('.nd-meal button small')].map(x => x.textContent)).toEqual(['3 eggs · 205 kcal', '1 egg · 68 kcal'])
+  click('.nd-meal button')
+  const meal = host.querySelector('dialog select')
+  act(() => {
+    meal.value = 'Lunch'
+    meal.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  click('dialog .nd-primary')
+  expect(host.querySelectorAll('.nd-meal button')).toHaveLength(1)
+  expect(host.querySelector('.nd-meal button small').textContent).toContain('4 eggs')
+  click('.nd-toast button')
+  expect(host.querySelectorAll('.nd-meal button')).toHaveLength(2)
 })

@@ -1,4 +1,4 @@
-// Per portion from Anuvaad's Indian Nutrient Databank, November 2024, and Coca-Cola India.
+// Per-portion estimates from INDB, USDA and product labels.
 // The id is the source recipe code. See docs/NUTRITION.md for serving sizes.
 import foods from './indian-foods.json'
 export { foods }
@@ -45,6 +45,18 @@ export function importGlasses(diary, counts) {
   return next
 }
 
+// Apply the same rule to old logs, quick adds and edits that move food between meals.
+// Quantities are stored in servings even when the portion editor displays grams.
+export function mergeMealEntries(rows) {
+  const groups = new Map()
+  for (const row of rows) {
+    const key = row.meal + ':' + row.id
+    const prev = groups.get(key)
+    groups.set(key, prev ? { ...prev, qty: prev.qty + row.qty, weighed: prev.weighed || row.weighed } : row)
+  }
+  return [...groups.values()]
+}
+
 export function sumDay(entries) {
   const values = Object.fromEntries(Object.keys(foods[0].values).map(k => [k, 0]))
   for (const row of entries) {
@@ -78,6 +90,7 @@ export function loadDiary(key) {
         && rows.every(r => r && (r.food ? validCustom(r.food) && r.food.id === r.id : Object.hasOwn(byId, r.id)) && meals.includes(r.meal) && Number.isFinite(r.qty) && r.qty > 0))) {
       throw new Error('Invalid food log')
     }
+    for (const date of Object.keys(data.days)) data.days[date] = mergeMealEntries(data.days[date])
     return data
   } catch {
     return { ...blank, unavailable: true }

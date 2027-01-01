@@ -25,13 +25,13 @@ Choose **Add custom food** for another brand or recipe. Give it a serving name a
 ## Try it in a minute
 
 1. Open **Nutrition**. Open **Targets** to select an adult reference group and daily activity. Blank energy and protein fields follow that reference. Enter personal goals if you already have them.
-2. Tap the egg’s **+** twice and choose **Wheat roti → 2 servings → Lunch**. Each plus adds a single serving using the time of day to suggest the meal.
+2. Tap the egg’s **+** twice and choose **Wheat roti → 2 servings → Lunch**. Each plus adds one serving to the current meal. Matching foods in one meal share an editable diary row. Photo badges and captions total all meals for the selected date.
 3. Tap **Chicken curry → Grams**, enter 100 and add it to Lunch. **Food diary** lets you change amounts, move a food to another meal, or remove it. **Undo** reverses the last change.
 4. Open **Daily RDA** to compare protein, fibre, calcium, iron, magnesium, zinc and vitamin C with the selected reference. Change the date to review an earlier day. Each date keeps its own entries.
 5. Use **Sweets** for mithai, or search for *paratha* to see plain, aloo and paneer versions. Choose **Coke** for a 200 ml glass, 300 ml, 330 ml or a custom volume. The portion editor shows added sugar for that drink.
 6. Use **+250 ml** or **+500 ml** on the Water card. Tap **Water** to enter a custom amount or remove an entry. The water tracker starts at 2,000 ml. Change this in **Targets**. Plain water has its own dated log. Adding or removing a drink of water leaves calories and meal counts unchanged. Coke contributes to food totals only.
 
-The standalone HTML opens with an editable sample diary. **Use my own diary** switches to a separate blank diary on first use. The integrated app starts empty. Food logs are stored per profile in this browser and stay separate from the openNutrition integration, trainer access, Health Connect and workout sync. Clearing the browser’s data removes these entries. Guest users of the same browser share a diary.
+The standalone preview opens on your own diary, which starts empty. **View sample diary** switches to a separate set of example meals. The integrated app starts empty. Food logs are stored per profile in this browser and stay separate from the openNutrition integration, trainer access, Health Connect and workout sync. Clearing the browser’s data removes these entries. Guest users of the same browser share a diary.
 
 ## How the numbers work
 
@@ -62,6 +62,8 @@ Portion estimates come from [Anuvaad Solutions’ Indian Nutrient Databank](http
 | Besan ladoo | 1 piece, 35 g | ASC343 |
 | Kaju katli | 1 piece, 29 g | ASC339 |
 | Gajar halwa | 1 small bowl, 100 g | ASC295 |
+
+**Egg whites** counts the white separately from the yolk. One serving uses the [USDA large fresh white](https://www.ars.usda.gov/ARSUserFiles/oc/np/NutritiveValueofFoods/NutritiveValueofFoods.pdf#page=28) as a 33 g reference, with [nutrients per white](https://www.uhhospitals.org/health-information/health-and-wellness-library/article/nutritionfacts-v1/egg-white-raw-fresh-1-large). A cooked white can vary in weight.
 
 For Coke, the app uses [Coca-Cola India's Original label](https://www.coca-cola.com/in/en/brands/coca-cola/products-coca-cola) with 44 kcal, 10.9 g carbohydrate and 10.6 g added sugars per 100 ml. The default is 200 ml. Nutrients missing from the label contribute no credit toward the displayed RDA percentages.
 
