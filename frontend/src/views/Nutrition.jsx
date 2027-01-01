@@ -16,6 +16,9 @@ const dateOf = day => new Date(day + 'T12:00:00')
 function Photo({ food }) {
   if (food.tile == null) return <span aria-hidden="true" className="nd-photo nd-custom-icon"><Icon name="apple" size={38} /></span>
   if (food.id === 'EGG-WHITE') return <span aria-hidden="true" className="nd-photo nd-egg-whites" />
+  if (food.hotDrink) return <span aria-hidden="true" className="nd-photo nd-hot-drink" style={{
+    backgroundPosition: (food.tile - 41) * 50 + '% 50%',
+  }} />
   if (food.tile >= 25) return <span aria-hidden="true" className="nd-photo nd-fruit" style={{
     backgroundPosition: ((food.tile - 25) % 4) * 100 / 3 + '% ' + Math.floor((food.tile - 25) / 4) * 100 / 3 + '%',
   }} />
@@ -83,7 +86,9 @@ function Targets({ diary, save, close }) {
 }
 
 function Portion({ entry, editing, save, remove, close }) {
-  const food = foodFor(entry)
+  const [recipe, setRecipe] = useState({})
+  const draft = { ...entry, ...recipe }
+  const food = foodFor(draft)
   const size = food.ml || food.grams
   const [measured, setMeasured] = useState(!!entry.weighed || !!food.ml)
   const [value, setValue] = useState(measured ? Math.round(entry.qty * size) : entry.qty)
@@ -92,7 +97,7 @@ function Portion({ entry, editing, save, remove, close }) {
   const limit = Math.max(food.category === 'Dry fruits' ? 250 : 50, editing ? Math.ceil(entry.qty) : 0)
   const valid = Number.isFinite(qty) && qty <= limit && (measured
     ? Number.isInteger(Number(value)) && qty > 0 : qty >= 0.01)
-  const nutrients = sumDay([{ ...entry, qty: valid ? qty : 0 }])
+  const nutrients = sumDay([{ ...draft, qty: valid ? qty : 0 }])
   const step = food.ml ? 50 : measured ? 25 : 0.5
   function switchUnit(next) {
     if (next === measured) return
@@ -106,9 +111,9 @@ function Portion({ entry, editing, save, remove, close }) {
           : <p>{fmt(nutrients.protein)} g protein · {fmt(nutrients.carbs)} g carbs · {fmt(nutrients.fat)} g fat</p>}
       </div>
     </div>
-    <form onSubmit={e => { e.preventDefault(); if (valid) save({ ...entry, qty, meal, weighed: measured }) }}>
+    <form onSubmit={e => { e.preventDefault(); if (valid) save({ ...draft, qty, meal, weighed: measured }) }}>
       <div className="nd-row"><b>{food.ml ? 'Volume (ml)' : 'Portion'}</b>
-        {food.ml && <div className="nd-toggle">{(food.dairy ? [100, 200, 250] : [200, 300, 330]).map(ml =>
+        {food.ml && <div className="nd-toggle">{(food.hotDrink ? [100, 150, 250] : food.dairy ? [100, 200, 250] : [200, 300, 330]).map(ml =>
           <button key={ml} type="button" aria-pressed={Number(value) === ml} onClick={() => setValue(ml)}>{ml}</button>)}</div>}
         {food.grams && <div className="nd-toggle">
           <button type="button" aria-pressed={!measured} onClick={() => switchUnit(false)}>Servings</button>
@@ -124,6 +129,19 @@ function Portion({ entry, editing, save, remove, close }) {
       </div>
       {food.ml ? <p className="nd-center">{food.name} · excluded from plain water</p>
         : <p className="nd-center">{portion(food)}{food.grams ? ' ≈ ' + food.grams + ' g' : food.id === 'ASC056' ? ' · hard boiled' : ''}{food.id === 'BFP241' && ' · with coconut'}</p>}
+      {food.hotDrink && <div className="nd-recipe">
+        {food.id !== 'LEMON-TEA' && <div className="nd-row"><b>Milk</b>
+          <div className="nd-toggle">{[false, true].map(milk =>
+            <button key={String(milk)} type="button" aria-pressed={milk === food.milk}
+              onClick={() => setRecipe({ ...recipe, milk })}>{milk ? 'With milk' : 'Black'}</button>)}</div>
+        </div>}
+        <div className="nd-row"><b>Sugar</b>
+          <div className="nd-toggle">{[0, 1, 2].map(spoons =>
+            <button key={spoons} type="button" aria-pressed={spoons === food.spoons}
+              onClick={() => setRecipe({ ...recipe, spoons })}>{spoons ? spoons + ' tsp' : 'None'}</button>)}</div>
+        </div>
+        <p>Per 150 ml cup · {food.id === 'LEMON-TEA' ? '10 ml lemon juice' : food.milk ? '50 ml toned milk' : 'no milk'} · {food.spoons * 4} g added sugar. Amounts scale with volume.</p>
+      </div>}
       {food.id === 'WHEY' && <p>Estimate for 30 g of powder alone. Log milk separately. Use Add custom food for a different label.</p>}
       <label>Meal<select value={meal} onChange={e => setMeal(e.target.value)}>
         {meals.map(item => <option key={item}>{item}</option>)}
@@ -248,7 +266,7 @@ function FoodCaption({ food, total, showProtein }) {
   const qty = total?.qty ?? 1
   const grams = food.grams && (total?.weighed || food.unit === 'portion' || food.unit === 'serving')
   return <span className="nd-caption"><b>{food.name}</b>
-    <small>{grams ? fmt(food.grams * qty) + ' g' : portion(food, qty)} · {kcal(food.values.kcal * qty)} kcal</small>
+    <small>{grams ? fmt(food.grams * qty) + ' g' : portion(food, qty)} · {kcal(total?.energy ?? food.values.kcal * qty)} kcal</small>
     {showProtein && <small>{fmt(food.values.protein * qty)} g protein</small>}
   </span>
 }
@@ -258,11 +276,14 @@ function Library({ open, add, custom, create, rows }) {
   const [filter, setFilter] = useState('All')
   // Sum portions across meals for the selected date, including edits and undo.
   const totals = new Map()
-  for (const { id, qty, weighed } of rows) {
+  for (const row of rows) {
+    const { id, qty, weighed } = row
     const previous = totals.get(id)
-    totals.set(id, { qty: (previous?.qty || 0) + qty, weighed: previous?.weighed || weighed })
+    totals.set(id, { qty: (previous?.qty || 0) + qty, weighed: previous?.weighed || weighed,
+      energy: (previous?.energy || 0) + foodFor(row).values.kcal * qty })
   }
-  const catalogue = filter === 'Dairy' ? [...foods.filter(f => f.dairy), ...foods.filter(f => f.id === 'ASC195' || f.id === 'ASC105')] : [...custom, ...foods]
+  const catalogue = filter === 'Drinks' ? [...foods.filter(f => f.hotDrink), ...foods.filter(f => f.ml && !f.hotDrink)]
+    : filter === 'Dairy' ? [...foods.filter(f => f.dairy), ...foods.filter(f => f.id === 'ASC195' || f.id === 'ASC105')] : [...custom, ...foods]
   const list = catalogue.filter(f => {
     if (filter === 'Sweets' && !f.sweet) return false
     if ((filter === 'Fruits' || filter === 'Dry fruits') && f.category !== filter) return false
@@ -273,8 +294,9 @@ function Library({ open, add, custom, create, rows }) {
     <div className="nd-tools">
       <div className="nd-search"><Icon name="magnifier" /><input type="search" placeholder="Search foods" aria-label="Search foods"
         value={query} onChange={e => setQuery(e.target.value)} /></div>
-      <div className="nd-toggle">{['All', 'Dairy', 'Fruits', 'Dry fruits', 'Veg', 'Non-veg', 'Sweets'].map(f => <button key={f} aria-pressed={f === filter} onClick={() => setFilter(f)}>{f}</button>)}</div>
+      <div className="nd-toggle">{['All', 'Dairy', 'Fruits', 'Dry fruits', 'Drinks', 'Veg', 'Non-veg', 'Sweets'].map(f => <button key={f} aria-pressed={f === filter} onClick={() => setFilter(f)}>{f}</button>)}</div>
     </div>
+    {filter === 'Drinks' && <p className="nd-drink-hint">Tap a cup to change milk, sugar or volume. + logs 150 ml of tea or coffee with milk and sugar, or unsweetened lemon tea.</p>}
     <button className="nd-create" onClick={() => { create(query.trim()); setFilter('All'); setQuery('') }}>
       <Icon name="plus" />Add custom food
     </button>
@@ -295,7 +317,7 @@ function Library({ open, add, custom, create, rows }) {
       </article>)}
     </div>
     {!list.length && <div className="nd-empty"><b>No matching foods</b><button onClick={() => { setQuery(''); setFilter('All') }}>Show all foods</button></div>}
-    <p>Tap + to log one serving. The number on each photo is the day’s total. Edit logged portions in Food diary. Estimates use the <a href="https://www.anuvaad.org.in/indian-nutrient-databank/" target="_blank" rel="noreferrer">Indian Nutrient Databank</a> and <a href="https://www.coca-cola.com/in/en/brands/coca-cola/products-coca-cola" target="_blank" rel="noreferrer">Coca-Cola India</a>. Fruit and nut estimates use <a href="https://fdc.nal.usda.gov/download-datasets/" target="_blank" rel="noreferrer">USDA FoodData Central</a>. Dairy and whey use sample product labels. Unlisted nutrients are excluded. Recipes and serving sizes vary.</p>
+    <p>Tap + to log one serving. The number on each photo is the day’s total. Edit logged portions in Food diary. Estimates use the <a href="https://www.anuvaad.org.in/indian-nutrient-databank/" target="_blank" rel="noreferrer">Indian Nutrient Databank</a> and <a href="https://www.coca-cola.com/in/en/brands/coca-cola/products-coca-cola" target="_blank" rel="noreferrer">Coca-Cola India</a>. Fruit, nut and hot drink estimates use <a href="https://fdc.nal.usda.gov/download-datasets/" target="_blank" rel="noreferrer">USDA FoodData Central</a>. Dairy and whey use sample product labels. Unlisted nutrients are excluded. Recipes and serving sizes vary.</p>
   </>
 }
 
@@ -312,7 +334,8 @@ function Log({ rows, edit, browse }) {
         const item = foodFor(row)
         return <button key={index} onClick={() => edit(index)}>
         <Photo food={item} />
-        <span><b>{item.name}</b><small>{weighed && item.grams ? Math.round(qty * item.grams) + ' g' : portion(item, qty)} · {kcal(qty * item.values.kcal)} kcal</small></span>
+        <span><b>{item.name}</b><small>{weighed && item.grams ? Math.round(qty * item.grams) + ' g' : portion(item, qty)} · {kcal(qty * item.values.kcal)} kcal</small>
+          {item.hotDrink && <small>{item.id === 'LEMON-TEA' ? 'Lemon' : item.milk ? 'With milk' : 'Black'} · {item.spoons ? fmt(item.spoons * 4 * qty) + ' g sugar' : 'Unsweetened'}</small>}</span>
         <Icon name="pencil" />
       </button> })}
     </section>
@@ -328,6 +351,7 @@ export default function Nutrition({ owner = 'guest', openAlerts = false, sharedF
   const [dialog, setDialog] = useState(openAlerts ? { alerts: true } : null)
   const health = useDailyHealth(owner, diary, today)
   const editAlerts = () => { setUndo(null); setDialog({ alerts: true }) }
+  const editMedicines = () => { setUndo(null); setDialog({ alerts: true, medicinesOnly: true }) }
   const [undo, setUndo] = useState(null)
   const [warning, setWarning] = useState('')
   const day = past || today
@@ -413,7 +437,14 @@ export default function Nutrition({ owner = 'guest', openAlerts = false, sharedF
     <div className="nd-columns">
       <Summary total={sumDay(rows)} diary={diary} edit={() => setDialog({ targets: true })}>
         <Water amounts={diary.water[day] || []} goal={diary.custom.water || DEFAULT_WATER_GOAL} add={addWater} open={() => setDialog({ water: true, day })} />
-        {day === today && <MedicineRow health={health} edit={editAlerts} />}
+        {day === today && <>
+          <button type="button" className="nd-reminders nd-med-link" onClick={editMedicines} aria-label="Medicines" aria-haspopup="dialog">
+            <Icon name="bell" />
+            <span><b>Medicines</b><small>Add or edit daily reminders</small></span>
+            <Icon name="chevronRight" />
+          </button>
+          <MedicineRow health={health} edit={editMedicines} />
+        </>}
       </Summary>
       <div className="nd-main">
         <div className="nd-tabs">
@@ -435,8 +466,8 @@ export default function Nutrition({ owner = 'guest', openAlerts = false, sharedF
       setDialog({ entry: foodEntry(food), day: dialog.day })
     }} />}
     {dialog?.targets && <Targets diary={diary} close={() => setDialog(null)} save={settings => persist({ ...diary, ...settings })} />}
-    {dialog?.alerts && <Sheet title="Water & protein reminders" close={() => setDialog(null)}>
-      <AlertSettings health={health} owner={owner} diary={diary} today={today} close={() => setDialog(null)} />
+    {dialog?.alerts && <Sheet title={dialog.medicinesOnly ? 'Medicines' : 'Water & protein reminders'} close={() => setDialog(null)}>
+      <AlertSettings medicinesOnly={dialog.medicinesOnly} health={health} owner={owner} diary={diary} today={today} close={() => setDialog(null)} />
     </Sheet>}
     {dialog?.water && <WaterLog amounts={diary.water[dialog.day] || []} close={() => setDialog(null)}
       add={ml => addWater(ml, dialog.day)}

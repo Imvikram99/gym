@@ -249,3 +249,18 @@ body:has(.nd-sheet[open]) { overflow: hidden; }
   .nd-tools .nd-toggle { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); width: 100%; }
   .nd-tools .nd-toggle button { padding: 0 2px; }
 }
+
+.nd-photo.nd-hot-drink { background-image: url(../assets/hot-drinks.webp); background-size: 300% 100%; }
+.nd-recipe { display: grid; gap: 10px; margin-top: 14px; }
+.nd-recipe .nd-toggle button { flex: 1; padding: 0 8px; }
+.nd .nd-drink-hint { margin: 0 0 12px; color: var(--label-2); font-size: .84rem; }
+.nd .nd-med-link { margin: 10px 0 0; background: var(--surface); border: 1px solid var(--line); color: var(--label); }
+.nd-med-link small { color: var(--label-2); }
+.nd-med-link .icn:first-child { color: var(--orange-ink, var(--orange)); }
+.nd-med-presets { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+.nd-med-presets button {
+  display: flex; gap: 4px; align-items: center; padding: 0 10px; min-height: 40px;
+  background: var(--wash); border-radius: 14px; font-size: .85rem; font-weight: 550;
+}
+.nd-med-presets .icn { width: 16px; height: 16px; }
+.nd-med-presets [aria-pressed=true] { background: var(--pine); color: white; }

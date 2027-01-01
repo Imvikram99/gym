@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { foods, importGlasses, loadDiary, localDay, reference, sumDay } from '../lib/food-log.js'
+import { foods, importGlasses, mergeMealEntries, loadDiary, localDay, reference, sumDay } from '../lib/food-log.js'
 import Nutrition from './Nutrition.jsx'
 
 let root, host
@@ -31,7 +31,7 @@ it('uses distinct adult references with activity-specific energy and fibre', () 
 })
 
 it('keeps portions, recipe codes, images and nutrients aligned', () => {
-  expect(new Set(foods.map(f => f.id)).size).toBe(41)
+  expect(new Set(foods.map(f => f.id)).size).toBe(44)
   expect(foods.map(food => food.tile).sort((a, b) => a - b)).toEqual(foods.map((_, i) => i))
   for (const food of foods) {
     expect(Object.keys(food.values)).toEqual(Object.keys(foods[0].values))
@@ -333,4 +333,15 @@ it('reviews a shared food without logging or saving on receipt', () => {
   click('dialog .nd-primary')
   expect(loadDiary('gym_food_diary_v1_guest').foods[0].values).toMatchObject({ iron: 4, vitC: 6 })
   expect(loadDiary('gym_food_diary_v1_guest').days).toEqual({})
+})
+
+it('merges matching cups and counts different milk and sugar recipes separately', () => {
+  const tea = { id: 'TEA', meal: 'Breakfast', qty: 1 }
+  const rows = mergeMealEntries([tea, { ...tea, milk: true, spoons: 1 }, { ...tea, milk: false, spoons: 0 }])
+  expect(rows.map(row => row.qty)).toEqual([2, 1])
+  expect(sumDay(rows).kcal).toBeCloseTo(2 * 45.58 + 1.5)
+  expect(sumDay([{ ...tea, id: 'COFFEE', milk: false, spoons: 0 }]).kcal).toBeCloseTo(1.5)
+  expect(sumDay([{ ...tea, id: 'LEMON-TEA' }])).toMatchObject({
+    kcal: expect.closeTo(3.6), vitC: expect.closeTo(3.87),
+  })
 })

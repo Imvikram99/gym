@@ -138,7 +138,9 @@ export function AlertSettings(props) {
   return <ReminderForm {...props} />
 }
 
-function ReminderForm({ health, owner, diary, today, close }) {
+const medicinePresets = ['Zincovit', 'Limcee', 'Becosules']
+
+function ReminderForm({ health, owner, diary, today, close, medicinesOnly = false }) {
   const { state, busy, error, save } = health
   const [name, setName] = useState(state.name)
   const [extraNames, setExtraNames] = useState(() => {
@@ -146,6 +148,17 @@ function ReminderForm({ health, owner, diary, today, close }) {
     while (names.length && !names.at(-1)) names.pop()
     return names
   })
+  const names = [name, ...extraNames]
+  const freeSlot = names.findIndex(value => !value.trim())
+  function togglePreset(preset, index) {
+    // Keep reminder slots stable so other medicines retain their taken status.
+    const next = [...names]
+    if (index >= 0) next[index] = ''
+    else if (freeSlot >= 0) next[freeSlot] = preset
+    else if (names.length < 8) next.push(preset)
+    setName(next[0])
+    setExtraNames(next.slice(1))
+  }
   const [checking, setChecking] = useState(false)
   const [result, setResult] = useState('')
   async function test() {
@@ -166,12 +179,12 @@ function ReminderForm({ health, owner, diary, today, close }) {
   const phone = platformNow()
   const blocked = blockedAlerts(state).length > 0
   return <>
-    {totals.goal && <div className="nd-preview-line">
+    {!medicinesOnly && totals.goal && <div className="nd-preview-line">
       <b>Today’s progress</b>
       <span>Water {totals.water} / {totals.waterGoal} ml · {totals.water >= totals.waterGoal ? 'Goal reached' : (totals.waterGoal - totals.water) + ' ml left'}</span>
       <span>Protein {totals.protein / 10} / {totals.goal / 10} g · {totals.protein >= totals.goal ? 'Goal reached' : (totals.goal - totals.protein) / 10 + ' g left'}</span>
     </div>}
-    <p>Every 2 hours from 8 AM to 8 PM. Each reminder stops when you reach its goal for the day. Change goals in Targets.</p>
+    {!medicinesOnly && <p>Every 2 hours from 8 AM to 8 PM. Each reminder stops when you reach its goal for the day. Change goals in Targets.</p>}
     {phone ? <AlertAccess health={health} /> :
       <p>Preview only. System notifications are available on iPhone and Android.</p>}
     {phone === 'ios' && <p>Daily reminders arrive at 8 AM. Hold a notification to log water or mark a reminder taken. Open Gym PPL daily to refresh your schedule.</p>}
@@ -182,20 +195,36 @@ function ReminderForm({ health, owner, diary, today, close }) {
       const saved = extras.length ? await save(name.trim(), water, protein, extras) : await save(name.trim(), water, protein)
       if (saved) close()
     }}>
-      <label className="nd-keep"><input type="checkbox" checked={water}
-        onChange={e => setWater(e.target.checked)} />Water reminders</label>
-      <label className="nd-keep"><input type="checkbox" checked={protein}
-        onChange={e => setProtein(e.target.checked)} />Protein reminders</label>
-      {phone && <>
-        {(water || protein) && (water !== state.waterAlerts || protein !== state.proteinAlerts
-          ? <p>Save your changes to update {phoneName()} notifications.</p>
-          : !(water && totals.water < totals.waterGoal || protein && totals.protein < totals.goal)
-            ? <p>🎉 All enabled goals reached. Reminders return tomorrow.</p>
-          : !blocked && <button type="button" className="nd-test" onClick={test} disabled={busy || checking}>
-            {checking ? 'Checking…' : 'Test notifications now'}
-          </button>)}
-        {result && <p role="status">{result}</p>}
+      {!medicinesOnly && <>
+        <label className="nd-keep"><input type="checkbox" checked={water}
+          onChange={e => setWater(e.target.checked)} />Water reminders</label>
+        <label className="nd-keep"><input type="checkbox" checked={protein}
+          onChange={e => setProtein(e.target.checked)} />Protein reminders</label>
+        {phone && <>
+          {(water || protein) && (water !== state.waterAlerts || protein !== state.proteinAlerts
+            ? <p>Save your changes to update {phoneName()} notifications.</p>
+            : !(water && totals.water < totals.waterGoal || protein && totals.protein < totals.goal)
+              ? <p>🎉 All enabled goals reached. Reminders return tomorrow.</p>
+            : !blocked && <button type="button" className="nd-test" onClick={test} disabled={busy || checking}>
+              {checking ? 'Checking…' : 'Test notifications now'}
+            </button>)}
+          {result && <p role="status">{result}</p>}
+        </>}
       </>}
+      <div>
+        <b>{medicinesOnly ? 'Add a daily reminder' : 'Medicines'}</b>
+        <div className="nd-med-presets">
+          {medicinePresets.map(preset => {
+            const index = names.findIndex(value => value.trim().toLowerCase() === preset.toLowerCase())
+            return <button key={preset} type="button" aria-label={preset} aria-pressed={index >= 0}
+              disabled={index < 0 && freeSlot < 0 && names.length >= 8}
+              onClick={() => togglePreset(preset, index)}>
+              <Icon name={index >= 0 ? 'checkCircle' : 'plus'} />{preset}
+            </button>
+          })}
+        </div>
+        <p>Choose a name or type your own. Marking a medicine taken won’t change your food or RDA totals.</p>
+      </div>
       <label>Daily medication reminder
         <input value={name} placeholder="Medication name" maxLength={64} autoComplete="off"
           onChange={e => setName(e.target.value)} />
@@ -211,7 +240,7 @@ function ReminderForm({ health, owner, diary, today, close }) {
       {name.trim() !== state.name && health.done && name.trim() && <p>Changing the name starts a new reminder for today.</p>}
       {phone && !blocked && <button type="button" className="nd-settings-link" onClick={health.settings}>Open {phoneName()} notification settings</button>}
       {error && <p role="alert">{error}</p>}
-      <button className="nd-primary" type="submit" disabled={busy}>Save notifications</button>
+      <button className="nd-primary" type="submit" disabled={busy}>{medicinesOnly ? 'Save medicines' : 'Save notifications'}</button>
     </form>
   </>
 }

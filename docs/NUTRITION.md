@@ -2,6 +2,12 @@
 
 The local diary tracks meals and plain water by date. In the Android app, water and protein have separate progress notifications, independent of Steps. The browser preview can demonstrate the reminder interaction inside the page.
 
+## Drinks and medicines
+
+In **Nutrition → Drinks**, tap **+** to log one cup or tap its photo to adjust volume, milk and sugar. Tea and coffee default to 150 ml including 50 ml of toned milk and one teaspoon (4 g) of added sugar. Lemon tea starts with 140 ml of black tea and 10 ml of lemon juice, unsweetened. Ingredients scale with volume. Estimates use [USDA FoodData Central](https://fdc.nal.usda.gov/download-datasets/) SR Legacy records 173227, 171890, 167747 and 169655 and the existing toned milk label. Drink calories and nutrients count in the diary. Plain water is tracked separately.
+
+**Nutrition → Medicines** under Water offers editable names for Zincovit, Limcee and Becosules. Choose only the reminders you want and tap **Save medicines**. Each can be marked taken or undone independently. They return the next day. These entries track reminders only and make no assumptions about dosage, product formulation or nutrient intake.
+
 ## Daily notifications
 
 Open **Nutrition** and tap **Water & protein reminders** just above **Daily energy**. You can also use the bell beside Nutrition or go to **Settings → Reminders → Daily health → Notifications**. If the phone cannot load the reminder settings, use **Retry** in the same panel. Set personal protein and water goals in **Targets**. Both progress notifications are on by default. Use **Enable reminders** and allow notifications if prompted. Each card shows intake, target and how much is left. Tap the card to open Nutrition. Turn either reminder off individually with the bell.

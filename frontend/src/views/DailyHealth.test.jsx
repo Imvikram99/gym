@@ -83,3 +83,16 @@ it('tests delivery and opens notification settings on iPhone', async () => {
   act(() => host.querySelector('.nd-settings-link').click())
   expect(health.settings).toHaveBeenCalled()
 })
+
+it('adds medicines without moving other reminder slots or changing intake switches', async () => {
+  const diary = { group: 'men', activity: 'Sedentary', custom: {}, days: {}, water: {} }
+  health.state.waterAlerts = false
+  health.state.extras = [{ name: '' }, { name: 'Evening' }]
+  act(() => root.render(<AlertSettings medicinesOnly owner="guest" health={health} diary={diary} today="today" close={vi.fn()} />))
+  expect(host.querySelector('input[type="checkbox"]')).toBeNull()
+  for (const name of ['Zincovit', 'Limcee', 'Becosules', 'Limcee']) {
+    act(() => host.querySelector('[aria-label="' + name + '"]').click())
+  }
+  await act(async () => host.querySelector('button[type="submit"]').click())
+  expect(health.save).toHaveBeenCalledWith('Morning', false, true, ['Zincovit', 'Evening', '', 'Becosules'])
+})
